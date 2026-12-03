@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 
 export async function POST(req: Request) {
   try {
@@ -10,32 +10,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Name, email and website URL are required' }, { status: 400 })
     }
 
-    const lead = await prisma.lead.create({
-      data: {
-        name,
-        email,
-        company: company || '',
-        websiteUrl,
-        service: service || 'Technical & Generative AI SEO',
-        budget: budget || '',
-        message: message || '',
-        status: 'NEW',
-      },
-    })
+    const lead = {
+      id: `lead-${Date.now()}`,
+      name,
+      email,
+      company: company || '',
+      websiteUrl,
+      service: service || 'Technical & Generative AI SEO',
+      budget: budget || '',
+      message: message || '',
+      status: 'NEW',
+      createdAt: new Date(),
+    }
+
+    store.leads.unshift(lead)
 
     return NextResponse.json({ success: true, lead })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to record lead' }, { status: 500 })
   }
 }
 
 export async function GET() {
-  try {
-    const leads = await prisma.lead.findMany({
-      orderBy: { createdAt: 'desc' },
-    })
-    return NextResponse.json({ leads })
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch leads' }, { status: 500 })
-  }
+  return NextResponse.json({ leads: store.leads })
 }

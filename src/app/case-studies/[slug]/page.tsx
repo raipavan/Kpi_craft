@@ -1,11 +1,13 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
+export function generateStaticParams() {
+  return store.caseStudies.map((c) => ({ slug: c.slug }))
+}
 
 export default async function CaseStudyDetailPage({
   params,
@@ -13,9 +15,7 @@ export default async function CaseStudyDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const study = await prisma.caseStudy.findUnique({
-    where: { slug },
-  })
+  const study = store.caseStudies.find((c) => c.slug === slug)
 
   if (!study) notFound()
 

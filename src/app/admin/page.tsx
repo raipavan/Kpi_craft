@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { 
   Puzzle, 
   FileText, 
@@ -11,16 +11,12 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
-
-export default async function AdminDashboardPage() {
-  const [plugins, posts, caseStudies, services, leads] = await Promise.all([
-    prisma.seoPlugin.findMany(),
-    prisma.blogPost.findMany(),
-    prisma.caseStudy.findMany(),
-    prisma.service.findMany(),
-    prisma.lead.findMany({ orderBy: { createdAt: 'desc' } }),
-  ])
+export default function AdminDashboardPage() {
+  const plugins = store.seoPlugins
+  const posts = store.blogPosts
+  const caseStudies = store.caseStudies
+  const services = store.services
+  const leads = store.leads
 
   const connectedPluginsCount = plugins.filter((p) => p.connected).length
   const avgSeoScore = Math.round(

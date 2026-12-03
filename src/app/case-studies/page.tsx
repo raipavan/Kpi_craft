@@ -1,16 +1,11 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
-
-export default async function CaseStudiesPage() {
-  const caseStudies = await prisma.caseStudy.findMany({
-    where: { published: true },
-    orderBy: { createdAt: 'desc' },
-  })
+export default function CaseStudiesPage() {
+  const caseStudies = store.caseStudies.filter((cs) => cs.published)
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#334155]">

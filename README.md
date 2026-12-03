@@ -1,7 +1,13 @@
 # Kpi_craft
 
-## KPI Kraft — Digital Marketing Agency Web Platform & CMS
+## KPI Kraft — Digital Marketing Agency Web Platform
 
-Full documentation available in the artifact walkthrough.
-Run `npm run dev` to launch on http://localhost:3000.
-Admin login at /admin (admin@kpicraft.agency / kpicraft2026).
+Static & serverless-ready Next.js 15 agency platform (no database or external CMS required).
+
+### Getting Started
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 in your browser.

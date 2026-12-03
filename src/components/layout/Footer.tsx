@@ -227,8 +227,6 @@ export function Footer() {
             <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Social &amp; Authority PR</Link>
             <Link href="/pricing" className="hover:text-[#FEDA15] transition-colors">Retainer Pricing</Link>
             <Link href="/blog" className="hover:text-[#FEDA15] transition-colors">Blog &amp; Playbooks</Link>
-            <Link href="/studio" target="_blank" className="text-[#FEDA15] font-bold hover:underline">Sanity Studio CMS</Link>
-            <Link href="/admin" className="text-white font-bold hover:text-[#FEDA15]">SEO Plugin Hub</Link>
             <Link href="/contact" className="hover:text-[#FEDA15] transition-colors">Contact</Link>
           </nav>
         </div>

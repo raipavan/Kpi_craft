@@ -13,22 +13,11 @@ import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FaqAccordion } from '@/components/home/FaqAccordion'
 import { GrowthAuditCta } from '@/components/home/GrowthAuditCta'
 import { OfficeLocation } from '@/components/home/OfficeLocation'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 
-export const dynamic = 'force-dynamic'
-
-export default async function HomePage() {
-  const [studies, faqs] = await Promise.all([
-    prisma.caseStudy.findMany({
-      where: { published: true },
-      orderBy: { createdAt: 'desc' },
-      take: 4,
-    }),
-    prisma.faqItem.findMany({
-      where: { published: true },
-      orderBy: { order: 'asc' },
-    }),
-  ])
+export default function HomePage() {
+  const studies = store.caseStudies.filter((c) => c.published).slice(0, 4)
+  const faqs = store.faqs.filter((f) => f.published).sort((a, b) => a.order - b.order)
 
   return (
     <div className="min-h-screen flex flex-col bg-[#334155] text-white">

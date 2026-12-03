@@ -1,36 +1,32 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { revalidatePath } from 'next/cache'
 
 export async function GET() {
-  try {
-    const plugins = await prisma.seoPlugin.findMany({
-      orderBy: { id: 'asc' },
-    })
-    return NextResponse.json({ plugins })
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch plugins' }, { status: 500 })
-  }
+  return NextResponse.json({ plugins: store.seoPlugins })
 }
 
 export async function POST(req: Request) {
   try {
     const { pluginId, enabled, connected, configJson } = await req.json()
+    const idx = store.seoPlugins.findIndex((p) => p.id === pluginId)
+    if (idx < 0) {
+      return NextResponse.json({ error: 'Plugin not found' }, { status: 404 })
+    }
 
-    const updated = await prisma.seoPlugin.update({
-      where: { id: pluginId },
-      data: {
-        enabled: typeof enabled === 'boolean' ? enabled : undefined,
-        connected: typeof connected === 'boolean' ? connected : undefined,
-        configJson: configJson || undefined,
-        lastSynced: new Date(),
-      },
-    })
+    store.seoPlugins[idx] = {
+      ...store.seoPlugins[idx],
+      enabled: typeof enabled === 'boolean' ? enabled : store.seoPlugins[idx].enabled,
+      connected: typeof connected === 'boolean' ? connected : store.seoPlugins[idx].connected,
+      configJson: configJson || store.seoPlugins[idx].configJson,
+      lastSynced: new Date(),
+      updatedAt: new Date(),
+    }
 
     revalidatePath('/')
     revalidatePath('/admin/seo/plugins')
 
-    return NextResponse.json({ success: true, plugin: updated })
+    return NextResponse.json({ success: true, plugin: store.seoPlugins[idx] })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || 'Failed to update plugin' }, { status: 500 })
   }

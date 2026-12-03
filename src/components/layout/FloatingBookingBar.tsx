@@ -25,12 +25,8 @@ export function FloatingBookingBar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Hide inside CMS admin or Sanity Studio
-  if (
-    dismissed ||
-    pathname?.startsWith('/admin') ||
-    pathname?.startsWith('/studio')
-  ) {
+  // Hide inside admin pages
+  if (dismissed || pathname?.startsWith('/admin')) {
     return null
   }
 

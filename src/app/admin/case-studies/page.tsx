@@ -1,13 +1,9 @@
-import { prisma } from '@/lib/prisma'
-import { Briefcase, ArrowUpRight } from 'lucide-react'
+import { store } from '@/lib/data'
+import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
-
-export default async function AdminCaseStudiesPage() {
-  const cases = await prisma.caseStudy.findMany({
-    orderBy: { createdAt: 'desc' },
-  })
+export default function AdminCaseStudiesPage() {
+  const cases = store.caseStudies
 
   return (
     <div className="space-y-8">

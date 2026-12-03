@@ -1,12 +1,8 @@
-import { prisma } from '@/lib/prisma'
-import { Users, Mail, Phone, Globe, Calendar } from 'lucide-react'
+import { store } from '@/lib/data'
+import { Mail, Globe } from 'lucide-react'
 
-export const dynamic = 'force-dynamic'
-
-export default async function AdminLeadsPage() {
-  const leads = await prisma.lead.findMany({
-    orderBy: { createdAt: 'desc' },
-  })
+export default function AdminLeadsPage() {
+  const leads = store.leads
 
   return (
     <div className="space-y-8">

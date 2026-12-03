@@ -1,13 +1,9 @@
-import { prisma } from '@/lib/prisma'
-import { Target, ArrowUpRight } from 'lucide-react'
+import { store } from '@/lib/data'
+import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
-
-export default async function AdminServicesPage() {
-  const services = await prisma.service.findMany({
-    orderBy: { order: 'asc' },
-  })
+export default function AdminServicesPage() {
+  const services = store.services
 
   return (
     <div className="space-y-8">

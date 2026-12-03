@@ -1,11 +1,13 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Clock, User } from 'lucide-react'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
+export function generateStaticParams() {
+  return store.blogPosts.map((p) => ({ slug: p.slug }))
+}
 
 export default async function BlogPostDetailPage({
   params,
@@ -13,9 +15,7 @@ export default async function BlogPostDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const post = await prisma.blogPost.findUnique({
-    where: { slug },
-  })
+  const post = store.blogPosts.find((p) => p.slug === slug)
 
   if (!post) notFound()
 

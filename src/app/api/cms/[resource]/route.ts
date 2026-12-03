@@ -1,35 +1,26 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { store } from '@/lib/data'
 import { revalidatePath } from 'next/cache'
 
 export async function GET(
-  req: Request,
+  _req: Request,
   { params }: { params: Promise<{ resource: string }> }
 ) {
   const { resource } = await params
 
-  try {
-    switch (resource) {
-      case 'posts':
-        const posts = await prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } })
-        return NextResponse.json({ items: posts })
-      case 'case-studies':
-        const cases = await prisma.caseStudy.findMany({ orderBy: { createdAt: 'desc' } })
-        return NextResponse.json({ items: cases })
-      case 'services':
-        const services = await prisma.service.findMany({ orderBy: { order: 'asc' } })
-        return NextResponse.json({ items: services })
-      case 'faqs':
-        const faqs = await prisma.faqItem.findMany({ orderBy: { order: 'asc' } })
-        return NextResponse.json({ items: faqs })
-      case 'settings':
-        const settings = await prisma.siteSettings.findUnique({ where: { id: 'global' } })
-        return NextResponse.json({ settings })
-      default:
-        return NextResponse.json({ error: 'Unknown resource' }, { status: 404 })
-    }
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  switch (resource) {
+    case 'posts':
+      return NextResponse.json({ items: store.blogPosts })
+    case 'case-studies':
+      return NextResponse.json({ items: store.caseStudies })
+    case 'services':
+      return NextResponse.json({ items: store.services })
+    case 'faqs':
+      return NextResponse.json({ items: store.faqs })
+    case 'settings':
+      return NextResponse.json({ settings: store.siteSettings })
+    default:
+      return NextResponse.json({ error: 'Unknown resource' }, { status: 404 })
   }
 }
 
@@ -43,36 +34,59 @@ export async function POST(
     const data = await req.json()
 
     switch (resource) {
-      case 'posts':
+      case 'posts': {
         if (data.id) {
-          const updated = await prisma.blogPost.update({ where: { id: data.id }, data })
-          revalidatePath('/blog')
-          revalidatePath(`/blog/${updated.slug}`)
-          return NextResponse.json({ item: updated })
-        } else {
-          const created = await prisma.blogPost.create({ data })
-          revalidatePath('/blog')
-          return NextResponse.json({ item: created })
+          const idx = store.blogPosts.findIndex((p) => p.id === data.id)
+          if (idx >= 0) {
+            store.blogPosts[idx] = { ...store.blogPosts[idx], ...data, updatedAt: new Date() }
+            revalidatePath('/blog')
+            revalidatePath(`/blog/${store.blogPosts[idx].slug}`)
+            return NextResponse.json({ item: store.blogPosts[idx] })
+          }
         }
-      case 'case-studies':
+        const created = {
+          id: `post-${Date.now()}`,
+          published: true,
+          noIndex: false,
+          schemaType: 'Article',
+          customSchemaJson: '',
+          seoScore: 90,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          ...data,
+        }
+        store.blogPosts.unshift(created)
+        revalidatePath('/blog')
+        return NextResponse.json({ item: created })
+      }
+      case 'case-studies': {
         if (data.id) {
-          const updated = await prisma.caseStudy.update({ where: { id: data.id }, data })
-          revalidatePath('/case-studies')
-          revalidatePath(`/case-studies/${updated.slug}`)
-          return NextResponse.json({ item: updated })
-        } else {
-          const created = await prisma.caseStudy.create({ data })
-          revalidatePath('/case-studies')
-          return NextResponse.json({ item: created })
+          const idx = store.caseStudies.findIndex((c) => c.id === data.id)
+          if (idx >= 0) {
+            store.caseStudies[idx] = { ...store.caseStudies[idx], ...data }
+            revalidatePath('/case-studies')
+            revalidatePath(`/case-studies/${store.caseStudies[idx].slug}`)
+            return NextResponse.json({ item: store.caseStudies[idx] })
+          }
         }
-      case 'settings':
-        const updatedSettings = await prisma.siteSettings.upsert({
-          where: { id: 'global' },
-          update: data,
-          create: { id: 'global', ...data },
-        })
+        const created = {
+          id: `cs-${Date.now()}`,
+          published: true,
+          featured: true,
+          noIndex: false,
+          seoScore: 90,
+          createdAt: new Date(),
+          ...data,
+        }
+        store.caseStudies.unshift(created)
+        revalidatePath('/case-studies')
+        return NextResponse.json({ item: created })
+      }
+      case 'settings': {
+        store.siteSettings = { ...store.siteSettings, ...data, updatedAt: new Date() }
         revalidatePath('/')
-        return NextResponse.json({ settings: updatedSettings })
+        return NextResponse.json({ settings: store.siteSettings })
+      }
       default:
         return NextResponse.json({ error: 'Invalid mutation resource' }, { status: 400 })
     }
