@@ -87,25 +87,35 @@ export function OfficeLocation() {
           </div>
         </ScrollReveal>
 
-        {/* Right Column (7 Cols): Styled Map Embed Frame with Hover Color Reveal */}
+        {/* Right Column (7 Cols): Interactive Koramangala Bengaluru Map Frame */}
         <ScrollReveal direction="right" delayMs={100} className="lg:col-span-7">
-          <div className="group relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 aspect-[16/10] bg-white">
+          <div className="group relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 aspect-[16/10] bg-slate-100">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.583597813589!2d77.62534567584168!3d12.934484915694297!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae144365313a77%3A0x6b8030cfd6871032!2sKoramangala%201st%20Block%2C%20Koramangala%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=77.6100%2C12.9220%2C77.6420%2C12.9460&layer=mapnik&marker=12.9345%2C77.6260"
               title="KPI Kraft Bangalore Office Location"
               width="100%"
               height="100%"
               style={{ border: 0 }}
-              allowFullScreen={false}
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full filter grayscale contrast-115 group-hover:grayscale-0 transition-all duration-700"
+              className="w-full h-full filter grayscale contrast-110 group-hover:grayscale-0 transition-all duration-700"
             />
 
-            {/* Map Overlay Badge */}
-            <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-2.5 shadow-lg text-xs font-display font-bold text-[#334155] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Bengaluru Tech Hub • Visitors Welcome</span>
+            {/* Map Overlay Badge + Direct Maps Link */}
+            <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div className="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-2.5 shadow-lg text-xs font-display font-bold text-[#334155] flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Koramangala 1st Block, Bengaluru • Visitors Welcome</span>
+              </div>
+
+              <a
+                href="https://maps.google.com/?q=Koramangala+1st+Block+Bengaluru"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pointer-events-auto inline-flex items-center gap-1.5 bg-[#334155] hover:bg-[#FEDA15] text-white hover:text-[#334155] rounded-xl px-3.5 py-2.5 shadow-lg text-xs font-display font-bold transition-colors"
+              >
+                <span>Open Maps</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </ScrollReveal>

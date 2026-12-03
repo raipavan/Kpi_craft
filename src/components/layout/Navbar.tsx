@@ -119,8 +119,8 @@ export function Navbar() {
           aria-label="Main Navigation"
           className={`pointer-events-auto relative max-w-6xl mx-auto rounded-full transition-all duration-300 flex items-center justify-between gap-4 px-4 sm:px-6 h-16 ${
             scrolled
-              ? 'bg-[#334155]/92 backdrop-blur-xl border border-white/20 shadow-[0_14px_42px_rgba(30,41,59,0.45)]'
-              : 'bg-[#334155]/85 backdrop-blur-md border border-white/15 shadow-[0_8px_30px_rgba(30,41,59,0.3)]'
+              ? 'bg-[#334155]/95 backdrop-blur-xl border border-white/20 shadow-[0_14px_42px_rgba(30,41,59,0.45)]'
+              : 'bg-[#334155]/90 backdrop-blur-md border border-white/15 shadow-[0_8px_30px_rgba(30,41,59,0.3)]'
           }`}
         >
           {/* Left: Official Logo & Wordmark */}
