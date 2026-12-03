@@ -5,64 +5,12 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CheckCircle2, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
+import { fetchPricingPlans, FALLBACK_PRICING_PLANS } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
 
 export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly'>('monthly')
-
-  const plans = [
-    {
-      name: 'Growth Starter',
-      monthlyPrice: 1950,
-      description: 'Ideal for early-stage companies seeking rapid market traction and organic visibility.',
-      badge: 'Fast Traction',
-      highlighted: false,
-      features: [
-        'Full Technical & On-Page SEO Architecture',
-        '2 High-Impact Bento Landing Pages / Quarter',
-        'Google Ads & Paid Search Management ($10k Ad Spend)',
-        'Bi-Weekly Strategy & KPI Velocity Calls',
-        'Connected GA4 & Search Console Custom Dashboards',
-        '4 Technical Editorial Authority Articles / Month',
-      ],
-      ctaText: 'Start Growth Engine',
-    },
-    {
-      name: 'Scale Engine',
-      monthlyPrice: 3900,
-      description: 'Our flagship full-funnel growth partnership engineered for high-growth tech and service leaders.',
-      badge: 'Most Popular',
-      highlighted: true,
-      features: [
-        'Comprehensive Multi-Channel Growth (SEO + Paid + CRO)',
-        'Continuous Multivariate A/B Testing & Micro-Funnels',
-        'Omnichannel Paid Scaling (Google Ads, Meta CAPI, LinkedIn)',
-        'Dedicated Senior Growth Pod (Strategist, Designer, Engineer)',
-        'Weekly Performance & Pipeline Attribution Reviews',
-        '8 Authority Content Pieces + AI Overview Optimization',
-        'Dynamic Email Signature Marketing Automation',
-        'Priority Slack Channel & 2-Hour Response SLA',
-      ],
-      ctaText: 'Claim Scale Engine',
-    },
-    {
-      name: 'Enterprise Dedicated',
-      monthlyPrice: 7500,
-      description: 'Dedicated bespoke marketing and engineering pod with custom attribution modeling.',
-      badge: 'Enterprise Dominance',
-      highlighted: false,
-      features: [
-        'Full-Stack Growth Engineering & Design Team',
-        'Custom Server-Side Attribution & First-Party Data Pipeline',
-        'Unlimited Landing Page & Conversion Design Sprints',
-        'Enterprise Knowledge Graph & LLM Citation Dominance',
-        'High-Velocity Paid Creative Testing (20+ Creatives / Month)',
-        'Custom Executive Ghostwriting & Thought Leadership',
-        'Quarterly On-Site Growth Sprints & Board Reporting',
-        'Dedicated VP-Level Growth Lead & Guaranteed SLAs',
-      ],
-      ctaText: 'Schedule Enterprise Review',
-    },
-  ]
+  const plans = useStrapiData(fetchPricingPlans, FALLBACK_PRICING_PLANS)
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#334155]">

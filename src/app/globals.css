@@ -271,4 +271,105 @@ body {
   animation-play-state: paused;
 }
 
+/* ============================================================================
+   UNIQUE EDITORIAL MOTION & INTERACTIVE PRIMITIVES
+   ============================================================================ */
+
+/* Primary CTA diagonal sheen sweep */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(260%) skewX(-18deg);
+}
+
+/* Luminous timeline traveling beam */
+@keyframes beam-slide {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(400%);
+    opacity: 0;
+  }
+}
+
+.animate-beam {
+  animation: beam-slide 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Crisp dropdown & panel reveal */
+@keyframes fade-up-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Gentle floating accent */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 6s ease-in-out infinite;
+}
+
+/* Linear progress fill for auto-advancing testimonial bar */
+@keyframes progress-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-progress-fill {
+  animation: progress-fill 4.5s linear forwards;
+}
+
+/* Pointer-tracking spotlight surface */
+.spotlight-card {
+  position: relative;
+}
+
 

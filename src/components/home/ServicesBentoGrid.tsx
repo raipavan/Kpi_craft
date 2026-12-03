@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
 interface ServiceItem {
+  id: string
   slug: string
   title: string
   shortDesc: string
@@ -12,6 +13,7 @@ interface ServiceItem {
   metricsBadge: string
   featuresJson: string
   order: number
+  category: string
 }
 
 /**
@@ -69,19 +71,22 @@ const FAN_CARD_THEMES = [
   },
 ]
 
-export function ServicesBentoGrid({ services }: { services: ServiceItem[] }) {
+export function ServicesBentoGrid({ services }: { services: ServiceItem[] }, options?: { category?: string }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const total = services.length || 1
+  const filteredServices = options?.category
+    ? services.filter((s) => s.category === options.category)
+    : services
 
   // Auto-advance every 3000ms (3 seconds) matching digikit.in's exact card fan behavior
   useEffect(() => {
-    if (isPaused || total <= 1) return
+    if (isPaused || filteredServices.length <= 1) return
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total)
+      setActiveIndex((prev) => (prev + 1) % filteredServices.length)
     }, 3000)
     return () => clearInterval(timer)
-  }, [isPaused, total])
+  }, [isPaused, filteredServices.length])
 
   const handleAdvance = () => {
     setActiveIndex((prev) => (prev + 1) % total)
@@ -121,7 +126,7 @@ export function ServicesBentoGrid({ services }: { services: ServiceItem[] }) {
           onMouseLeave={() => setIsPaused(false)}
           className="relative h-[530px] sm:h-[600px] w-full overflow-hidden cursor-pointer select-none mt-4"
         >
-          {services.map((service, idx) => {
+          {filteredServices.map((service, idx) => {
             const offset = getCircularOffset(idx)
             const theme = FAN_CARD_THEMES[idx % FAN_CARD_THEMES.length]
 

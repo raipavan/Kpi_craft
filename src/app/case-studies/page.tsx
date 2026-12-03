@@ -1,11 +1,18 @@
+'use client'
+
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { store } from '@/lib/data'
+import { fetchCaseStudies } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
+import { getCaseStudyHref } from '@/components/home/CaseStudyDarkShowcase'
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 
+const INITIAL_CASES = store.caseStudies.filter((cs) => cs.published)
+
 export default function CaseStudiesPage() {
-  const caseStudies = store.caseStudies.filter((cs) => cs.published)
+  const caseStudies = useStrapiData(fetchCaseStudies, INITIAL_CASES)
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#334155]">
@@ -63,7 +70,7 @@ export default function CaseStudiesPage() {
 
                   <div className="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
                     <Link
-                      href={`/case-studies/${cs.slug}`}
+                      href={getCaseStudyHref(cs.slug)}
                       className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-[#334155] group-hover:text-[#334155] transition-colors"
                     >
                       <span>Read Full Study</span>

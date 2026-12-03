@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { fetchHoverServices } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
 
 export interface CoreServiceItem {
   id: string
@@ -15,6 +17,7 @@ export interface CoreServiceItem {
   metric: string
   metricLabel: string
   image: string
+  category: string
 }
 
 export const CORE_SERVICES: CoreServiceItem[] = [
@@ -28,6 +31,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '+540%',
     metricLabel: 'Organic Traffic Lift',
     image: '/images/services/seo.jpg',
+    category: 'SEO',
   },
   {
     id: 'ai-seo',
@@ -39,6 +43,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '#1 Cited',
     metricLabel: 'In Google AI Overviews',
     image: '/images/services/ai-seo.jpg',
+    category: 'SEO',
   },
   {
     id: 'cro',
@@ -50,6 +55,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '+308%',
     metricLabel: 'Verified Conversion Lift',
     image: '/images/services/cro.jpg', // Exact photo from user reference
+    category: 'Digital Marketing',
   },
   {
     id: 'ads',
@@ -61,6 +67,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '4.8x',
     metricLabel: 'Average ROAS Scaled',
     image: '/images/services/ads.jpg',
+    category: 'Brand Performance',
   },
   {
     id: 'web-dev',
@@ -72,6 +79,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '0.6s',
     metricLabel: 'Average Page Load',
     image: '/images/services/web-dev.jpg',
+    category: 'Digital Marketing',
   },
   {
     id: 'social-pr',
@@ -83,24 +91,34 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     metric: '12.4M+',
     metricLabel: 'Annual Brand Impressions',
     image: '/images/services/social.jpg',
+    category: 'Digital Marketing',
   },
 ]
 
 export function ServicesHoverShowcase() {
+  const servicesList = useStrapiData(fetchHoverServices, CORE_SERVICES)
   const [activeId, setActiveId] = useState<string>('cro')
   const [isPaused, setIsPaused] = useState(false)
 
+  // Ensure activeId stays valid when live Strapi documentIds arrive
+  useEffect(() => {
+    if (servicesList.length > 0 && !servicesList.some((s) => s.id === activeId)) {
+      const croMatch = servicesList.find((s) => s.slug.includes('conversion') || s.num === '03')
+      setActiveId((croMatch || servicesList[0]).id)
+    }
+  }, [servicesList, activeId])
+
   // Auto-move rotation through disciplines every 3.2s when not hovered
   useEffect(() => {
-    if (isPaused) return
+    if (isPaused || servicesList.length === 0) return
     const timer = setInterval(() => {
       setActiveId((prev) => {
-        const idx = CORE_SERVICES.findIndex((s) => s.id === prev)
-        return CORE_SERVICES[(idx + 1) % CORE_SERVICES.length].id
+        const idx = servicesList.findIndex((s) => s.id === prev)
+        return servicesList[(idx + 1) % servicesList.length].id
       })
     }, 3200)
     return () => clearInterval(timer)
-  }, [isPaused])
+  }, [isPaused, servicesList])
 
   return (
     <section
@@ -131,7 +149,7 @@ export function ServicesHoverShowcase() {
           
           {/* LEFT: 6 Clean Service Cards */}
           <div className="lg:col-span-7 space-y-2.5">
-            {CORE_SERVICES.map((service) => {
+            {servicesList.map((service) => {
               const isActive = activeId === service.id
 
               return (
@@ -219,7 +237,7 @@ export function ServicesHoverShowcase() {
           {/* RIGHT: Clean Sticky Preview Card */}
           <div className="hidden lg:block lg:col-span-5 sticky top-28">
             <div className="relative w-full max-w-[520px] mx-auto rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[4/3] bg-[#334155]/60">
-              {CORE_SERVICES.map((service) => {
+              {servicesList.map((service) => {
                 const isSelected = activeId === service.id
 
                 return (

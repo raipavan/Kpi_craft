@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowUpRight, ArrowUp, Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react'
+import { submitContactMessage } from '@/lib/strapi'
 
 export function Footer() {
   const [formData, setFormData] = useState({
@@ -19,7 +20,17 @@ export function Footer() {
     e.preventDefault()
     setStatus('submitting')
     try {
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await submitContactMessage({
+        name: formData.name,
+        email: formData.email || `${formData.phone.replace(/\D/g, '') || 'lead'}@workshop.kpicraft.agency`,
+        phone: formData.phone,
+        company: formData.phone ? `Phone: ${formData.phone}` : 'Why? Workshop Inquiry',
+        websiteUrl: 'https://kpicraft.agency/workshop',
+        service: 'Why? Workshop & 4D Pitch',
+        budget: '$5,000 - $10,000/mo',
+        message: formData.message || 'Requested Why? Workshop collaboration from footer.',
+        source: 'footer-workshop',
+      })
       setStatus('success')
       setFormData({ name: '', email: '', phone: '', message: '', consent: true })
     } catch {

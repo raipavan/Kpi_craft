@@ -1,0 +1,46 @@
+{
+  "kind": "singleType",
+  "collectionName": "global_settings",
+  "info": {
+    "singularName": "global-setting",
+    "pluralName": "global-settings",
+    "displayName": "Global Setting",
+    "description": "Global agency settings, contact info, and trust metrics"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "agencyName": {
+      "type": "string",
+      "default": "KPI Kraft",
+      "required": true
+    },
+    "tagline": {
+      "type": "string",
+      "default": "Stay ahead of the curve with forward-thinking digital marketing"
+    },
+    "contactEmail": {
+      "type": "email",
+      "default": "growth@kpicraft.agency"
+    },
+    "contactPhone": {
+      "type": "string",
+      "default": "+1 (555) 382-9012"
+    },
+    "address": {
+      "type": "text"
+    },
+    "whatsappNumber": {
+      "type": "string",
+      "default": "919876543210"
+    },
+    "googleRating": {
+      "type": "string",
+      "default": "4.9 / 5.0"
+    },
+    "mediaMentions": {
+      "type": "json"
+    }
+  }
+}

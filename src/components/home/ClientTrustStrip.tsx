@@ -1,6 +1,9 @@
 'use client'
 
-import { Star, ShieldCheck, Award } from 'lucide-react'
+import { Star } from 'lucide-react'
+import { fetchGlobalSettings } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
+import { store } from '@/lib/data'
 
 const CLIENT_LOGOS = [
   { name: 'GOLDMAN SACHS', sector: 'Global Finance' },
@@ -21,7 +24,20 @@ const MEDIA_MENTIONS = [
   'AHREFS RADAR',
 ]
 
+const FALLBACK_GLOBAL = {
+  agencyName: store.siteSettings.agencyName,
+  tagline: store.siteSettings.tagline,
+  contactEmail: store.siteSettings.contactEmail,
+  contactPhone: store.siteSettings.contactPhone,
+  address: store.siteSettings.address,
+  whatsappNumber: '919876543210',
+  googleRating: '4.9 / 5.0',
+  mediaMentions: MEDIA_MENTIONS,
+}
+
 export function ClientTrustStrip() {
+  const globalInfo = useStrapiData(fetchGlobalSettings, FALLBACK_GLOBAL)
+
   return (
     <section className="relative w-full py-14 sm:py-20 bg-[#FFFFFF] text-[#334155] border-b border-slate-200 overflow-hidden">
       <div className="w-[95%] max-w-6xl mx-auto space-y-10">
@@ -39,7 +55,9 @@ export function ClientTrustStrip() {
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-4 h-4 fill-current" />
                 ))}
-                <span className="font-display font-extrabold text-sm text-[#334155] ml-1">4.9 / 5.0</span>
+                <span className="font-display font-extrabold text-sm text-[#334155] ml-1">
+                  {globalInfo.googleRating}
+                </span>
               </div>
               <p className="text-xs text-[#374151] mt-0.5 font-medium">
                 Verified Google Business Reviews from 120+ Founders
@@ -53,7 +71,7 @@ export function ClientTrustStrip() {
               Published &amp; Featured In:
             </span>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-display font-bold tracking-wider text-[#334155]">
-              {MEDIA_MENTIONS.map((media) => (
+              {globalInfo.mediaMentions.map((media) => (
                 <span key={media} className="px-2.5 py-1 rounded bg-[#F3F4F6] border border-slate-200">
                   {media}
                 </span>

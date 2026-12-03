@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CheckCircle2, Mail, Phone, MapPin } from 'lucide-react'
+import { submitContactMessage } from '@/lib/strapi'
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -21,7 +22,10 @@ export default function ContactPage() {
     e.preventDefault()
     setStatus('submitting')
     try {
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await submitContactMessage({
+        ...formData,
+        source: 'contact-page',
+      })
       setStatus('success')
       setFormData({
         name: '',

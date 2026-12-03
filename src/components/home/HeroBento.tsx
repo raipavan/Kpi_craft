@@ -204,7 +204,7 @@ export function HeroBento() {
             </div>
             <div className="relative aspect-video">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1"
+                src="#"
                 title="KPI Kraft Studio Introduction"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

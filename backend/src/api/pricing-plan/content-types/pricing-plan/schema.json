@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "pricing_plans",
+  "info": {
+    "singularName": "pricing-plan",
+    "pluralName": "pricing-plans",
+    "displayName": "Pricing Plan",
+    "description": "Monthly & quarterly retainer tiers"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "monthlyPrice": {
+      "type": "integer",
+      "required": true
+    },
+    "description": {
+      "type": "text",
+      "required": true
+    },
+    "badge": {
+      "type": "string"
+    },
+    "highlighted": {
+      "type": "boolean",
+      "default": false
+    },
+    "features": {
+      "type": "json"
+    },
+    "ctaText": {
+      "type": "string",
+      "default": "Start Growth Engine"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

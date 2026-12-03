@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Plus, Minus, HelpCircle } from 'lucide-react'
+import { fetchFaqs } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
 
 interface Faq {
   id: string
@@ -11,7 +13,14 @@ interface Faq {
 }
 
 export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
+  const liveFaqs = useStrapiData<Faq[]>(fetchFaqs, faqs)
   const [openId, setOpenId] = useState<string>(faqs[0]?.id || '')
+
+  useEffect(() => {
+    if (liveFaqs.length > 0 && !liveFaqs.some((f) => f.id === openId)) {
+      setOpenId(liveFaqs[0].id)
+    }
+  }, [liveFaqs, openId])
 
   return (
     <section className="w-full py-20 px-4 sm:px-6 lg:px-8 bg-[#F3F4F6] border-t border-slate-200">
@@ -33,7 +42,7 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
 
         {/* Right Accordion List */}
         <div className="lg:col-span-7 space-y-3">
-          {faqs.map((faq) => {
+          {liveFaqs.map((faq) => {
             const isOpen = openId === faq.id
 
             return (
