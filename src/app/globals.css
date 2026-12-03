@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #334155;       /* Deep Charcoal (35%) */
+  --accent: #FEDA15;        /* Logo Yellow (25%) */
+  --secondary: #334155;     /* Slate Grey (20%) */
+  --bg-light: #F3F4F6;      /* Light Grey (15%) */
+  --white: #FFFFFF;         /* White (5%) */
+  --body-text: #374151;     /* Grey */
+  --accent-hover: #FFB800;  /* Golden Yellow */
+}
+
+body {
+  color: var(--body-text);
+  background: var(--white);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle architectural light canvas */
+.bg-brand-canvas {
+  background-color: #FFFFFF;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(254, 218, 21, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(38, 59, 94, 0.06) 0%, transparent 45%),
+    radial-gradient(rgba(23, 26, 33, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* Deep Charcoal Navbar */
+.charcoal-pill-nav {
+  background: #334155;
+  border-radius: 9999px;
+  box-shadow: 0 16px 32px -8px rgba(23, 26, 33, 0.35), 0 4px 12px -2px rgba(23, 26, 33, 0.2);
+}
+
+/* Logo Yellow Highlight Pill matching uploaded guide */
+.yellow-highlight-pill {
+  background: #FEDA15;
+  color: #334155;
+  border-radius: 9999px;
+  padding: 0.08em 0.55em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: 0 6px 18px rgba(254, 218, 21, 0.45);
+  transform: rotate(-1.5deg);
+  transform-origin: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.yellow-highlight-pill:hover {
+  transform: rotate(0deg) scale(1.02);
+  background: #FFB800;
+}
+
+/* Restored .glass-panel for /admin and contrast surfaces */
+.glass-panel {
+  background: rgba(23, 26, 33, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.paper-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 4px 20px -2px rgba(23, 26, 33, 0.04);
+}
+
+.paper-card-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paper-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: #FEDA15;
+  box-shadow: 0 16px 32px -4px rgba(254, 218, 21, 0.2), 0 6px 12px -2px rgba(23, 26, 33, 0.04);
+}
+
+/* Continuous smooth rotating stamp animation */
+@keyframes spin-stamp {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-stamp {
+  animation: spin-stamp 18s linear infinite;
+}
+
+/* Kinetic ticker animation */
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker 25s linear infinite;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Pixel-Chevron Logo Motion Accents */
+@keyframes pixel-pulse {
+  0%, 100% {
+    opacity: 0.95;
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translateY(-3px) scale(0.88);
+  }
+}
+
+@keyframes pixel-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-pixel-float {
+  animation: pixel-float 3.2s ease-in-out infinite;
+}
+
+.animate-pixel-pulse-1 {
+  animation: pixel-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-pixel-pulse-2 {
+  animation: pixel-pulse 2.4s ease-in-out 0.6s infinite;
+}
+
+.animate-pixel-pulse-3 {
+  animation: pixel-pulse 2.4s ease-in-out 1.2s infinite;
+}
+
+/* ============================================================================
+   DIGIKIT.IN SIGNATURE TYPOGRAPHY & ANIMATION UTILITIES (KPI KRAFT PALETTE)
+   ============================================================================ */
+
+/* Hollow 1px Yellow Stroke Text (.textOutline from digikit.in) */
+.text-outline-yellow {
+  font-family: var(--font-digikit), var(--font-bricolage), sans-serif;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: 1.35px;
+  -webkit-text-stroke-color: #FEDA15;
+  letter-spacing: 0.01em;
+  font-feature-settings: "liga" 0, "clig" 0;
+  font-variant-ligatures: none;
+}
+
+.font-digikit {
+  font-family: var(--font-digikit), var(--font-bricolage), sans-serif;
+  letter-spacing: 0.01em;
+  font-feature-settings: "liga" 0, "clig" 0;
+  font-variant-ligatures: none;
+}
+
+/* Cinematic living motion for the Hero portrait & glowing yellow circle */
+@keyframes hero-sun-breathe {
+  0%, 100% {
+    transform: scale(1) translateY(0px);
+    filter: drop-shadow(0 0 60px rgba(254, 218, 21, 0.35));
+  }
+  50% {
+    transform: scale(1.035) translateY(-6px);
+    filter: drop-shadow(0 0 95px rgba(254, 218, 21, 0.55));
+  }
+}
+
+@keyframes hero-reflection-shimmer {
+  0%, 100% {
+    opacity: 0.75;
+    transform: scaleX(0.92) translateX(-8px);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.08) translateX(12px);
+  }
+}
+
+@keyframes hero-portrait-drift {
+  0%, 100% {
+    transform: scale(1.01) translate(0px, 0px);
+  }
+  50% {
+    transform: scale(1.04) translate(-8px, -4px);
+  }
+}
+
+.animate-hero-sun {
+  animation: hero-sun-breathe 6s ease-in-out infinite;
+}
+
+.animate-hero-reflection {
+  animation: hero-reflection-shimmer 4.5s ease-in-out infinite;
+}
+
+.animate-hero-portrait {
+  animation: hero-portrait-drift 8s ease-in-out infinite;
+}
+
+/* Growing Breathing Animation for Official Brand Logo */
+@keyframes logo-grow-breathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px rgba(254, 218, 21, 0.35));
+  }
+  50% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 22px rgba(254, 218, 21, 0.7));
+  }
+}
+
+.animate-logo-grow {
+  animation: logo-grow-breathe 3.5s ease-in-out infinite;
+}
+
+.text-outline-white {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: 1.5px;
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Giant Background Section Watermark (CASE STUDIES / SERVICES) */
+.digikit-watermark {
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.035);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Continuous Horizontal Work Collage Marquee */
+@keyframes work-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-work-marquee {
+  display: flex;
+  width: max-content;
+  animation: work-scroll 34s linear infinite;
+}
+
+.animate-work-marquee:hover {
+  animation-play-state: paused;
+}
+
+
