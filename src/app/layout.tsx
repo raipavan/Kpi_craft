@@ -1,45 +1,19 @@
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, Bricolage_Grotesque, Instrument_Serif, Unbounded } from 'next/font/google'
 import './globals.css'
 import { ConnectedSeoHead } from '@/components/seo/ConnectedSeoHead'
 import { getSiteSettings } from '@/lib/seo/metadata'
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
-})
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  variable: '--font-bricolage',
-  display: 'swap',
-})
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-instrument',
-  display: 'swap',
-})
-
-const unbounded = Unbounded({
-  subsets: ['latin'],
-  weight: ['700', '800', '900'],
-  variable: '--font-digikit',
-  display: 'swap',
-})
-
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpicraft.agency'
+
   return {
     title: {
       default: `${settings.agencyName} | Design. Develop. Dominate the Digital Space.`,
       template: `%s | ${settings.agencyName}`,
     },
     description: settings.tagline,
-    metadataBase: new URL('http://localhost:3000'),
+    metadataBase: new URL(appUrl),
     icons: {
       icon: '/images/logo.png',
       shortcut: '/images/logo.png',
@@ -58,8 +32,14 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${bricolage.variable} ${instrumentSerif.variable} ${unbounded.variable} scroll-smooth`}>
+    <html lang="en" className="scroll-smooth">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap"
+          rel="stylesheet"
+        />
         <ConnectedSeoHead />
       </head>
       <body className="bg-white text-[#334155] min-h-screen selection:bg-[#FEDA15] selection:text-[#334155] font-sans antialiased">

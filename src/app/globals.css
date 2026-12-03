@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-bricolage: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-instrument: 'Instrument Serif', Georgia, serif;
+  --font-digikit: 'Unbounded', 'Bricolage Grotesque', sans-serif;
   --primary: #334155;       /* Deep Charcoal (35%) */
   --accent: #FEDA15;        /* Logo Yellow (25%) */
   --secondary: #334155;     /* Slate Grey (20%) */
