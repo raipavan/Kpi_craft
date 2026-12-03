@@ -3,26 +3,46 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, ArrowUp, Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react'
 import { submitContactMessage } from '@/lib/strapi'
+import { practiceGroups, serviceHref } from '@/lib/services'
+
+type Status = 'idle' | 'submitting' | 'success' | 'error'
+
+/** Derived once: the full nested services directory, mirrored from the data layer. */
+const PRACTICE_DIRECTORY = practiceGroups()
+
+const SITEMAP: { label: string; href: string }[] = [
+  { label: 'All services', href: '/services' },
+  { label: 'SEO', href: '/services/seo' },
+  { label: 'Digital marketing', href: '/services/digital-marketing' },
+  { label: 'Brand performance', href: '/services/brand-performance' },
+  { label: 'Social media', href: '/services/social-media-marketing' },
+  { label: 'Consulting', href: '/services/consulting' },
+  { label: 'Case studies', href: '/case-studies' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Journal', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
+]
+
+const fieldClass =
+  'focus-ring-dark w-full border-b border-white/20 bg-transparent px-0 py-3 text-sm text-white placeholder:text-white/55 transition-colors hover:border-white/40 focus:border-signal'
+
+const labelClass = 't-label mb-1 block'
 
 export function Footer() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-    consent: true,
-  })
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' })
+  const [status, setStatus] = useState<Status>('idle')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('submitting')
     try {
-      await submitContactMessage({
+      const { savedToStrapi } = await submitContactMessage({
         name: formData.name,
-        email: formData.email || `${formData.phone.replace(/\D/g, '') || 'lead'}@workshop.kpicraft.agency`,
+        email:
+          formData.email ||
+          `${formData.phone.replace(/\D/g, '') || 'lead'}@workshop.kpicraft.agency`,
         phone: formData.phone,
         company: formData.phone ? `Phone: ${formData.phone}` : 'Why? Workshop Inquiry',
         websiteUrl: 'https://kpicraft.agency/workshop',
@@ -31,209 +51,250 @@ export function Footer() {
         message: formData.message || 'Requested Why? Workshop collaboration from footer.',
         source: 'footer-workshop',
       })
-      setStatus('success')
-      setFormData({ name: '', email: '', phone: '', message: '', consent: true })
+      setStatus(savedToStrapi ? 'success' : 'error')
+      if (savedToStrapi) setFormData({ name: '', email: '', phone: '', message: '' })
     } catch {
       setStatus('error')
     }
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   return (
-    <footer className="relative w-full bg-[#334155] text-white pt-16 pb-10 border-t border-white/10">
-      <div className="w-[95%] max-w-[1360px] mx-auto space-y-12">
-        
-        {/* Top Row: "LET'S COLLABORATE" + Oversized Yellow Pill Arrow Button */}
-        <div className="flex items-center justify-between gap-4 pb-6 border-b border-white/10">
-          <h2 className="font-display text-2xl sm:text-5xl font-black uppercase tracking-[0.16em] text-white">
-            LET&apos;S COLLABORATE
+    <footer className="bg-ink-900 text-white">
+      <div className="mx-auto w-full max-w-measure px-5 pb-10 pt-20 sm:px-8 lg:pt-24">
+        <div className="flex items-end justify-between gap-6 border-b border-white/15 pb-8">
+          <h2 className="t-display text-[2rem] uppercase text-white sm:text-[3.25rem]">
+            Let&apos;s collaborate
           </h2>
           <Link
             href="/contact"
-            aria-label="Collaborate with KPI Kraft"
-            className="px-7 sm:px-10 py-3.5 sm:py-4 rounded-full bg-[#FEDA15] hover:bg-white text-[#334155] flex items-center justify-center transition-colors shadow-lg"
+            aria-label="Start a collaboration with KPI Kraft"
+            className="focus-ring-dark group flex h-14 w-14 shrink-0 items-center justify-center border border-white/25 transition-colors hover:border-signal hover:bg-signal hover:text-ink-900"
           >
-            <ArrowUpRight className="w-6 h-6 stroke-[3]" />
+            <ArrowUpRight className="h-6 w-6 transition-transform duration-300 ease-editorial group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        {/* ====================================================================
-            DIGIKIT SIGNATURE 70% / 30% SPLIT CONTACT CARD ("Why? Workshop" + Form)
-           ==================================================================== */}
-        <div
-          id="form"
-          className="grid grid-cols-1 lg:grid-cols-[65%_35%] rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-[#334155] via-[#334155]/70 to-[#334155] shadow-2xl"
-        >
-          {/* Left 65%: Centered Workshop Prompt */}
-          <div className="relative p-8 sm:p-14 flex flex-col justify-between overflow-hidden">
-            <div className="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-[#FEDA15]/10 blur-3xl pointer-events-none"></div>
+        <div id="form" className="grid gap-12 py-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <span className="t-label text-white/60">4D strategy session</span>
+            <h3 className="t-display mt-5 text-[1.75rem] text-white sm:text-[2.25rem]">
+              Not sure what you need?{' '}
+              <span className="t-editorial text-signal">Start with the Why? Workshop.</span>
+            </h3>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/60">
+              One 45-minute diagnostic. Our principal SEO and conversion architects audit your live
+              search footprint, ad account waste and UI bottlenecks — then hand you the prioritised
+              fix list, whether or not you hire us.
+            </p>
 
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.22em] text-[#FEDA15]">
-              <span>// 4D Strategy Session</span>
-            </div>
-
-            <div className="my-auto py-8 space-y-4 max-w-xl">
-              <h3 className="font-display text-2xl sm:text-4xl font-black text-white leading-tight">
-                Not sure what you need?{' '}
-                <span className="text-[#FEDA15]">Start with our Why? Workshop.</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                In one 45-minute diagnostic session, our principal SEO and conversion architects audit your live search footprint, ad account waste, and UI bottlenecks.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-6 text-xs text-slate-300 font-medium">
-              <span className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#FEDA15]" />
-                growth@kpicraft.agency
-              </span>
-              <span className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#FEDA15]" />
-                +1 (555) 382-9012
-              </span>
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#FEDA15]" />
-                San Francisco • Bengaluru • London
-              </span>
-            </div>
+            <dl className="mt-10 grid gap-px overflow-hidden border border-white/15 sm:grid-cols-3">
+              {[
+                ['Email', 'growth@kpicraft.agency'],
+                ['Phone', '+1 (555) 382-9012'],
+                ['Studios', 'SF · London · Bengaluru'],
+              ].map(([term, value]) => (
+                <div key={term} className="bg-white/[0.03] px-4 py-5">
+                  <dt className="t-label text-white/60">{term}</dt>
+                  <dd className="mt-2 text-sm font-semibold text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          {/* Right 35%: Embedded Lead Form */}
-          <div className="bg-[#334155]/95 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-white/15">
-            {status === 'success' ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#FEDA15] text-[#334155] flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6" />
+          <div className="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
+            <div aria-live="polite">
+              {status === 'success' && (
+                <div className="border-l-2 border-signal py-4">
+                  <h4 className="font-display text-base font-bold text-white">
+                    Workshop request logged
+                  </h4>
+                  <p className="mt-2 text-sm text-white/60">
+                    Synced to the KPI Kraft leads inbox. Expect a reply within 24 hours.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setStatus('idle')}
+                    className="focus-ring-dark mt-4 inline-flex items-center gap-2 border-b border-white/25 pb-1 font-display text-xs font-bold uppercase tracking-[0.08em] text-white hover:border-signal"
+                  >
+                    Send another
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-                <h4 className="font-display text-lg font-black text-white uppercase">
-                  Workshop Request Logged!
-                </h4>
-                <p className="text-xs text-slate-300">
-                  Synced directly to the KPI Kraft CMS Leads Inbox. Our team will reach out within 24 hours.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setStatus('idle')}
-                  className="px-5 py-2 rounded-full bg-[#FEDA15] text-[#334155] font-display font-black text-xs uppercase cursor-pointer"
-                >
-                  Send Another
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3.5">
-                <div className="text-xs font-display font-black uppercase tracking-wider text-[#FEDA15] mb-1">
-                  Book Your Why? Workshop
+              )}
+
+              {status === 'error' && (
+                <div className="border-l-2 border-signal-deep py-4">
+                  <h4 className="font-display text-base font-bold text-white">
+                    Couldn&apos;t reach the CMS
+                  </h4>
+                  <p className="mt-2 text-sm text-white/60">
+                    Your details are still here. Retry below, or email{' '}
+                    <a
+                      href="mailto:growth@kpicraft.agency"
+                      className="focus-ring-dark underline decoration-signal underline-offset-4 text-white"
+                    >
+                      growth@kpicraft.agency
+                    </a>
+                    .
+                  </p>
                 </div>
+              )}
+            </div>
 
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Name *"
-                  className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-xs focus:outline-none focus:border-[#FEDA15]"
-                />
-
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="Business Email *"
-                  className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-xs focus:outline-none focus:border-[#FEDA15]"
-                />
-
-                <input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder="Phone No"
-                  className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-xs focus:outline-none focus:border-[#FEDA15]"
-                />
-
-                <textarea
-                  rows={3}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Got something to say?"
-                  className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-xs focus:outline-none focus:border-[#FEDA15]"
-                />
-
-                <label className="flex items-start gap-2 text-[10px] text-slate-400 cursor-pointer">
+            {status !== 'success' && (
+              <form onSubmit={handleSubmit} className={status === 'error' ? 'mt-8 space-y-6' : 'space-y-6'}>
+                <div>
+                  <label className={labelClass} htmlFor="footer-name">
+                    Name
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={formData.consent}
-                    onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-                    className="mt-0.5 accent-[#FEDA15]"
+                    id="footer-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className={fieldClass}
+                    placeholder="Your name"
                   />
-                  <span>
-                    I authorize KPI Kraft to contact me via email, phone, or WhatsApp regarding my growth audit.
-                  </span>
-                </label>
+                </div>
+
+                <div>
+                  <label className={labelClass} htmlFor="footer-email">
+                    Business email
+                  </label>
+                  <input
+                    id="footer-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className={fieldClass}
+                    placeholder="you@company.com"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass} htmlFor="footer-phone">
+                    Phone <span className="normal-case tracking-normal text-white/60">(optional)</span>
+                  </label>
+                  <input
+                    id="footer-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className={fieldClass}
+                    placeholder="+91 00000 00000"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass} htmlFor="footer-message">
+                    What are you trying to fix?
+                  </label>
+                  <textarea
+                    id="footer-message"
+                    rows={3}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    className={fieldClass}
+                    placeholder="Traffic flat, CAC climbing, new market…"
+                  />
+                </div>
 
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-3.5 rounded-2xl bg-[#FEDA15] hover:bg-[#FFB800] text-[#334155] font-display font-black text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer disabled:opacity-50"
+                  className="btn btn-signal focus-ring-dark w-full disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {status === 'submitting' ? 'Submitting...' : 'Submit'}
+                  {status === 'submitting' ? 'Sending…' : 'Request the workshop'}
                 </button>
               </form>
             )}
           </div>
         </div>
 
-        {/* Bottom Info & 2-Column Sitemap matching digikit.in */}
-        <div className="flex flex-col md:flex-row justify-between gap-10 pt-6 text-xs text-slate-400">
-          <div className="space-y-3 max-w-sm">
-            <Link href="/" className="flex items-center gap-2.5">
+        <nav aria-label="Service directory" className="mt-14 border-t border-white/15 pt-12">
+          <h3 className="t-label mb-7 text-white/60">Capabilities by practice</h3>
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {PRACTICE_DIRECTORY.map((group) => (
+              <div key={group.slug} className="min-w-0">
+                <Link
+                  href={group.href}
+                  className="focus-ring-dark group flex items-baseline gap-2 border-b border-white/25 pb-2.5 font-display text-xs font-extrabold uppercase tracking-[0.08em] text-white transition-colors hover:text-signal"
+                >
+                  <span className="t-num text-[0.625rem] text-white/55 transition-colors group-hover:text-signal">
+                    {group.num}
+                  </span>
+                  {group.category}
+                </Link>
+                <ul className="mt-1">
+                  {group.services.map((service) => (
+                    <li key={service.slug} className="border-b border-white/10">
+                      <Link
+                        href={serviceHref(service)}
+                        className="focus-ring-dark block py-2.5 text-[0.8125rem] leading-snug text-white/65 transition-colors hover:text-white"
+                      >
+                        {service.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </nav>
+
+        <div className="grid gap-10 border-t border-white/15 pt-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Link href="/" className="focus-ring-dark group inline-flex items-center gap-3">
               <Image
                 src="/images/logo.png"
-                alt="KPI Kraft Logo"
-                width={28}
-                height={28}
+                alt=""
+                width={26}
+                height={26}
                 className="object-contain"
               />
-              <span className="font-display font-black text-base tracking-[0.14em] text-white uppercase">
-                KPI KRAFT
+              <span className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-white">
+                KPI Kraft
               </span>
             </Link>
-            <address className="not-italic text-slate-400 leading-relaxed">
-              KPI Kraft Digital Growth Studio • San Francisco, CA • London HQ • Bengaluru Tech Hub
+            <address className="mt-5 max-w-xs text-sm not-italic leading-relaxed text-white/55">
+              KPI Kraft Digital Growth Studio. San Francisco, London and Bengaluru.
             </address>
-            <div className="text-white font-semibold">
-              +1 (555) 382-9012 • growth@kpicraft.agency
-            </div>
           </div>
 
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-2 sm:grid-cols-3 gap-x-12 gap-y-2 text-xs font-medium"
-          >
-            <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Technical &amp; AI SEO</Link>
-            <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Performance Marketing</Link>
-            <Link href="/#about" className="hover:text-[#FEDA15] transition-colors">About Us</Link>
-            <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Bento Web Development</Link>
-            <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Conversion Rate (CRO)</Link>
-            <Link href="/case-studies" className="hover:text-[#FEDA15] transition-colors">Case Studies</Link>
-            <Link href="/services" className="hover:text-[#FEDA15] transition-colors">Social &amp; Authority PR</Link>
-            <Link href="/pricing" className="hover:text-[#FEDA15] transition-colors">Retainer Pricing</Link>
-            <Link href="/blog" className="hover:text-[#FEDA15] transition-colors">Blog &amp; Playbooks</Link>
-            <Link href="/contact" className="hover:text-[#FEDA15] transition-colors">Contact</Link>
+          <nav aria-label="Footer" className="md:col-span-7">
+            <h3 className="t-label mb-5 text-white/60">Sitemap</h3>
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-0 sm:grid-cols-3">
+              {SITEMAP.map((item) => (
+                <li key={item.label + item.href} className="border-b border-white/10">
+                  <Link
+                    href={item.href}
+                    className="focus-ring-dark group flex items-center justify-between py-2.5 text-sm text-white/65 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                    <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-          <p>©2026 KPI KRAFT Strategic Digital Marketing Agency. All Rights Reserved.</p>
-          <p className="font-mono text-[10px] text-slate-500">
-            Deep Charcoal #334155 • Logo Yellow #FEDA15 • Slate Grey #334155
-          </p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row sm:items-center">
+          <p>©2026 KPI Kraft. Strategic digital marketing.</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="focus-ring-dark group inline-flex items-center gap-2 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-white/65 hover:text-white"
+          >
+            <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
+            Back to top
+          </button>
         </div>
-
       </div>
     </footer>
   )

@@ -2,12 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, TrendingUp, Sparkles } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { fetchCaseStudies } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
 import { store } from '@/lib/data'
-import { ScrollReveal } from '@/components/ui/ScrollReveal'
-import { SpotlightCard } from '@/components/ui/SpotlightCard'
+import { ArrowLink, SectionShell, Tag } from '@/components/ui/SectionShell'
 
 const STATIC_CASE_SLUGS = new Set(store.caseStudies.map((c) => c.slug))
 
@@ -26,179 +25,192 @@ interface CaseStudyItem {
   resultsJson: string
 }
 
+type Result = { label: string; value: string }
+
+const CATEGORIES = ['All Work', 'Digital Marketing', 'UI/UX Design', 'SEO & Content', 'Branding']
+
+/** resultsJson is free-text from the CMS — never let a bad row break the ledger. */
+function readResults(resultsJson: string): Result[] {
+  try {
+    const parsed = JSON.parse(resultsJson)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((r): r is Result => Boolean(r && r.value && r.label))
+  } catch {
+    return []
+  }
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
 export function CaseStudyDarkShowcase({ studies }: { studies: CaseStudyItem[] }) {
   const liveStudies = useStrapiData<CaseStudyItem[]>(fetchCaseStudies, studies)
   const [activeCategory, setActiveCategory] = useState<string>('All Work')
-
-  const categories = ['All Work', 'Digital Marketing', 'UI/UX Design', 'SEO & Content', 'Branding']
 
   const filtered =
     activeCategory === 'All Work'
       ? liveStudies
       : liveStudies.filter((s) => s.category === activeCategory)
 
+  const visible = filtered.slice(0, 5)
+  const [lead, ...rest] = visible
+
+  const countFor = (cat: string) =>
+    cat === 'All Work'
+      ? liveStudies.length
+      : liveStudies.filter((s) => s.category === cat).length
+
   return (
-    <section className="w-full py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#283548] text-white border-b border-white/10">
-      <div className="max-w-6xl mx-auto space-y-12">
-        {/* Section Header */}
-        <ScrollReveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.22em] text-[#FEDA15]">
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>// Verified Client Transformations</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-                Real-world growth stories built on{' '}
-                <span className="text-[#FEDA15]">measurable KPIs.</span>
-              </h2>
+    <SectionShell
+      index="02"
+      label="Work"
+      tone="tint"
+      title={
+        <>
+          Growth dossiers scored on{' '}
+          <span className="t-editorial">numbers, not adjectives.</span>
+        </>
+      }
+      lede="Filter the archive by discipline. Every file carries the client, the brief, and the metrics we were paid to move — read straight from the reporting stack, not a slide deck."
+      aside={<ArrowLink href="/case-studies">Explore all case studies</ArrowLink>}
+    >
+      {/* Discipline filter — hairline tabs, the active one marked with a 2px signal rule. */}
+      <div
+        role="group"
+        aria-label="Filter case studies by discipline"
+        className="-mx-5 flex flex-wrap gap-x-7 gap-y-1 border-b border-line px-5 sm:-mx-8 sm:px-8"
+      >
+        {CATEGORIES.map((cat) => {
+          const isActive = activeCategory === cat
+          return (
+            <button
+              key={cat}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setActiveCategory(cat)}
+              className={`focus-ring -mb-px flex items-baseline gap-2 border-b-2 px-0.5 py-3 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] transition-colors duration-200 ease-editorial ${
+                isActive
+                  ? 'border-signal-deep text-ink-900'
+                  : 'border-transparent text-ink-500 hover:border-line-strong hover:text-ink-900'
+              }`}
+            >
+              <span>{cat}</span>
+              <span className={`t-num text-[0.625rem] ${isActive ? 'text-ink-500' : 'text-ink-400'}`}>
+                {pad(countFor(cat))}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Lead dossier */}
+      {lead && (
+        <Link
+          href={getCaseStudyHref(lead.slug)}
+          className="focus-ring group mt-10 grid border-l-2 border-line bg-paper transition-colors duration-200 ease-editorial hover:border-l-signal-deep lg:grid-cols-12"
+        >
+          <div className="p-6 sm:p-10 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3">
+              <Tag>Flagship win</Tag>
+              <span className="t-label text-ink-500">{lead.clientName}</span>
             </div>
 
-            <Link
-              href="/case-studies"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-[#FEDA15] text-white hover:text-[#334155] border border-white/15 hover:border-[#FEDA15] text-xs font-display font-bold transition-all duration-200 shrink-0 self-start md:self-auto"
-            >
-              <span>Explore All Case Studies</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+            <h3 className="t-display mt-6 text-[1.5rem] sm:text-[2rem]">{lead.title}</h3>
+
+            <p className="t-body mt-4 text-sm">{lead.summary}</p>
+
+            <span className="mt-7 inline-flex items-center gap-2 border-b border-line-strong pb-1 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-900 transition-colors duration-200 ease-editorial group-hover:border-signal-deep">
+              Read full breakdown
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-editorial group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
           </div>
-        </ScrollReveal>
 
-        {/* Interactive Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-white/10">
-          {categories.map((cat) => {
-            const count =
-              cat === 'All Work'
-                ? liveStudies.length
-                : liveStudies.filter((s) => s.category === cat).length
-            const isSelected = activeCategory === cat
+          <div className="flex flex-col border-t border-line lg:col-span-5 lg:border-l lg:border-t-0">
+            <div className="t-label flex items-center gap-2 border-b border-line px-5 py-3">
+              <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+              Verified deltas
+            </div>
+            <div className="grid flex-1 grid-cols-2 gap-px bg-line">
+              {readResults(lead.resultsJson)
+                .slice(0, 4)
+                .map((r) => (
+                  <div key={r.label} className="flex flex-col justify-end bg-paper p-5">
+                    <div className="t-num font-display text-[1.5rem] font-extrabold leading-none text-ink-900 sm:text-[1.75rem]">
+                      {r.value}
+                    </div>
+                    <div className="mt-2 text-[0.6875rem] font-bold uppercase leading-snug tracking-[0.12em] text-ink-500">
+                      {r.label}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </Link>
+      )}
 
+      {/* Remaining dossiers — ruled rows, never cards */}
+      {rest.length > 0 && (
+        <div className="mt-px border border-line bg-paper">
+          {rest.map((item, i) => {
+            const results = readResults(item.resultsJson).slice(0, 2)
             return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-display font-bold transition-all duration-200 cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#FEDA15] text-[#334155] shadow-md shadow-[#FEDA15]/20'
-                    : 'bg-[#334155]/70 text-slate-300 border border-white/10 hover:border-white/30 hover:text-white'
-                }`}
-              >
-                {cat}{' '}
-                <span className="opacity-70 font-mono text-[10px]">
-                  [{count}]
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Asymmetric Editorial Bento Case Studies Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          {filtered.slice(0, 5).map((item, idx) => {
-            let results: { label: string; value: string }[] = []
-            try {
-              results = JSON.parse(item.resultsJson)
-            } catch {}
-
-            const isLeadFeature = idx === 0
-
-            return (
-              <ScrollReveal
+              <Link
                 key={item.slug}
-                delayMs={idx * 90}
-                className={isLeadFeature ? 'lg:col-span-2' : ''}
+                href={getCaseStudyHref(item.slug)}
+                className="focus-ring group grid gap-6 border-t border-line px-5 py-7 first:border-t-0 transition-colors duration-200 ease-editorial hover:bg-paper-2 sm:px-7 lg:grid-cols-12 lg:items-start"
               >
-                <Link href={getCaseStudyHref(item.slug)} className="block h-full">
-                  <SpotlightCard
-                    className={`h-full rounded-3xl bg-[#334155]/75 border border-white/10 hover:border-[#FEDA15]/70 p-6 sm:p-8 transition-all duration-300 shadow-xl ${
-                      isLeadFeature
-                        ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center'
-                        : 'flex flex-col justify-between space-y-6'
-                    }`}
-                  >
-                    {/* Narrative Side */}
-                    <div
-                      className={`space-y-4 ${
-                        isLeadFeature ? 'lg:col-span-7' : ''
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          {isLeadFeature && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEDA15] text-[#334155] text-[10px] font-display font-black uppercase tracking-wider">
-                              <Sparkles className="w-3 h-3" />
-                              <span>Flagship Win</span>
-                            </span>
-                          )}
-                          <span className="text-xs font-mono font-bold text-slate-300">
-                            {item.clientName}
-                          </span>
-                        </div>
-                        <span className="px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-[#FEDA15]">
-                          {item.category}
-                        </span>
+                <div className="flex items-start gap-3 lg:col-span-1">
+                  <span className="t-num font-display text-[0.6875rem] font-bold text-ink-400">
+                    {pad(i + 2)}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 border border-line-strong transition-colors duration-200 ease-editorial group-hover:border-signal-deep group-hover:bg-signal"
+                  />
+                </div>
+
+                <div className="lg:col-span-6">
+                  <div className="t-label">{item.clientName}</div>
+                  <h3 className="t-display mt-2 text-lg leading-snug sm:text-xl">{item.title}</h3>
+                  <p className="t-body mt-2 text-sm">{item.summary}</p>
+                  <div className="mt-3 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-400">
+                    {item.category}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-5 lg:col-span-5">
+                  {results.map((r) => (
+                    <div key={r.label} className="border-l border-line pl-4">
+                      <div className="t-num font-display text-xl font-extrabold text-ink-900 sm:text-2xl">
+                        {r.value}
                       </div>
-
-                      <h3
-                        className={`font-display font-extrabold text-white group-hover:text-[#FEDA15] transition-colors leading-snug ${
-                          isLeadFeature
-                            ? 'text-2xl sm:text-3xl'
-                            : 'text-xl sm:text-2xl'
-                        }`}
-                      >
-                        {item.title}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-2">
-                        {item.summary}
-                      </p>
-
-                      <div className="pt-2 inline-flex items-center gap-1.5 text-xs font-display font-bold text-[#FEDA15]">
-                        <span>Read Full Breakdown</span>
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className="mt-1 text-[0.6875rem] font-bold uppercase leading-snug tracking-[0.12em] text-ink-500">
+                        {r.label}
                       </div>
                     </div>
-
-                    {/* Metrics Proof Side */}
-                    <div
-                      className={`${
-                        isLeadFeature
-                          ? 'lg:col-span-5 grid grid-cols-2 gap-3.5'
-                          : 'grid grid-cols-2 gap-3 pt-4 border-t border-white/10'
-                      }`}
-                    >
-                      {results
-                        .slice(0, isLeadFeature ? 4 : 2)
-                        .map((r, rIdx) => (
-                          <div
-                            key={rIdx}
-                            className={`rounded-2xl p-4 border border-white/10 transition-colors ${
-                              isLeadFeature
-                                ? 'bg-[#283548]/90 group-hover:border-[#FEDA15]/40'
-                                : 'bg-[#283548]/60'
-                            }`}
-                          >
-                            <div
-                              className={`font-display font-black text-[#FEDA15] ${
-                                isLeadFeature ? 'text-2xl sm:text-3xl' : 'text-xl'
-                              }`}
-                            >
-                              {r.value}
-                            </div>
-                            <div className="text-[11px] text-slate-300 mt-1 font-medium">
-                              {r.label}
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </SpotlightCard>
-                </Link>
-              </ScrollReveal>
+                  ))}
+                </div>
+              </Link>
             )
           })}
         </div>
-      </div>
-    </section>
+      )}
+
+      {visible.length === 0 && (
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border border-line bg-paper px-6 py-8">
+          <p className="t-body text-sm">
+            No dossier filed under{' '}
+            <span className="font-bold text-ink-900">{activeCategory}</span> in this cut of the
+            archive.
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('All Work')}
+            className="focus-ring btn btn-ghost"
+          >
+            Show all work
+          </button>
+        </div>
+      )}
+    </SectionShell>
   )
 }

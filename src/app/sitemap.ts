@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { store } from '@/lib/data'
+import { isPracticeHub, practiceGroups, serviceHref } from '@/lib/services'
 
 export const dynamic = 'force-static'
 
@@ -24,11 +25,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  const serviceRoutes = services.map((s) => ({
-    url: `${baseUrl}/services#${s.slug}`,
+  const serviceRoutes = services
+    .filter((s) => !isPracticeHub(s))
+    .map((s) => ({
+      url: `${baseUrl}${serviceHref(s)}`,
+      lastModified: new Date('2026-01-15T10:00:00Z'),
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    }))
+
+  const practiceRoutes = practiceGroups().map((group) => ({
+    url: `${baseUrl}${group.href}`,
     lastModified: new Date('2026-01-15T10:00:00Z'),
     changeFrequency: 'weekly' as const,
-    priority: 0.8,
+    priority: 0.9,
   }))
 
   const caseRoutes = caseStudies.map((c) => ({
@@ -38,5 +48,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...staticRoutes, ...postRoutes, ...serviceRoutes, ...caseRoutes]
+  return [...staticRoutes, ...practiceRoutes, ...serviceRoutes, ...postRoutes, ...caseRoutes]
 }

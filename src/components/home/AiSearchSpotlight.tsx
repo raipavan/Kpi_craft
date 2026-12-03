@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Sparkles, CheckCircle2, Search } from 'lucide-react'
-import { ScrollReveal } from '@/components/ui/ScrollReveal'
+import { Search } from 'lucide-react'
+import { SectionShell, ArrowLink } from '@/components/ui/SectionShell'
 
 interface PromptSimulation {
   id: string
@@ -59,189 +59,173 @@ const PROMPT_SIMULATIONS: PromptSimulation[] = [
   },
 ]
 
+/** The claim side: three disciplines, unchanged copy, hairline rows. */
+const CITRATION_PILLARS = [
+  {
+    title: 'Entity & answer-first content',
+    body: 'Pages built to be retrieved, understood and quoted by LLMs.',
+  },
+  {
+    title: 'Schema & citation strategy',
+    body: 'Organization, Service, FAQ and Speakable markup that machines trust.',
+  },
+  {
+    title: 'AI visibility tracking',
+    body: 'Monthly Brand Radar reports across AI Overviews, ChatGPT, Perplexity and Gemini.',
+  },
+]
+
 export function AiSearchSpotlight() {
   const [activeTabId, setActiveTabId] = useState<string>('seo')
   const activeSim =
     PROMPT_SIMULATIONS.find((p) => p.id === activeTabId) ||
     PROMPT_SIMULATIONS[0]
 
+  const citationRows: [string, string][] = [
+    ['Google AI Overview', activeSim.googleAiCount],
+    ['ChatGPT Search', activeSim.chatgptStatus],
+    ['Perplexity AI', activeSim.perplexityCount],
+    ['Google Gemini', activeSim.geminiCount],
+  ]
+
   return (
-    <section className="relative w-full py-20 sm:py-28 bg-[#283548] text-white border-t border-b border-white/10 overflow-hidden">
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 rounded-full bg-[#FEDA15]/5 blur-3xl pointer-events-none" />
-
-      <div className="relative w-[95%] max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-        {/* Left Column (6 Cols): Narrative & Checklist */}
-        <ScrollReveal direction="left" className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.22em] text-[#FEDA15]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Visibility &amp; Generative Engine Optimization</span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-5xl font-black text-white leading-tight">
-            When buyers ask ChatGPT or Google AI,{' '}
-            <span className="text-[#FEDA15]">be the answer,</span> not a
-            footnote.
-          </h2>
-
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            Google AI Overviews already reach billions of searches a month, and
-            assistants like ChatGPT, Gemini and Perplexity cite only a handful
-            of sources per answer. We structure your site, entities, schema and
-            content so your brand is one of them.
+    <SectionShell
+      id="ai-search"
+      index="05"
+      label="AI Search"
+      tone="paper"
+      title={
+        <>
+          When buyers ask ChatGPT or Google AI,{' '}
+          <span className="t-editorial">be the answer</span>, not a footnote.
+        </>
+      }
+      lede="Google AI Overviews already reach billions of searches a month, and assistants like ChatGPT, Gemini and Perplexity cite only a handful of sources per answer. We structure your site, entities, schema and content so your brand is one of them."
+    >
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-0">
+        {/* LEFT — the claim */}
+        <div className="lg:col-span-6 lg:pr-12">
+          <p className="t-label flex items-center gap-2.5">
+            <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
+            How the answer gets written
           </p>
 
-          <div className="space-y-3.5 pt-2">
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-[#FEDA15]/20 text-[#FEDA15] flex items-center justify-center shrink-0 mt-0.5">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-xs sm:text-sm text-slate-200">
-                <strong className="text-white">
-                  Entity &amp; answer-first content:
-                </strong>{' '}
-                Pages built to be retrieved, understood and quoted by LLMs.
-              </div>
-            </div>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {CITRATION_PILLARS.map((pillar) => (
+              <li key={pillar.title} className="flex items-start gap-4 py-5">
+                <span aria-hidden className="mt-[8px] h-1.5 w-1.5 shrink-0 bg-signal" />
+                <span>
+                  <span className="block font-display text-sm font-bold text-ink-900">
+                    {pillar.title}
+                  </span>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-ink-500">
+                    {pillar.body}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
 
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-[#FEDA15]/20 text-[#FEDA15] flex items-center justify-center shrink-0 mt-0.5">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-xs sm:text-sm text-slate-200">
-                <strong className="text-white">
-                  Schema &amp; citation strategy:
-                </strong>{' '}
-                Organization, Service, FAQ and Speakable markup that machines
-                trust.
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-[#FEDA15]/20 text-[#FEDA15] flex items-center justify-center shrink-0 mt-0.5">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-xs sm:text-sm text-slate-200">
-                <strong className="text-white">AI visibility tracking:</strong>{' '}
-                Monthly Brand Radar reports across AI Overviews, ChatGPT,
-                Perplexity and Gemini.
-              </div>
-            </div>
+          <div className="mt-8">
+            <ArrowLink href="/services/seo">Explore SEO &amp; GEO work</ArrowLink>
           </div>
-        </ScrollReveal>
+        </div>
 
-        {/* Right Column (6 Cols): Live Interactive AI Prompt Simulator */}
-        <ScrollReveal direction="right" delayMs={120} className="lg:col-span-6">
-          <div className="rounded-3xl bg-[#334155]/90 border border-white/15 p-6 sm:p-7 shadow-2xl space-y-5">
-            {/* Simulator Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FEDA15]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-              </div>
-              <span className="text-[11px] font-mono text-[#FEDA15] uppercase tracking-wider">
-                Interactive AI Citation Simulator
-              </span>
+        {/* RIGHT — the evidence, separated by a single hairline */}
+        <div className="bg-paper p-6 sm:p-8 lg:col-span-6 lg:border-l lg:border-line lg:bg-transparent lg:p-0 lg:pl-12">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-strong pb-3">
+            <span className="t-label flex items-center gap-2.5">
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
+              Interactive AI citation simulator
+            </span>
+            <span className="font-display text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-400">
+              Sample data
+            </span>
+          </div>
+
+          {/* Prompt tabs — real buttons, keyboard reachable, state announced */}
+          <div className="flex flex-wrap gap-x-6">
+            {PROMPT_SIMULATIONS.map((sim) => {
+              const isSelected = sim.id === activeTabId
+              return (
+                <button
+                  key={sim.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveTabId(sim.id)}
+                  className={`focus-ring -mb-px border-b-2 py-3.5 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ease-editorial ${
+                    isSelected
+                      ? 'border-signal-deep text-ink-900'
+                      : 'border-transparent text-ink-500 hover:border-line-strong hover:text-ink-900'
+                  }`}
+                >
+                  {sim.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div key={activeSim.id} className="animate-fade-up space-y-5 pt-6">
+            {/* The question a buyer actually asks */}
+            <div className="flex items-start gap-3 border border-line-strong bg-paper px-4 py-3.5">
+              <Search aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
+              <p className="font-display text-sm font-bold leading-snug text-ink-900">
+                &ldquo;{activeSim.query}&rdquo;
+              </p>
             </div>
 
-            {/* Clickable Prompt Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {PROMPT_SIMULATIONS.map((sim) => {
-                const isSelected = sim.id === activeTabId
-                return (
-                  <button
-                    key={sim.id}
-                    type="button"
-                    onClick={() => setActiveTabId(sim.id)}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-display font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#FEDA15] text-[#334155] shadow-md'
-                        : 'bg-[#283548] text-slate-300 border border-white/10 hover:text-white hover:border-white/30'
-                    }`}
-                  >
-                    {sim.label}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Simulated Query + Live Answer Card */}
-            <div
-              key={activeSim.id}
-              className="space-y-4 animate-fade-up"
-            >
-              <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#283548] border border-white/10">
-                <Search className="w-4 h-4 text-[#FEDA15] shrink-0" />
-                <span className="text-xs sm:text-sm font-medium text-white">
-                  &ldquo;{activeSim.query}&rdquo;
+            {/* The citation we engineer */}
+            <div className="border border-line bg-paper p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+                <span className="t-label">{activeSim.platform}</span>
+                <span className="inline-flex items-center gap-2 font-display text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-900">
+                  <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
+                  Cited source #1
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#283548]/70 border border-[#FEDA15]/30 space-y-3">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#FEDA15]">
-                  <span>✦ {activeSim.platform}</span>
-                  <span>CITED SOURCE #1</span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  {activeSim.answerExcerpt}
-                </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-500">
+                {activeSim.answerExcerpt}
+              </p>
 
-                {/* Animated Brand Radar Progress Bar */}
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
-                    <span>Answer Share Visibility</span>
-                    <span className="text-[#FEDA15] font-bold">
-                      {activeSim.googleAiPct}% Share
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-[#334155] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#FEDA15] to-[#FFB800] transition-all duration-700"
-                      style={{ width: `${activeSim.googleAiPct}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 4 Platform Citation Pills */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-[#283548] border border-white/10">
-                  <span className="text-[10px] font-mono text-slate-400 block">
-                    Google AI Overview
-                  </span>
-                  <span className="text-xs sm:text-sm font-display font-bold text-[#FEDA15]">
-                    {activeSim.googleAiCount}
+              {/* Answer-share bar: transform-only sweep */}
+              <div className="pt-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="t-label">Answer share visibility</span>
+                  <span className="t-num font-display text-sm font-extrabold text-ink-900">
+                    {activeSim.googleAiPct}%
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#283548] border border-white/10">
-                  <span className="text-[10px] font-mono text-slate-400 block">
-                    ChatGPT Search
-                  </span>
-                  <span className="text-xs sm:text-sm font-display font-bold text-white">
-                    {activeSim.chatgptStatus}
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-[#283548] border border-white/10">
-                  <span className="text-[10px] font-mono text-slate-400 block">
-                    Perplexity AI
-                  </span>
-                  <span className="text-xs sm:text-sm font-display font-bold text-white">
-                    {activeSim.perplexityCount}
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-[#283548] border border-white/10">
-                  <span className="text-[10px] font-mono text-slate-400 block">
-                    Google Gemini
-                  </span>
-                  <span className="text-xs sm:text-sm font-display font-bold text-white">
-                    {activeSim.geminiCount}
-                  </span>
+                <div
+                  role="progressbar"
+                  aria-label="Answer share visibility"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={activeSim.googleAiPct}
+                  className="mt-2.5 h-[3px] w-full overflow-hidden bg-line-strong"
+                >
+                  <span
+                    className="block h-full w-full origin-left bg-signal-deep transition-transform duration-500 ease-editorial"
+                    style={{ transform: `scaleX(${activeSim.googleAiPct / 100})` }}
+                  />
                 </div>
               </div>
             </div>
+
+            {/* Per-engine footprint */}
+            <dl className="divide-y divide-line border-y border-line">
+              {citationRows.map(([term, value]) => (
+                <div key={term} className="flex items-baseline justify-between gap-4 py-3.5">
+                  <dt className="t-label shrink-0">{term}</dt>
+                  <dd className="t-num text-right font-display text-sm font-bold text-ink-900">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </ScrollReveal>
+        </div>
       </div>
-    </section>
+    </SectionShell>
   )
 }

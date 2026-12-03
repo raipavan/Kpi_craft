@@ -19,7 +19,9 @@ export function AnimatedCounter({
   suffix = '',
   decimals = 0,
   className = '',
-  suffixClassName = 'text-[#FEDA15]',
+  // Signal yellow sits at ~1.3:1 on the light canvas; the unit stays ink so the
+  // figure and its suffix read as one accessible number.
+  suffixClassName = 'text-ink-500',
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0)
   const [hasAnimated, setHasAnimated] = useState(false)
@@ -74,7 +76,7 @@ export function AnimatedCounter({
     <span ref={ref} className={`tabular-nums inline-flex items-baseline ${className}`}>
       {prefix && <span>{prefix}</span>}
       <span>{formatted}</span>
-      {suffix && <span className={suffixClassName}>{suffix}</span>}
+      {suffix && <span className={`whitespace-pre ${suffixClassName}`}>{suffix}</span>}
     </span>
   )
 }

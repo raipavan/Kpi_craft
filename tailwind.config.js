@@ -11,14 +11,34 @@ module.exports = {
         sans: ['var(--font-jakarta)', 'sans-serif'],
         display: ['var(--font-bricolage)', 'sans-serif'],
         serif: ['var(--font-instrument)', 'serif'],
+        index: ['var(--font-digikit)', 'sans-serif'],
       },
       colors: {
-        charcoal: '#334155',      // Primary (35%)
-        logoYellow: '#FEDA15',    // Accent (25%)
-        goldenYellow: '#FFB800',  // Hover & Gradient Accent
-        slateGrey: '#334155',     // Secondary (20%)
-        lightGrey: '#F3F4F6',     // Section Backgrounds (15%)
-        bodyGrey: '#374151',      // Body text
+        ink: {
+          900: '#1E2733',
+          700: '#334155',
+          500: '#5B6B80',
+          400: '#667285',
+        },
+        paper: {
+          DEFAULT: '#FFFFFF',
+          2: '#F7F8FA',
+          3: '#EEF1F5',
+        },
+        line: {
+          DEFAULT: '#E3E7ED',
+          strong: '#C9D1DB',
+        },
+        signal: {
+          DEFAULT: '#FEDA15',
+          deep: '#FFB800',
+        },
+      },
+      maxWidth: {
+        measure: '68rem',
+      },
+      transitionTimingFunction: {
+        editorial: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

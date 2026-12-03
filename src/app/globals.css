@@ -2,48 +2,320 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   KPI KRAFT — EDITORIAL PRECISION DESIGN SYSTEM
+   Paper canvas, ink type, one signal yellow. Hairline rules over heavy cards.
+   ========================================================================== */
+
 :root {
+  /* Typefaces */
   --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-bricolage: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-instrument: 'Instrument Serif', Georgia, serif;
   --font-digikit: 'Unbounded', 'Bricolage Grotesque', sans-serif;
-  --primary: #334155;       /* Deep Charcoal (35%) */
-  --accent: #FEDA15;        /* Logo Yellow (25%) */
-  --secondary: #334155;     /* Slate Grey (20%) */
-  --bg-light: #F3F4F6;      /* Light Grey (15%) */
-  --white: #FFFFFF;         /* White (5%) */
-  --body-text: #374151;     /* Grey */
-  --accent-hover: #FFB800;  /* Golden Yellow */
+
+  /* Ink — text and line-work */
+  --ink-900: #1e2733; /* display headings — 15.07:1 on paper */
+  --ink-700: #334155; /* brand charcoal, body — 10.35:1 on paper */
+  --ink-500: #5b6b80; /* muted secondary — 5.44:1 on paper (AA) */
+  --ink-400: #667285; /* muted index numerals + placeholders — 4.87:1 on paper (AA) */
+
+  /* Paper — surfaces */
+  --paper: #ffffff;
+  --paper-2: #f7f8fa;
+  --paper-3: #eef1f5;
+
+  /* Rules */
+  --line: #e3e7ed;
+  --line-strong: #c9d1db;
+
+  /* Signal — logo yellow, used as a mark, never as a fill gradient */
+  --signal: #feda15;
+  --signal-deep: #ffb800;
+  --signal-wash: rgba(254, 218, 21, 0.14);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-reveal: 620ms;
 }
 
 body {
-  color: var(--body-text);
-  background: var(--white);
+  color: var(--ink-700);
+  background: var(--paper);
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Subtle architectural light canvas */
+/* Numeric alignment for every figure, price and metric on the site. */
+.t-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ---------------------------------------------------------------------------
+   TYPE ROLES
+   ------------------------------------------------------------------------ */
+
+.t-display {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--ink-900);
+  text-wrap: balance;
+}
+
+/* Oversized dossier index numeral */
+.t-index {
+  font-family: var(--font-digikit), sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink-900);
+}
+
+/* Eyebrow / section label — always paired with a rule, never colour alone */
+.t-label {
+  font-family: var(--font-jakarta), sans-serif;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.t-editorial {
+  font-family: var(--font-instrument), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+}
+
+.t-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-500);
+  max-width: 68ch;
+}
+
+/* ---------------------------------------------------------------------------
+   SURFACES + RULES
+   ------------------------------------------------------------------------ */
+
+.surface-paper {
+  background: var(--paper);
+}
+
+.surface-tint {
+  background: var(--paper-2);
+}
+
+/* The single structural device: a 1px hairline that draws itself in. */
+.rule {
+  height: 1px;
+  background: var(--line);
+  transform-origin: left center;
+}
+
+.rule-draw {
+  animation: rule-draw var(--dur-reveal) var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Yellow wash used to mark the primary term inside a heading. */
+.mark-signal {
+  background: linear-gradient(to top, var(--signal-wash) 0 34%, transparent 34%);
+  padding: 0 0.08em;
+}
+
+/* ---------------------------------------------------------------------------
+   MOTION
+   ------------------------------------------------------------------------ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: reveal-in var(--dur-reveal) var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-on-scroll {
+  transition:
+    opacity 640ms var(--ease-out),
+    transform 640ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+.js .reveal-on-scroll:not(.is-shown) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.reveal-on-scroll.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  .reveal-on-scroll:not(.is-shown) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   BUTTONS — one primary (signal), one secondary (ink), one tertiary (ghost)
+   ------------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.8rem 1.5rem;
+  border-radius: 2px;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Fallback ring so a .btn can never ship unfocusable; the explicit
+   .focus-ring / .focus-ring-dark utilities below override this. */
+.btn:focus-visible {
+  outline: 2px solid var(--ink-900);
+  outline-offset: 3px;
+}
+
+.btn-signal {
+  background: var(--signal);
+  color: var(--ink-700);
+}
+
+.btn-signal:hover {
+  background: var(--signal-deep);
+  transform: translateY(-2px);
+}
+
+.btn-ink {
+  background: var(--ink-900);
+  color: #fff;
+}
+
+.btn-ink:hover {
+  background: var(--ink-700);
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-900);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.btn-ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--ink-900);
+}
+
+/* Keyboard focus — always visible, never removed. */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--ink-900);
+  outline-offset: 3px;
+}
+
+/* Same ring on the dark footer surface, where an ink outline would vanish. */
+.focus-ring-dark:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+   MARQUEE — the one continuous-motion device, paused on hover
+   ------------------------------------------------------------------------ */
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-dur, 38s) linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ---------------------------------------------------------------------------
+   HERO-LOCKED UTILITIES
+   These render the untouched HeroBento. Do not restyle without the hero.
+   ------------------------------------------------------------------------ */
+
 .bg-brand-canvas {
-  background-color: #FFFFFF;
-  background-image: 
+  background-color: #ffffff;
+  background-image:
     radial-gradient(circle at 10% 20%, rgba(254, 218, 21, 0.08) 0%, transparent 45%),
     radial-gradient(circle at 90% 80%, rgba(38, 59, 94, 0.06) 0%, transparent 45%),
     radial-gradient(rgba(23, 26, 33, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    28px 28px;
 }
 
-/* Deep Charcoal Navbar */
-.charcoal-pill-nav {
-  background: #334155;
-  border-radius: 9999px;
-  box-shadow: 0 16px 32px -8px rgba(23, 26, 33, 0.35), 0 4px 12px -2px rgba(23, 26, 33, 0.2);
-}
-
-/* Logo Yellow Highlight Pill matching uploaded guide */
 .yellow-highlight-pill {
-  background: #FEDA15;
+  background: #feda15;
   color: #334155;
   border-radius: 9999px;
   padding: 0.08em 0.55em;
@@ -53,38 +325,23 @@ body {
   box-shadow: 0 6px 18px rgba(254, 218, 21, 0.45);
   transform: rotate(-1.5deg);
   transform-origin: center;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .yellow-highlight-pill:hover {
   transform: rotate(0deg) scale(1.02);
-  background: #FFB800;
+  background: #ffb800;
 }
 
-/* Restored .glass-panel for /admin and contrast surfaces */
-.glass-panel {
-  background: rgba(23, 26, 33, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.font-digikit {
+  font-family: var(--font-digikit), var(--font-bricolage), sans-serif;
+  letter-spacing: 0.01em;
+  font-feature-settings: 'liga' 0, 'clig' 0;
+  font-variant-ligatures: none;
 }
 
-.paper-card {
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  box-shadow: 0 4px 20px -2px rgba(23, 26, 33, 0.04);
-}
-
-.paper-card-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.paper-card-hover:hover {
-  transform: translateY(-3px);
-  border-color: #FEDA15;
-  box-shadow: 0 16px 32px -4px rgba(254, 218, 21, 0.2), 0 6px 12px -2px rgba(23, 26, 33, 0.04);
-}
-
-/* Continuous smooth rotating stamp animation */
 @keyframes spin-stamp {
   from {
     transform: rotate(0deg);
@@ -98,25 +355,25 @@ body {
   animation: spin-stamp 18s linear infinite;
 }
 
-/* Kinetic ticker animation */
-@keyframes ticker {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+@keyframes logo-grow-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px rgba(254, 218, 21, 0.35));
+  }
+  50% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 22px rgba(254, 218, 21, 0.7));
+  }
 }
 
-.animate-ticker {
-  display: flex;
-  width: max-content;
-  animation: ticker 25s linear infinite;
+.animate-logo-grow {
+  animation: logo-grow-breathe 3.5s ease-in-out infinite;
 }
 
-.animate-ticker:hover {
-  animation-play-state: paused;
-}
-
-/* Pixel-Chevron Logo Motion Accents */
 @keyframes pixel-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.95;
     transform: translateY(0px) scale(1);
   }
@@ -127,7 +384,8 @@ body {
 }
 
 @keyframes pixel-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -151,179 +409,7 @@ body {
   animation: pixel-pulse 2.4s ease-in-out 1.2s infinite;
 }
 
-/* ============================================================================
-   DIGIKIT.IN SIGNATURE TYPOGRAPHY & ANIMATION UTILITIES (KPI KRAFT PALETTE)
-   ============================================================================ */
-
-/* Hollow 1px Yellow Stroke Text (.textOutline from digikit.in) */
-.text-outline-yellow {
-  font-family: var(--font-digikit), var(--font-bricolage), sans-serif;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: 1.35px;
-  -webkit-text-stroke-color: #FEDA15;
-  letter-spacing: 0.01em;
-  font-feature-settings: "liga" 0, "clig" 0;
-  font-variant-ligatures: none;
-}
-
-.font-digikit {
-  font-family: var(--font-digikit), var(--font-bricolage), sans-serif;
-  letter-spacing: 0.01em;
-  font-feature-settings: "liga" 0, "clig" 0;
-  font-variant-ligatures: none;
-}
-
-/* Cinematic living motion for the Hero portrait & glowing yellow circle */
-@keyframes hero-sun-breathe {
-  0%, 100% {
-    transform: scale(1) translateY(0px);
-    filter: drop-shadow(0 0 60px rgba(254, 218, 21, 0.35));
-  }
-  50% {
-    transform: scale(1.035) translateY(-6px);
-    filter: drop-shadow(0 0 95px rgba(254, 218, 21, 0.55));
-  }
-}
-
-@keyframes hero-reflection-shimmer {
-  0%, 100% {
-    opacity: 0.75;
-    transform: scaleX(0.92) translateX(-8px);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleX(1.08) translateX(12px);
-  }
-}
-
-@keyframes hero-portrait-drift {
-  0%, 100% {
-    transform: scale(1.01) translate(0px, 0px);
-  }
-  50% {
-    transform: scale(1.04) translate(-8px, -4px);
-  }
-}
-
-.animate-hero-sun {
-  animation: hero-sun-breathe 6s ease-in-out infinite;
-}
-
-.animate-hero-reflection {
-  animation: hero-reflection-shimmer 4.5s ease-in-out infinite;
-}
-
-.animate-hero-portrait {
-  animation: hero-portrait-drift 8s ease-in-out infinite;
-}
-
-/* Growing Breathing Animation for Official Brand Logo */
-@keyframes logo-grow-breathe {
-  0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 8px rgba(254, 218, 21, 0.35));
-  }
-  50% {
-    transform: scale(1.18);
-    filter: drop-shadow(0 0 22px rgba(254, 218, 21, 0.7));
-  }
-}
-
-.animate-logo-grow {
-  animation: logo-grow-breathe 3.5s ease-in-out infinite;
-}
-
-.text-outline-white {
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: 1.5px;
-  -webkit-text-stroke-color: rgba(255, 255, 255, 0.35);
-}
-
-/* Giant Background Section Watermark (CASE STUDIES / SERVICES) */
-.digikit-watermark {
-  font-size: clamp(3.5rem, 9vw, 7.5rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.035);
-  letter-spacing: 0.08em;
-  line-height: 1;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Continuous Horizontal Work Collage Marquee */
-@keyframes work-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-work-marquee {
-  display: flex;
-  width: max-content;
-  animation: work-scroll 34s linear infinite;
-}
-
-.animate-work-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* ============================================================================
-   UNIQUE EDITORIAL MOTION & INTERACTIVE PRIMITIVES
-   ============================================================================ */
-
-/* Primary CTA diagonal sheen sweep */
-.btn-sheen {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-sheen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 100%
-  );
-  transform: translateX(-160%) skewX(-18deg);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.btn-sheen:hover::after {
-  transform: translateX(260%) skewX(-18deg);
-}
-
-/* Luminous timeline traveling beam */
-@keyframes beam-slide {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(400%);
-    opacity: 0;
-  }
-}
-
-.animate-beam {
-  animation: beam-slide 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Crisp dropdown & panel reveal */
+/* Panel reveal used by the Navbar Expertise mega-menu. */
 @keyframes fade-up-enter {
   from {
     opacity: 0;
@@ -338,38 +424,3 @@ body {
 .animate-fade-up {
   animation: fade-up-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-
-/* Gentle floating accent */
-@keyframes float-gentle {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-.animate-float-gentle {
-  animation: float-gentle 6s ease-in-out infinite;
-}
-
-/* Linear progress fill for auto-advancing testimonial bar */
-@keyframes progress-fill {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.animate-progress-fill {
-  animation: progress-fill 4.5s linear forwards;
-}
-
-/* Pointer-tracking spotlight surface */
-.spotlight-card {
-  position: relative;
-}
-
-

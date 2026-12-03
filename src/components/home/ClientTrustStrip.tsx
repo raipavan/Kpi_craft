@@ -4,6 +4,7 @@ import { Star } from 'lucide-react'
 import { fetchGlobalSettings } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
 import { store } from '@/lib/data'
+import { ArrowLink, SectionShell } from '@/components/ui/SectionShell'
 
 const CLIENT_LOGOS = [
   { name: 'GOLDMAN SACHS', sector: 'Global Finance' },
@@ -35,78 +36,118 @@ const FALLBACK_GLOBAL = {
   mediaMentions: MEDIA_MENTIONS,
 }
 
+const cellLabel = 't-label block'
+const cellFigure = 't-num mt-3 font-display text-[1.75rem] font-extrabold leading-none text-ink-900'
+
 export function ClientTrustStrip() {
   const globalInfo = useStrapiData(fetchGlobalSettings, FALLBACK_GLOBAL)
+  const sectors = new Set(CLIENT_LOGOS.map((client) => client.sector)).size
 
   return (
-    <section className="relative w-full py-14 sm:py-20 bg-[#FFFFFF] text-[#334155] border-b border-slate-200 overflow-hidden">
-      <div className="w-[95%] max-w-6xl mx-auto space-y-10">
-        
-        {/* Top Trust Header: Google Reviews & Media Mention Proof */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-200/80">
-          
-          {/* Google Reviews Badge */}
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] border border-slate-200 flex items-center justify-center font-display font-black text-xl text-[#334155] shadow-sm">
-              G
-            </div>
-            <div>
-              <div className="flex items-center gap-1 text-[#FFB800]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
-                <span className="font-display font-extrabold text-sm text-[#334155] ml-1">
+    <SectionShell
+      index="01"
+      label="Track record"
+      tone="paper"
+      title={
+        <>
+          Proof before <span className="t-editorial">promise</span>.
+        </>
+      }
+      lede="Verified Google Business reviews from 120+ founders, the trade press that has covered our work, and the operators who renewed. Published first, pitched second."
+      aside={
+        <ArrowLink href="/case-studies">Read the documented builds</ArrowLink>
+      }
+    >
+      <div className="space-y-12 lg:space-y-14">
+        {/* Verified metrics — hairline grid, no shadowed cards */}
+        <dl className="grid gap-px border border-line bg-line sm:grid-cols-3">
+          <div className="bg-paper px-5 py-6">
+            <dt className={cellLabel}>Google Business</dt>
+            <dd className="mt-4 flex items-center gap-3">
+              <span
+                aria-hidden
+                className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-strong font-display text-base font-extrabold text-ink-900"
+              >
+                G
+              </span>
+              <span>
+                <span className="t-num block font-display text-[1.75rem] font-extrabold leading-none text-ink-900">
                   {globalInfo.googleRating}
                 </span>
-              </div>
-              <p className="text-xs text-[#374151] mt-0.5 font-medium">
-                Verified Google Business Reviews from 120+ Founders
-              </p>
-            </div>
-          </div>
-
-          {/* Media Publications Mention */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-right">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-              Published &amp; Featured In:
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-display font-bold tracking-wider text-[#334155]">
-              {globalInfo.mediaMentions.map((media) => (
-                <span key={media} className="px-2.5 py-1 rounded bg-[#F3F4F6] border border-slate-200">
-                  {media}
+                <span className="mt-2 flex items-center gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-3.5 w-3.5 fill-signal text-ink-900" aria-hidden />
+                  ))}
                 </span>
-              ))}
-            </div>
+              </span>
+            </dd>
           </div>
 
-        </div>
+          <div className="bg-paper px-5 py-6">
+            <dt className={cellLabel}>Verified reviews</dt>
+            <dd className={cellFigure}>120+</dd>
+            <p className="mt-2 text-sm leading-relaxed text-ink-500">
+              Founder and revenue-lead reviews across three markets.
+            </p>
+          </div>
 
-        {/* Client Logos Running Marquee */}
-        <div className="space-y-4 text-center overflow-hidden">
-          <span className="text-xs font-mono uppercase tracking-[0.22em] text-[#334155] block">
-            // OUR CLIENTS &amp; TRANSFORMATIONS
-          </span>
+          <div className="bg-paper px-5 py-6">
+            <dt className={cellLabel}>Sectors engineered</dt>
+            <dd className={cellFigure}>{sectors}</dd>
+            <p className="mt-2 text-sm leading-relaxed text-ink-500">
+              Finance, healthcare, commerce, industrial and AI-native category.
+            </p>
+          </div>
+        </dl>
 
-          <div className="relative w-full overflow-hidden py-2 select-none">
-            <div className="animate-ticker flex items-center gap-4">
-              {[...CLIENT_LOGOS, ...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, idx) => (
-                <div
-                  key={`${client.name}-${idx}`}
-                  className="group px-5 py-3 rounded-xl bg-[#F3F4F6] hover:bg-white border border-slate-200 hover:border-[#FEDA15] transition-all flex flex-col items-center justify-center text-center shadow-xs shrink-0 min-w-[150px]"
+        {/* Press ledger */}
+        <div className="border-t border-line pt-7">
+          <span className={cellLabel}>Published &amp; featured in</span>
+          <ul className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
+            {(globalInfo.mediaMentions.length ? globalInfo.mediaMentions : MEDIA_MENTIONS).map(
+              (media) => (
+                <li
+                  key={media}
+                  className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-ink-700 sm:text-sm"
                 >
-                  <span className="font-display font-bold text-xs text-[#334155] leading-tight">
-                    {client.name}
-                  </span>
-                  <span className="text-[9px] font-mono text-slate-400 mt-0.5">
-                    {client.sector}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+                  {media}
+                </li>
+              )
+            )}
+          </ul>
         </div>
 
+        {/* Client ledger — static hairline grid, so the page keeps one marquee only */}
+        <div className="border-t border-line pt-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <span className={cellLabel}>Our clients &amp; transformations</span>
+            <span className="t-num text-xs font-semibold text-ink-400">
+              {String(CLIENT_LOGOS.length).padStart(2, '0')} engagements
+            </span>
+          </div>
+
+          <ul className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {CLIENT_LOGOS.map((client, idx) => (
+              <li
+                key={client.name}
+                className="group relative bg-paper px-5 py-6 transition-colors duration-300 ease-editorial hover:bg-paper-2"
+              >
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 h-[2px] w-0 bg-signal transition-all duration-300 ease-editorial group-hover:w-10"
+                />
+                <span className="t-num font-display text-[0.6875rem] font-bold text-ink-400">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <p className="mt-3 font-display text-sm font-extrabold uppercase leading-tight tracking-[0.04em] text-ink-900">
+                  {client.name}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{client.sector}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </section>
+    </SectionShell>
   )
 }

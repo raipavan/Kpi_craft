@@ -1,20 +1,11 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import {
-  ArrowLeftRight,
-  ArrowUpRight,
-  CheckCircle2,
-  AlertTriangle,
-  Zap,
-  TrendingUp,
-  Sparkles,
-  Gauge,
-} from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, ArrowUpRight, TrendingUp, Zap } from 'lucide-react'
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter'
-import { PixelChevronAccent } from '@/components/ui/PixelChevronAccent'
+import { SectionShell } from '@/components/ui/SectionShell'
 
 interface TransformationCase {
   id: string
@@ -144,6 +135,15 @@ const CASES: TransformationCase[] = [
   },
 ]
 
+/** The handle never parks flush with the frame edge — the labels stay readable. */
+const MIN = 4
+const MAX = 96
+
+const clampPos = (v: number) => Math.max(MIN, Math.min(MAX, v))
+
+const cellLabel =
+  'text-[0.625rem] font-bold uppercase leading-snug tracking-[0.14em] text-ink-500'
+
 export function BeforeAfterSlider() {
   const [sliderPos, setSliderPos] = useState(50)
   const [activeCaseIndex, setActiveCaseIndex] = useState(0)
@@ -151,22 +151,20 @@ export function BeforeAfterSlider() {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   const currentCase = CASES[activeCaseIndex]
+  const legacyShare = Math.round(sliderPos)
+  const rebuiltShare = 100 - legacyShare
 
   const updatePosition = useCallback((clientX: number) => {
     const container = containerRef.current
     if (!container) return
     const rect = container.getBoundingClientRect()
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width))
-    const percent = Math.max(4, Math.min(96, (x / rect.width) * 100))
-    setSliderPos(percent)
+    setSliderPos(clampPos((x / rect.width) * 100))
   }, [])
 
-  const handlePointerDown = () => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsDragging(true)
-  }
-
-  const handlePointerUp = () => {
-    setIsDragging(false)
+    updatePosition(e.clientX)
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -174,394 +172,461 @@ export function BeforeAfterSlider() {
     updatePosition(e.clientX)
   }
 
+  const stopDragging = () => setIsDragging(false)
+
+  const nudge = (delta: number) => setSliderPos((prev) => clampPos(Math.round(prev) + delta))
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const steps: Record<string, number> = {
+      ArrowLeft: -2,
+      ArrowDown: -2,
+      ArrowRight: 2,
+      ArrowUp: 2,
+      PageDown: -10,
+      PageUp: 10,
+    }
+
+    if (steps[e.key] !== undefined) {
+      e.preventDefault()
+      nudge(steps[e.key])
+      return
+    }
+    if (e.key === 'Home') {
+      e.preventDefault()
+      setSliderPos(MIN)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setSliderPos(MAX)
+    }
+  }
+
+  const presets = [
+    { label: 'Legacy', pos: 85 },
+    { label: '50 / 50', pos: 50 },
+    { label: 'Rebuilt', pos: 15 },
+  ]
+
+  const beforeRows = [
+    ['Conversion', currentCase.beforeStats.cr],
+    ['Speed (LCP)', currentCase.beforeStats.lcp],
+    ['Search visibility', currentCase.beforeStats.serp],
+    ['Engagement', currentCase.beforeStats.bounce],
+  ]
+
+  const afterRows = [
+    ['Conversion', currentCase.afterStats.cr],
+    ['Speed (LCP)', currentCase.afterStats.lcp],
+    ['Search visibility', currentCase.afterStats.serp],
+    ['Pipeline', currentCase.afterStats.pipelineLift],
+  ]
+
   return (
-    <section
+    <SectionShell
       id="before-after"
-      className="w-full py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-200 relative overflow-hidden"
-    >
-      {/* Subtle Pixel-Chevron Brand Accents */}
-      <div className="hidden lg:block absolute left-6 top-16 opacity-35">
-        <PixelChevronAccent variant="mixed" size="md" />
-      </div>
-      <div className="hidden lg:block absolute right-8 bottom-20 opacity-30">
-        <PixelChevronAccent variant="gold" size="md" />
-      </div>
-
-      <div className="max-w-6xl mx-auto space-y-12 relative z-10">
-        
-        {/* Header & Case Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-[#FEDA15] text-[#334155] shadow-sm">
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span>Interactive CRO &amp; UI Transformation Proof</span>
-            </div>
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#334155] leading-tight">
-              Drag to Compare: Legacy Template vs.{' '}
-              <span className="text-[#334155] underline decoration-[#FEDA15] decoration-4 underline-offset-4">
-                KPI Kraft Bento
-              </span>
-            </h2>
-            <p className="text-sm sm:text-base text-[#374151] font-medium">
-              Slide the handle left and right to inspect how we re-engineer slow, generic websites into sub-second, high-converting growth engines.
-            </p>
-          </div>
-
-          {/* Client Case Switcher Pills */}
-          <div className="flex flex-wrap items-center gap-2 bg-[#F3F4F6] p-1.5 rounded-2xl border border-slate-200">
-            {CASES.map((item, idx) => (
+      index="04"
+      label="Teardown"
+      tone="tint"
+      title={
+        <>
+          Move the rule. Watch{' '}
+          <span className="t-editorial">the difference compound.</span>
+        </>
+      }
+      lede="Same product, same copy budget, two builds. Slide the handle — or focus it and use the arrow keys — to see how a template becomes a sub-second, high-converting asset."
+      aside={
+        <div
+          role="group"
+          aria-label="Choose a client teardown"
+          className="flex flex-wrap gap-px border border-line bg-line"
+        >
+          {CASES.map((item, idx) => {
+            const isActive = activeCaseIndex === idx
+            return (
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveCaseIndex(idx)}
-                className={`px-4 py-2 rounded-xl text-xs font-display font-bold transition-all cursor-pointer ${
-                  activeCaseIndex === idx
-                    ? 'bg-[#334155] text-[#FEDA15] shadow-md'
-                    : 'text-[#374151] hover:text-[#334155]'
+                className={`focus-ring flex items-baseline gap-2.5 px-4 py-3 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] transition-colors duration-200 ease-editorial ${
+                  isActive
+                    ? 'bg-ink-900 text-paper'
+                    : 'bg-paper text-ink-500 hover:text-ink-900'
                 }`}
               >
-                {item.client}
+                <span className={`t-num text-[0.625rem] ${isActive ? 'text-signal' : 'text-ink-400'}`}>
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{item.client}</span>
               </button>
-            ))}
-          </div>
+            )
+          })}
         </div>
+      }
+    >
+      {/* ------------------------------------------------------------------
+          Comparison frame — pointer drag + a real slider control
+         ----------------------------------------------------------------- */}
+      <div className="border border-line-strong bg-paper">
+        <div
+          ref={containerRef}
+          id="before-after-frame"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={stopDragging}
+          onPointerCancel={stopDragging}
+          onPointerLeave={stopDragging}
+          className="relative cursor-ew-resize touch-none select-none"
+        >
+          {/* BASE LAYER — the rebuilt page */}
+          <div className="relative flex flex-col bg-paper p-4 sm:p-8">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+              <span className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <span aria-hidden className="flex shrink-0 items-center gap-1">
+                  <span className="h-2 w-2 bg-signal-deep" />
+                  <span className="h-2 w-2 bg-line-strong" />
+                  <span className="h-2 w-2 bg-line-strong" />
+                </span>
+                <span className="t-num truncate text-[0.6875rem] text-ink-500">
+                  https://{currentCase.id}.com
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 border border-ink-900 px-2 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-900">
+                <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+                After
+                <span className="t-num">· {currentCase.afterStats.cr}</span>
+              </span>
+            </div>
 
-        {/* Interactive Before/After Drag Viewport */}
-        <div className="space-y-4">
+            <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 sm:grid-cols-12 sm:gap-8">
+              <div className="sm:col-span-7">
+                <div className="t-label flex items-center gap-2">
+                  <span aria-hidden className="h-1.5 w-1.5 bg-signal-deep" />
+                  {currentCase.industry}
+                </div>
+                <h3 className="t-display mt-3 text-xl leading-tight sm:text-2xl">
+                  {currentCase.afterStats.headline}{' '}
+                  <span className="mark-signal font-normal">{currentCase.afterStats.pillWord}</span>
+                </h3>
+                <p className="t-body mt-3 text-sm">{currentCase.afterStats.subtext}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <span className="border-b-2 border-signal-deep pb-1 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-900">
+                    Start trial
+                  </span>
+                  <span className="font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-500">
+                    Live demo
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-px bg-line sm:col-span-5">
+                <div className="bg-paper p-3.5">
+                  <div className={cellLabel}>Conversion</div>
+                  <div className="t-num mt-1 font-display text-2xl font-extrabold text-ink-900">
+                    {currentCase.afterStats.cr}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink-700">
+                    <TrendingUp aria-hidden className="h-3.5 w-3.5" />
+                    <span className="t-num">{currentCase.afterStats.crLift}</span>
+                  </div>
+                </div>
+                <div className="bg-paper p-3.5">
+                  <div className={cellLabel}>Speed LCP</div>
+                  <div className="t-num mt-1 font-display text-2xl font-extrabold text-ink-900">
+                    {currentCase.afterStats.lcp}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink-700">
+                    <Zap aria-hidden className="h-3.5 w-3.5" />
+                    <span className="t-num">99/100 CWV</span>
+                  </div>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-3 bg-paper p-3.5">
+                  <span>
+                    <span className={cellLabel}>Search impact</span>
+                    <span className="mt-1 block font-display text-xs font-bold text-ink-900">
+                      {currentCase.afterStats.serp}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5 border border-line-strong px-2 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-500">
+                    <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+                    Verified
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden gap-4 border-t border-line pt-3 sm:grid sm:grid-cols-3">
+              {currentCase.afterStats.wins.map((win) => (
+                <div key={win} className="flex items-start gap-2 text-[0.6875rem] leading-snug text-ink-700">
+                  <span aria-hidden className="mt-1 h-1.5 w-1.5 shrink-0 bg-signal-deep" />
+                  <span>{win}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* CLIPPED OVERLAY — the legacy page */}
           <div
-            ref={containerRef}
-            onPointerDown={(e) => {
-              setIsDragging(true)
-              updatePosition(e.clientX)
-            }}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerLeave={handlePointerUp}
-            className="relative w-full h-[580px] sm:h-[520px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#334155] shadow-2xl select-none cursor-ew-resize touch-none"
+            aria-hidden
+            className="absolute inset-0 flex flex-col overflow-hidden bg-paper-3 p-4 sm:p-8"
+            style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
           >
-            {/* ============================================================
-                LAYER 1 (BASE): AFTER — KPI KRAFT ENGINEERED BENTO (RIGHT SIDE)
-               ============================================================ */}
-            <div className="absolute inset-0 bg-[#334155] text-white p-4 sm:p-10 flex flex-col justify-between overflow-hidden">
-              {/* Top Bar of After UI */}
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 sm:pb-4 gap-2">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#FEDA15]"></span>
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#334155]"></span>
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400"></span>
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+              <span className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <span className="flex shrink-0 items-center gap-1">
+                  <span className="h-2 w-2 border border-line-strong" />
+                  <span className="h-2 w-2 border border-line-strong" />
+                  <span className="h-2 w-2 border border-line-strong" />
+                </span>
+                <span className="t-num truncate text-[0.6875rem] text-ink-500">
+                  http://old.{currentCase.id}.com
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 border border-line-strong px-2 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-500">
+                <span className="h-1.5 w-1.5 border border-ink-400" />
+                Before
+                <span className="t-num">· {currentCase.beforeStats.cr}</span>
+              </span>
+            </div>
+
+            <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 opacity-90 sm:grid-cols-12 sm:gap-8">
+              <div className="sm:col-span-7">
+                <span className="border border-line-strong px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
+                  Template theme v1.0
+                </span>
+                <h4 className="mt-3 font-sans text-lg font-semibold leading-snug text-ink-500 sm:text-xl">
+                  {currentCase.beforeStats.headline}
+                </h4>
+                <p className="mt-3 text-sm leading-relaxed text-ink-500">
+                  {currentCase.beforeStats.subtext}
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <span className="border border-line-strong bg-paper px-3 py-1.5 text-[0.6875rem] font-medium text-ink-500">
+                    Inquiry form
+                  </span>
+                  <span className="text-[0.6875rem] text-ink-500 underline">Brochure</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-px bg-line sm:col-span-5">
+                <div className="bg-paper-3 p-3.5">
+                  <div className={cellLabel}>Conversion</div>
+                  <div className="t-num mt-1 font-sans text-2xl font-bold text-ink-700">
+                    {currentCase.beforeStats.cr}
                   </div>
-                  <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#334155]/50 border border-slate-800 text-[9px] sm:text-[11px] font-mono text-slate-300 truncate max-w-[140px] sm:max-w-none">
-                    https://{currentCase.id}.com
+                  <div className="mt-1 text-[0.6875rem] text-ink-500">Funnel drop-off</div>
+                </div>
+                <div className="bg-paper-3 p-3.5">
+                  <div className={cellLabel}>Speed LCP</div>
+                  <div className="t-num mt-1 font-sans text-2xl font-bold text-ink-700">
+                    {currentCase.beforeStats.lcp}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 text-[0.6875rem] text-ink-500">
+                    <span className="h-1.5 w-1.5 border border-ink-400" />
+                    Failed CWV
+                  </div>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-3 border border-line-strong bg-paper p-3.5">
+                  <span>
+                    <span className={cellLabel}>Visibility</span>
+                    <span className="t-num mt-1 block font-sans text-xs font-semibold text-ink-700">
+                      {currentCase.beforeStats.serp}
+                    </span>
+                  </span>
+                  <span className="shrink-0 border border-line-strong px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
+                    Poor
                   </span>
                 </div>
-
-                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#FEDA15] text-[#334155] font-display font-black text-[10px] sm:text-xs uppercase tracking-wider shrink-0 shadow-lg">
-                  AFTER • {currentCase.afterStats.cr}
-                </span>
-              </div>
-
-              {/* Center Bento Mockup of After UI */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-6 my-auto py-2 sm:py-4 items-center">
-                <div className="md:col-span-7 space-y-2 sm:space-y-4">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#334155] text-[#FEDA15] text-[10px] sm:text-[11px] font-bold">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{currentCase.industry}</span>
-                  </div>
-
-                  <h3 className="font-display text-lg sm:text-3xl md:text-4xl font-extrabold text-white leading-tight">
-                    {currentCase.afterStats.headline}{' '}
-                    <span className="inline-block px-2 sm:px-3 py-0.5 rounded-full bg-[#FEDA15] text-[#334155] font-black text-sm sm:text-xl">
-                      ✦ {currentCase.afterStats.pillWord}
-                    </span>
-                  </h3>
-
-                  <p className="text-[11px] sm:text-sm text-slate-300 leading-relaxed max-w-xl line-clamp-2 sm:line-clamp-none">
-                    {currentCase.afterStats.subtext}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-2">
-                    <span className="px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#FEDA15] text-[#334155] font-display font-black text-[10px] sm:text-xs shadow-lg">
-                      Start Trial →
-                    </span>
-                    <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#334155]/60 border border-slate-700 text-white text-[10px] sm:text-xs font-semibold">
-                      Live Demo
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Bento Metric Cards inside After UI */}
-                <div className="md:col-span-5 grid grid-cols-2 gap-2 sm:gap-3">
-                  <div className="rounded-xl sm:rounded-2xl bg-[#334155]/40 border border-[#FEDA15]/40 p-2.5 sm:p-4 space-y-0.5 sm:space-y-1">
-                    <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-300">Conversion</div>
-                    <div className="text-xl sm:text-3xl font-display font-black text-[#FEDA15]">
-                      {currentCase.afterStats.cr}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] text-emerald-400 font-bold flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3" />
-                      {currentCase.afterStats.crLift}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl sm:rounded-2xl bg-[#334155]/40 border border-slate-700 p-2.5 sm:p-4 space-y-0.5 sm:space-y-1">
-                    <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-300">Speed (LCP)</div>
-                    <div className="text-xl sm:text-3xl font-display font-black text-white">
-                      {currentCase.afterStats.lcp}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] text-[#FEDA15] font-bold flex items-center gap-1">
-                      <Zap className="w-3 h-3" />
-                      99/100 CWV
-                    </div>
-                  </div>
-
-                  <div className="col-span-2 rounded-xl sm:rounded-2xl bg-[#334155]/40 border border-slate-800 p-2 sm:p-3 flex items-center justify-between">
-                    <div>
-                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-400">Search Impact</div>
-                      <div className="text-xs sm:text-sm font-display font-bold text-white">
-                        {currentCase.afterStats.serp} • <span className="text-[#FEDA15]">{currentCase.afterStats.pipelineLift}</span>
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded bg-[#FEDA15]/20 text-[#FEDA15] text-[9px] sm:text-[10px] font-bold">
-                      VERIFIED
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Wins Strip of After UI */}
-              <div className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-200">
-                {currentCase.afterStats.wins.map((win, i) => (
-                  <div key={i} className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FEDA15] shrink-0" />
-                    <span className="truncate">{win}</span>
-                  </div>
-                ))}
               </div>
             </div>
 
-            {/* ============================================================
-                LAYER 2 (CLIPPED OVERLAY): BEFORE — LEGACY CLUTTERED TEMPLATE
-               ============================================================ */}
-            <div
-              className="absolute inset-0 bg-[#E5E7EB] text-slate-700 p-4 sm:p-10 flex flex-col justify-between overflow-hidden"
-              style={{
-                clipPath: `inset(0 ${100 - sliderPos}% 0 0)`,
-              }}
-            >
-              {/* Top Bar of Before UI */}
-              <div className="flex items-center justify-between border-b border-slate-300 pb-3 sm:pb-4 gap-2">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-400"></span>
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-400"></span>
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-400"></span>
-                  </div>
-                  <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded bg-slate-300/80 text-[9px] sm:text-[11px] font-mono text-slate-600 truncate max-w-[140px] sm:max-w-none">
-                    http://old.{currentCase.id}.com
-                  </span>
+            <div className="hidden gap-4 border-t border-line pt-3 sm:grid sm:grid-cols-3">
+              {currentCase.beforeStats.painPoints.map((pt) => (
+                <div key={pt} className="flex items-start gap-2 text-[0.6875rem] leading-snug text-ink-500">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 border border-ink-400" />
+                  <span>{pt}</span>
                 </div>
-
-                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-rose-600 text-white font-display font-bold text-[10px] sm:text-xs uppercase tracking-wider shrink-0">
-                  BEFORE • {currentCase.beforeStats.cr}
-                </span>
-              </div>
-
-              {/* Center Cluttered Mockup of Before UI */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-6 my-auto py-2 sm:py-4 items-center opacity-85">
-                <div className="md:col-span-7 space-y-2 sm:space-y-4">
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-300 text-slate-600 text-[10px] sm:text-[11px] font-mono">
-                    Template Theme v1.0
-                  </div>
-
-                  <h3 className="font-sans text-base sm:text-2xl md:text-3xl font-bold text-slate-600 leading-snug">
-                    {currentCase.beforeStats.headline}
-                  </h3>
-
-                  <p className="text-[11px] sm:text-sm text-slate-500 leading-relaxed max-w-xl line-clamp-2 sm:line-clamp-none">
-                    {currentCase.beforeStats.subtext}
-                  </p>
-
-                  <div className="flex items-center gap-2 pt-1 sm:pt-2">
-                    <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded bg-slate-400 text-white text-[10px] sm:text-xs font-medium">
-                      Inquiry Form
-                    </span>
-                    <span className="text-[10px] sm:text-xs text-slate-500 underline">
-                      Brochure
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Warning Diagnostics inside Before UI */}
-                <div className="md:col-span-5 grid grid-cols-2 gap-2 sm:gap-3">
-                  <div className="rounded-xl bg-slate-200 border border-slate-300 p-2.5 sm:p-4 space-y-0.5 sm:space-y-1">
-                    <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-500">Conversion</div>
-                    <div className="text-xl sm:text-3xl font-bold text-rose-600">
-                      {currentCase.beforeStats.cr}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] text-rose-600 font-semibold">
-                      Funnel Drop-off
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl bg-slate-200 border border-slate-300 p-2.5 sm:p-4 space-y-0.5 sm:space-y-1">
-                    <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-500">Speed (LCP)</div>
-                    <div className="text-xl sm:text-3xl font-bold text-slate-700">
-                      {currentCase.beforeStats.lcp}
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                      <Gauge className="w-3 h-3" />
-                      Failed CWV
-                    </div>
-                  </div>
-
-                  <div className="col-span-2 rounded-xl bg-slate-300/70 border border-slate-400/50 p-2 sm:p-3 flex items-center justify-between">
-                    <div>
-                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-500">Visibility</div>
-                      <div className="text-xs sm:text-sm font-bold text-slate-700">
-                        {currentCase.beforeStats.serp}
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] sm:text-[10px] font-bold">
-                      POOR
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Pain Points Strip of Before UI */}
-              <div className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-300 text-[11px] text-slate-600">
-                {currentCase.beforeStats.painPoints.map((pt, i) => (
-                  <div key={i} className="flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                    <span className="truncate">{pt}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ============================================================
-                LAYER 3: DRAGGABLE DIVIDER LINE & LOGO HANDLE
-               ============================================================ */}
-            <div
-              className="absolute top-0 bottom-0 w-1 bg-[#FEDA15] shadow-[0_0_20px_rgba(254,218,21,0.9)] z-30 pointer-events-none"
-              style={{ left: `${sliderPos}%` }}
-            >
-              {/* Handle Button */}
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex flex-col items-center gap-1 sm:gap-2">
-                <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#334155] border-2 border-[#FEDA15] shadow-2xl flex items-center justify-center p-1.5 sm:p-2">
-                  <Image
-                    src="/images/logo.png"
-                    alt="Drag slider"
-                    width={22}
-                    height={22}
-                    className="object-contain"
-                  />
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#334155] text-[#FEDA15] border border-[#FEDA15]/50 text-[8px] sm:text-[9px] font-display font-black uppercase tracking-wider whitespace-nowrap shadow-md">
-                  ◄ Drag ►
-                </span>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Accessible Range Input & Quick Preset Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#F3F4F6] px-5 py-3 rounded-2xl border border-slate-200">
-            <div className="flex items-center gap-2 text-xs font-display font-bold text-[#334155]">
-              <button
-                type="button"
-                onClick={() => setSliderPos(85)}
-                className="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#334155] transition-colors cursor-pointer"
-              >
-                View Before (Legacy)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSliderPos(50)}
-                className="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#334155] transition-colors cursor-pointer"
-              >
-                50 / 50 Split
-              </button>
-              <button
-                type="button"
-                onClick={() => setSliderPos(15)}
-                className="px-3 py-1 rounded-lg bg-[#334155] text-[#FEDA15] hover:bg-[#334155] transition-colors cursor-pointer"
-              >
-                View After (KPI Kraft)
-              </button>
+          {/* DIVIDER + operable handle */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 z-30 w-0.5 bg-signal-deep"
+            style={{ left: `${sliderPos}%`, transform: 'translateX(-50%)' }}
+          />
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Before and after comparison split"
+            aria-controls="before-after-frame"
+            aria-valuemin={MIN}
+            aria-valuemax={MAX}
+            aria-valuenow={legacyShare}
+            aria-valuetext={`${legacyShare} percent legacy build, ${rebuiltShare} percent rebuilt`}
+            onKeyDown={handleKeyDown}
+            className="focus-ring absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center border border-ink-900 bg-paper"
+            style={{ left: `${sliderPos}%` }}
+          >
+            <Image
+              src="/images/logo.png"
+              alt=""
+              width={20}
+              height={20}
+              className="pointer-events-none object-contain"
+            />
+          </div>
+        </div>
+
+        {/* CONTROLS — presets + the range input that carries the same value */}
+        <div className="border-t border-line-strong px-4 py-4 sm:px-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div role="group" aria-label="Jump the comparison rule to a preset" className="flex flex-wrap items-center gap-2">
+              {presets.map((preset) => {
+                const isActive = Math.round(sliderPos) === preset.pos
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setSliderPos(preset.pos)}
+                    className={`focus-ring border px-3 py-2 font-display text-[0.625rem] font-bold uppercase tracking-[0.14em] transition-colors duration-200 ease-editorial ${
+                      isActive
+                        ? 'border-ink-900 text-ink-900'
+                        : 'border-line-strong text-ink-500 hover:border-ink-900 hover:text-ink-900'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                )
+              })}
+              <span className="ml-1 hidden items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-500 sm:inline-flex">
+                <ArrowLeftRight aria-hidden className="h-3.5 w-3.5" />
+                Drag, or focus the handle and use arrow keys
+              </span>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-64">
-              <span className="text-[11px] font-mono text-[#374151]">Before</span>
+            <div className="flex w-full items-center gap-3 lg:w-80">
+              <label htmlFor="before-after-range" className="t-label shrink-0">
+                Rebuilt
+              </label>
               <input
+                id="before-after-range"
                 type="range"
-                min={4}
-                max={96}
-                value={sliderPos}
+                min={MIN}
+                max={MAX}
+                step={1}
+                value={Math.round(sliderPos)}
                 onChange={(e) => setSliderPos(Number(e.target.value))}
-                aria-label="Before and after redesign comparison slider"
-                className="w-full accent-[#334155] cursor-pointer"
+                aria-label="Rebuilt to legacy comparison split"
+                aria-valuetext={`${legacyShare} percent legacy build, ${rebuiltShare} percent rebuilt`}
+                className="focus-ring h-2 w-full cursor-pointer accent-ink-900"
               />
-              <span className="text-[11px] font-mono font-bold text-[#334155]">After</span>
+              <span className="t-label shrink-0">Legacy</span>
             </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-500">
+            <span>Live split</span>
+            <span className="t-num">
+              Legacy {legacyShare}% · Rebuilt {rebuiltShare}%
+            </span>
           </div>
         </div>
-
-        {/* Bottom 3 Animated Counter Proof Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          <div className="rounded-3xl bg-[#F3F4F6] p-6 border border-slate-200 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-display font-bold uppercase tracking-wider text-[#334155]">
-                Avg. Conversion Rate Lift
-              </div>
-              <div className="text-3xl sm:text-4xl font-display font-black text-[#334155] mt-1">
-                <AnimatedCounter target={308} prefix="+" suffix="%" suffixClassName="text-[#334155]" />
-              </div>
-              <p className="text-xs text-[#374151] mt-1 font-medium">
-                Verified across 40+ B2B &amp; SaaS bento redesigns
-              </p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#334155] text-[#FEDA15] flex items-center justify-center font-black">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[#F3F4F6] p-6 border border-slate-200 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-display font-bold uppercase tracking-wider text-[#334155]">
-                Sub-Second LCP Speed
-              </div>
-              <div className="text-3xl sm:text-4xl font-display font-black text-[#334155] mt-1">
-                <AnimatedCounter target={0.6} decimals={1} suffix="s" suffixClassName="text-[#334155]" />
-              </div>
-              <p className="text-xs text-[#374151] mt-1 font-medium">
-                99/100 Core Web Vitals for instant SEO rank climbs
-              </p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#334155] text-[#FEDA15] flex items-center justify-center font-black">
-              <Zap className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[#334155] text-white p-6 border border-slate-800 flex items-center justify-between shadow-lg">
-            <div className="space-y-2">
-              <div className="text-xs font-display font-bold uppercase tracking-wider text-[#FEDA15]">
-                Want a Custom UI Teardown?
-              </div>
-              <p className="text-xs text-slate-300 font-medium">
-                Get a free side-by-side wireframe &amp; SEO audit of your current site in 48h.
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-display font-black text-[#FEDA15] hover:text-[#FFB800] pt-1"
-              >
-                <span>Request Before/After Teardown</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
       </div>
-    </section>
+
+      {/* Textual readout of both builds — the frame is decorative for AT */}
+      <div className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div className="bg-paper p-5 sm:p-7">
+          <div className="t-label flex items-center gap-2">
+            <span aria-hidden className="h-1.5 w-1.5 border border-ink-400" />
+            Legacy — {currentCase.client}
+          </div>
+          <dl className="mt-4 divide-y divide-line">
+            {beforeRows.map(([term, value]) => (
+              <div key={term} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-sm text-ink-500">{term}</dt>
+                <dd className="t-num font-display text-sm font-bold text-ink-700">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-4 space-y-2 border-t border-line pt-4">
+            {currentCase.beforeStats.painPoints.map((pt) => (
+              <li key={pt} className="flex items-start gap-2 text-sm leading-snug text-ink-500">
+                <span aria-hidden className="mt-2 h-1 w-1 shrink-0 bg-ink-400" />
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="bg-paper p-5 sm:p-7">
+          <div className="t-label flex items-center gap-2">
+            <span aria-hidden className="h-1.5 w-1.5 bg-signal-deep" />
+            Rebuilt — {currentCase.client}
+          </div>
+          <dl className="mt-4 divide-y divide-line">
+            {afterRows.map(([term, value]) => (
+              <div key={term} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-sm text-ink-500">{term}</dt>
+                <dd className="t-num font-display text-sm font-bold text-ink-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-4 space-y-2 border-t border-line pt-4">
+            {currentCase.afterStats.wins.map((win) => (
+              <li key={win} className="flex items-start gap-2 text-sm leading-snug text-ink-700">
+                <span aria-hidden className="mt-2 h-1 w-1 shrink-0 bg-signal-deep" />
+                <span>{win}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Aggregate proof ledger */}
+      <div className="mt-8 grid gap-px border border-line bg-line lg:grid-cols-3">
+        <div className="bg-paper p-6">
+          <div className="t-label">Avg. conversion lift</div>
+          <div className="t-num mt-3 font-display text-[2rem] font-extrabold leading-none text-ink-900">
+            <AnimatedCounter target={308} prefix="+" suffix="%" className="t-num" suffixClassName="text-ink-500" />
+          </div>
+          <p className="t-body mt-3 text-sm">Verified across 40+ B2B &amp; SaaS rebuilds.</p>
+        </div>
+
+        <div className="bg-paper p-6">
+          <div className="t-label">Sub-second LCP</div>
+          <div className="t-num mt-3 font-display text-[2rem] font-extrabold leading-none text-ink-900">
+            <AnimatedCounter target={0.6} decimals={1} suffix="s" className="t-num" suffixClassName="text-ink-500" />
+          </div>
+          <p className="t-body mt-3 text-sm">99/100 Core Web Vitals on every shipped template.</p>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-5 bg-paper p-6 lg:col-span-1">
+          <p className="t-body text-sm">
+            Want your own page torn down? We return a side-by-side wireframe and search audit in
+            48 hours.
+          </p>
+          <Link href="/contact" className="focus-ring btn btn-signal">
+            <span>Request a teardown</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5">
+        <Link
+          href="/case-studies"
+          className="focus-ring group inline-flex items-center gap-2 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-900"
+        >
+          More rebuilds
+          <span className="h-px w-6 bg-line-strong transition-all duration-300 ease-editorial group-hover:w-10 group-hover:bg-signal-deep" />
+          <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-200 ease-editorial group-hover:translate-x-1" />
+        </Link>
+        <span className="text-[0.6875rem] text-ink-500">
+          Figures logged in client analytics, not campaign decks.
+        </span>
+      </div>
+    </SectionShell>
   )
 }

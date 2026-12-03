@@ -1,227 +1,683 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Check, ChevronDown, CircleAlert, Mail, MapPin, Phone } from 'lucide-react'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { CheckCircle2, Mail, Phone, MapPin } from 'lucide-react'
+import { Rule, SectionShell, Tag } from '@/components/ui/SectionShell'
 import { submitContactMessage } from '@/lib/strapi'
 
-export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    websiteUrl: '',
-    service: 'Technical & Generative AI SEO',
-    budget: '$5,000 - $10,000/mo',
-    message: '',
-  })
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+type Status = 'idle' | 'submitting' | 'invalid' | 'cms-error' | 'success'
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+/** Shape mirrors the original page — every key is posted to Strapi via ContactMessageInput. */
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  company: '',
+  websiteUrl: '',
+  service: 'Technical & Generative AI SEO',
+  budget: '$5,000 - $10,000/mo',
+  message: '',
+}
+
+type FormState = typeof INITIAL_FORM
+type ValidatedKey = 'name' | 'email' | 'websiteUrl'
+
+/** Ordered: the first failing key in this list receives focus on submit. */
+const REQUIRED_FIELDS: ValidatedKey[] = ['name', 'email', 'websiteUrl']
+
+const FIELD_LABELS: Record<ValidatedKey, string> = {
+  name: 'Your name',
+  email: 'Business email',
+  websiteUrl: 'Website URL',
+}
+
+const NO_ERRORS: Record<ValidatedKey, string> = { name: '', email: '', websiteUrl: '' }
+
+const SERVICE_OPTIONS = [
+  'Technical & Generative AI SEO',
+  'Performance Paid Media & ROAS',
+  'Conversion Rate Optimization (CRO)',
+  'Email Signature & Lifecycle Marketing',
+  'Brand Identity & Positioning',
+]
+
+const BUDGET_OPTIONS = [
+  '$2,000 - $5,000/mo',
+  '$5,000 - $10,000/mo',
+  '$10,000 - $25,000/mo',
+  '$25,000+/mo',
+]
+
+const CONTACT_EMAIL = 'growth@kpicraft.agency'
+const CONTACT_PHONE = '+1 (555) 382-9012'
+
+const PROMISES = [
+  'Zero sales fluff — audited by a Principal Growth Engineer',
+  'Includes Core Web Vitals & LLM Citation Benchmark',
+  'Verified lead submissions sync immediately to the CMS Inbox',
+]
+
+const fieldId = (key: string) => `contact-${key}`
+
+function isAcceptableUrl(value: string) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
+    return url.hostname.includes('.') && !url.hostname.startsWith('.') && !url.hostname.endsWith('.')
+  } catch {
+    return false
+  }
+}
+
+/** Returns an empty string when the field is valid — never validated per keystroke. */
+function validateField(key: ValidatedKey, value: string): string {
+  const trimmed = value.trim()
+
+  if (!trimmed) return `${FIELD_LABELS[key]} is required so we can route your audit.`
+  if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(trimmed)) {
+    return 'Enter a valid business email, for example alex@company.com.'
+  }
+  if (key === 'websiteUrl' && !isAcceptableUrl(trimmed)) {
+    return 'Enter the full site address, for example https://company.com.'
+  }
+  return ''
+}
+
+const controlClass = (invalid: boolean) =>
+  `focus-ring block w-full border bg-paper px-4 py-3 text-sm text-ink-900 transition-colors duration-200 ease-editorial placeholder:text-ink-500 ${
+    invalid ? 'border-ink-900' : 'border-line-strong hover:border-ink-500'
+  }`
+
+/* -------------------------------------------------------------------------- */
+/* Field primitives — every control has a real <label htmlFor> bound by id.   */
+/* -------------------------------------------------------------------------- */
+
+interface SharedFieldProps {
+  id: string
+  label: string
+  optional?: boolean
+  hint?: string
+  error?: string
+  value: string
+  onChange: (value: string) => void
+  /** Only validated fields wire this up — validation fires on blur, never per keystroke. */
+  onBlur?: () => void
+  registerRef: (id: string, el: HTMLElement | null) => void
+}
+
+function FieldLabel({
+  htmlFor,
+  label,
+  optional,
+}: {
+  htmlFor: string
+  label: string
+  optional?: boolean
+}) {
+  return (
+    <label htmlFor={htmlFor} className="t-label mb-2 block">
+      {label}
+      {optional && (
+        <span className="ml-1.5 font-semibold normal-case tracking-normal text-ink-500">
+          (optional)
+        </span>
+      )}
+    </label>
+  )
+}
+
+/**
+ * Error text lives in a persistent node so it is both a valid aria-describedby
+ * target and an announced live region when the message appears.
+ */
+function FieldMessage({ id, hint, error }: { id: string; hint?: string; error?: string }) {
+  return (
+    <>
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-2 text-xs leading-relaxed text-ink-500">
+          {hint}
+        </p>
+      )}
+      <p
+        id={`${id}-error`}
+        role="alert"
+        aria-live="polite"
+        className={`flex items-start gap-1.5 text-xs font-semibold leading-relaxed text-ink-900 ${
+          error ? 'mt-2' : 'm-0'
+        }`}
+      >
+        {error && (
+          <>
+            <CircleAlert aria-hidden className="mt-px h-3.5 w-3.5 shrink-0" />
+            <span>{error}</span>
+          </>
+        )}
+      </p>
+    </>
+  )
+}
+
+function describedBy(id: string, hint: string | undefined, error: string | undefined) {
+  return [hint && !error ? `${id}-hint` : null, `${id}-error`].filter(Boolean).join(' ')
+}
+
+function TextField({
+  id,
+  label,
+  optional,
+  hint,
+  error,
+  value,
+  onChange,
+  onBlur,
+  registerRef,
+  type = 'text',
+  autoComplete,
+  inputMode,
+  placeholder,
+}: SharedFieldProps & {
+  type?: string
+  autoComplete?: string
+  inputMode?: 'text' | 'email' | 'url' | 'tel'
+  placeholder?: string
+}) {
+  const invalid = Boolean(error)
+
+  return (
+    <div>
+      <FieldLabel htmlFor={id} label={label} optional={optional} />
+      <input
+        id={id}
+        ref={(el) => {
+          registerRef(id, el)
+        }}
+        type={type}
+        name={id}
+        value={value}
+        aria-required={optional ? undefined : true}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        className={controlClass(invalid)}
+      />
+      <FieldMessage id={id} hint={hint} error={error} />
+    </div>
+  )
+}
+
+function SelectField({
+  id,
+  label,
+  optional,
+  hint,
+  error,
+  value,
+  onChange,
+  onBlur,
+  registerRef,
+  options,
+  numeric,
+}: SharedFieldProps & { options: string[]; numeric?: boolean }) {
+  const invalid = Boolean(error)
+
+  return (
+    <div>
+      <FieldLabel htmlFor={id} label={label} optional={optional} />
+      <div className="relative">
+        <select
+          id={id}
+          name={id}
+          value={value}
+          aria-required={optional ? undefined : true}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          ref={(el) => {
+            registerRef(id, el)
+          }}
+          className={`${controlClass(invalid)} appearance-none pr-11 ${numeric ? 't-num' : ''}`}
+        >
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500"
+        />
+      </div>
+      <FieldMessage id={id} hint={hint} error={error} />
+    </div>
+  )
+}
+
+function TextAreaField({
+  id,
+  label,
+  optional,
+  hint,
+  error,
+  value,
+  onChange,
+  onBlur,
+  registerRef,
+  placeholder,
+  rows = 4,
+}: SharedFieldProps & { placeholder?: string; rows?: number }) {
+  const invalid = Boolean(error)
+
+  return (
+    <div>
+      <FieldLabel htmlFor={id} label={label} optional={optional} />
+      <textarea
+        id={id}
+        name={id}
+        rows={rows}
+        value={value}
+        aria-required={optional ? undefined : true}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        ref={(el) => {
+          registerRef(id, el)
+        }}
+        className={`${controlClass(invalid)} resize-y`}
+      />
+      <FieldMessage id={id} hint={hint} error={error} />
+    </div>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+
+export default function ContactPage() {
+  const [formData, setFormData] = useState<FormState>(INITIAL_FORM)
+  const [errors, setErrors] = useState<Record<ValidatedKey, string>>(NO_ERRORS)
+  const [status, setStatus] = useState<Status>('idle')
+
+  /** Field elements keyed by id, so a failed submit can focus the first invalid one. */
+  const fieldRefs = useRef<Record<string, HTMLElement | null>>({})
+  const successRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus()
+  }, [status])
+
+  const registerRef = (id: string, el: HTMLElement | null) => {
+    fieldRefs.current[id] = el
+  }
+
+  const update = (key: keyof FormState, value: string) => {
+    setFormData((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handleBlur = (key: ValidatedKey) => {
+    const next = { ...errors, [key]: validateField(key, formData[key]) }
+    setErrors(next)
+    // Once every invalid field has been repaired, retire the summary note.
+    if (status === 'invalid' && !REQUIRED_FIELDS.some((field) => next[field])) setStatus('idle')
+  }
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const nextErrors: Record<ValidatedKey, string> = {
+      name: validateField('name', formData.name),
+      email: validateField('email', formData.email),
+      websiteUrl: validateField('websiteUrl', formData.websiteUrl),
+    }
+    setErrors(nextErrors)
+
+    const firstInvalid = REQUIRED_FIELDS.find((key) => nextErrors[key])
+    if (firstInvalid) {
+      setStatus('invalid')
+      requestAnimationFrame(() => fieldRefs.current[fieldId(firstInvalid)]?.focus())
+      return
+    }
+
     setStatus('submitting')
     try {
-      await submitContactMessage({
+      const { savedToStrapi } = await submitContactMessage({
         ...formData,
         source: 'contact-page',
       })
+
+      // A write that never reached the CMS is an error, not a success.
+      if (!savedToStrapi) {
+        setStatus('cms-error')
+        return
+      }
+
       setStatus('success')
-      setFormData({
-        name: '',
-        email: '',
-        company: '',
-        websiteUrl: '',
-        service: 'Technical & Generative AI SEO',
-        budget: '$5,000 - $10,000/mo',
-        message: '',
-      })
+      setFormData(INITIAL_FORM)
+      setErrors(NO_ERRORS)
     } catch {
-      setStatus('error')
+      setStatus('cms-error')
     }
   }
 
+  const invalidCount = REQUIRED_FIELDS.filter((key) => errors[key]).length
+
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `Free KPI & SEO audit — ${formData.company.trim() || formData.name.trim() || 'Website enquiry'}`
+  )}&body=${encodeURIComponent(
+    [
+      `Name: ${formData.name || '—'}`,
+      `Email: ${formData.email || '—'}`,
+      `Company: ${formData.company || '—'}`,
+      `Website: ${formData.websiteUrl || '—'}`,
+      `Primary objective: ${formData.service}`,
+      `Monthly budget: ${formData.budget}`,
+      '',
+      formData.message || 'No additional notes supplied.',
+    ].join('\n')
+  )}`
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#334155]">
+    <div className="flex min-h-screen flex-col surface-paper text-ink-700">
       <Navbar />
-      <main className="flex-1 py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left Column: Value Pitch */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-[#FEDA15] text-[#334155]">
-                Direct Growth Engineering
-              </span>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#334155] tracking-tight">
-                Claim Your Free KPI &amp; SEO Audit
-              </h1>
-              <p className="text-[#374151] text-sm sm:text-base leading-relaxed font-medium">
-                Receive a bespoke video teardown of your Google AI Overview rankings, paid search acquisition gaps, and conversion friction points within 48 hours.
-              </p>
-            </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 text-xs text-[#334155] font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[#FEDA15] fill-[#334155] shrink-0" />
-                <span>Zero sales fluff — audited by a Principal Growth Engineer</span>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-[#334155] font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[#FEDA15] fill-[#334155] shrink-0" />
-                <span>Includes Core Web Vitals &amp; LLM Citation Benchmark</span>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-[#334155] font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[#FEDA15] fill-[#334155] shrink-0" />
-                <span>Verified lead submissions sync immediately to the CMS Inbox</span>
-              </div>
-            </div>
+      <main id="main" className="flex-1">
+        {/* ---------------------------------------------------------------- # 01 Masthead */}
+        <section className="surface-paper">
+          <div className="mx-auto w-full max-w-measure px-5 pb-16 pt-12 sm:px-8 lg:pb-20 lg:pt-16">
+            <Rule className="rule-draw mb-10" />
 
-            <div className="p-6 rounded-3xl bg-[#F3F4F6] border border-slate-200 shadow-sm space-y-3">
-              <div className="flex items-center gap-2 text-xs font-display font-bold text-[#334155]">
-                <Mail className="w-4 h-4 text-[#334155]" />
-                <span>growth@kpicraft.agency</span>
+            <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="flex items-baseline gap-4 lg:col-span-3">
+                <span className="t-index text-[2.5rem] leading-none sm:text-[3.25rem]">01</span>
+                <span className="t-label pt-1">Direct growth engineering</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-display font-bold text-[#334155]">
-                <Phone className="w-4 h-4 text-[#334155]" />
-                <span>+1 (555) 382-9012</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-display font-bold text-[#334155]">
-                <MapPin className="w-4 h-4 text-[#334155]" />
-                <span>San Francisco, CA • London HQ</span>
+
+              <div className="lg:col-span-9">
+                <Tag>Reply within 48 hours</Tag>
+                <h1 className="t-display mt-6 text-[2.125rem] sm:text-[3rem] lg:text-[3.5rem]">
+                  Claim your <span className="t-editorial">free KPI &amp; SEO audit</span>
+                </h1>
+                <p className="t-body mt-6 max-w-2xl">
+                  Receive a bespoke video teardown of your Google AI Overview rankings, paid search
+                  acquisition gaps, and conversion friction points within 48 hours.
+                </p>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Right Column: Lead Form */}
-          <div className="lg:col-span-7 rounded-3xl bg-white p-8 sm:p-10 border border-slate-200 shadow-xl">
-            {status === 'success' ? (
-              <div className="p-8 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-[#FEDA15] text-[#334155] flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-[#334155]">Audit Request Received!</h3>
-                <p className="text-sm text-[#374151] max-w-md mx-auto">
-                  Your request has been delivered directly to our senior squad and logged into the CMS Leads Inbox. We will review your search footprint and reach out shortly.
+        {/* ---------------------------------------------------------------- # 02 Form */}
+        <SectionShell
+          index="02"
+          label="Audit request"
+          tone="tint"
+          title="Tell us what you need to fix"
+          lede="Everything below goes straight to the senior squad's leads inbox. Fields marked (optional) can be left blank."
+        >
+          {/* Persistent polite region: success, failure and validation are announced. */}
+          <div aria-live="polite" aria-atomic="true">
+            {status === 'submitting' && (
+              <div className="mb-8 border-l-2 border-line-strong py-3 pl-4">
+                <p className="font-display text-sm font-bold text-ink-900">Sending your request…</p>
+                <p className="mt-1 text-sm text-ink-500">
+                  Submitting your enquiry to the KPI Kraft leads inbox.
+                </p>
+              </div>
+            )}
+
+            {status === 'invalid' && (
+              <div className="mb-8 border-l-2 border-signal-deep py-3 pl-4">
+                <p className="font-display text-sm font-bold text-ink-900">
+                  <span className="t-num">{invalidCount}</span>{' '}
+                  {invalidCount === 1 ? 'field needs' : 'fields need'} attention
+                </p>
+                <p className="mt-1 text-sm text-ink-500">
+                  The problem is described under each field. Focus moved to the first one so you can
+                  correct it.
+                </p>
+              </div>
+            )}
+
+            {status === 'cms-error' && (
+              <div className="mb-8 border-l-2 border-signal-deep py-3 pl-4">
+                <p className="font-display text-sm font-bold text-ink-900">
+                  We couldn&apos;t reach the CMS
+                </p>
+                <p className="mt-1 text-sm text-ink-500">
+                  Nothing you typed was lost. Send the request again below, or email{' '}
+                  <a
+                    href={mailtoHref}
+                    className="focus-ring font-semibold text-ink-900 underline decoration-signal underline-offset-4"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  with your audit details.
+                </p>
+              </div>
+            )}
+
+            {status === 'success' && (
+              <div
+                ref={(el) => {
+                  successRef.current = el
+                }}
+                tabIndex={-1}
+                className="border border-line bg-paper p-6 sm:p-8"
+              >
+                <span className="inline-flex items-center gap-2 border border-ink-900 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-900">
+                  <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+                  Logged in the CMS inbox
+                </span>
+                <h3 className="t-display mt-5 text-[1.5rem]">Audit request received</h3>
+                <p className="t-body mt-3 text-sm">
+                  Your enquiry is synced to our senior squad and logged in the CMS Leads Inbox. We
+                  will review your search footprint and reply within 48 hours.
                 </p>
                 <button
                   type="button"
                   onClick={() => setStatus('idle')}
-                  className="px-6 py-2.5 rounded-full bg-[#334155] text-white text-xs font-display font-bold hover:bg-[#334155] transition-colors"
+                  className="focus-ring mt-6 inline-flex items-center gap-2.5 border-b border-line-strong pb-1 font-display text-xs font-bold uppercase tracking-[0.08em] text-ink-900 transition-colors duration-200 ease-editorial hover:border-ink-900"
                 >
-                  Send Another Inquiry
+                  Send another inquiry
+                  <ArrowRight aria-hidden className="h-3.5 w-3.5" />
                 </button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Your Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Alex Rivera"
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Business Email *</label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="alex@company.com"
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Company Name</label>
-                    <input
-                      type="text"
-                      value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      placeholder="Acme Technologies"
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Website URL (For SEO Audit) *</label>
-                    <input
-                      type="url"
-                      required
-                      value={formData.websiteUrl}
-                      onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
-                      placeholder="https://company.com"
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Primary Objective</label>
-                    <select
-                      value={formData.service}
-                      onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    >
-                      <option>Technical &amp; Generative AI SEO</option>
-                      <option>Performance Paid Media &amp; ROAS</option>
-                      <option>Conversion Rate Optimization (CRO)</option>
-                      <option>Email Signature &amp; Lifecycle Marketing</option>
-                      <option>Brand Identity &amp; Positioning</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-display font-bold text-[#334155]">Monthly Marketing Budget</label>
-                    <select
-                      value={formData.budget}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                    >
-                      <option>$2,000 - $5,000/mo</option>
-                      <option>$5,000 - $10,000/mo</option>
-                      <option>$10,000 - $25,000/mo</option>
-                      <option>$25,000+/mo</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-display font-bold text-[#334155]">Growth Objectives &amp; Current Friction</label>
-                  <textarea
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Tell us about your organic search goals, current ad spend, or conversion bottlenecks..."
-                    className="w-full px-4 py-3 rounded-xl bg-[#F3F4F6] border border-slate-200 text-[#334155] text-xs focus:outline-none focus:border-[#FEDA15] font-medium"
-                  ></textarea>
-                </div>
-
-                {status === 'error' && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs">
-                    Failed to submit audit inquiry. Please check details or email us directly.
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="w-full py-4 rounded-full bg-[#FEDA15] hover:bg-[#FFB800] text-[#334155] font-display font-black text-xs uppercase tracking-wider transition-all shadow-lg hover:shadow-xl cursor-pointer disabled:opacity-50"
-                >
-                  {status === 'submitting' ? 'Submitting Audit Request...' : 'Request Free KPI & SEO Audit →'}
-                </button>
-              </form>
             )}
           </div>
 
-        </div>
+          {status !== 'success' && (
+            <form noValidate onSubmit={handleSubmit} className="border border-line bg-paper">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
+                <span className="t-label">New enquiry</span>
+                <span className="text-xs text-ink-500">No sales script, no obligation.</span>
+              </div>
+
+              <div className="divide-y divide-line">
+                <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
+                  <TextField
+                    id={fieldId('name')}
+                    label="Your name"
+                    value={formData.name}
+                    error={errors.name}
+                    autoComplete="name"
+                    placeholder="Alex Rivera"
+                    onChange={(value) => update('name', value)}
+                    onBlur={() => handleBlur('name')}
+                    registerRef={registerRef}
+                  />
+                  <TextField
+                    id={fieldId('email')}
+                    label="Business email"
+                    type="email"
+                    inputMode="email"
+                    value={formData.email}
+                    error={errors.email}
+                    autoComplete="email"
+                    placeholder="alex@company.com"
+                    onChange={(value) => update('email', value)}
+                    onBlur={() => handleBlur('email')}
+                    registerRef={registerRef}
+                  />
+                </div>
+
+                <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
+                  <TextField
+                    id={fieldId('company')}
+                    label="Company name"
+                    optional
+                    value={formData.company}
+                    autoComplete="organization"
+                    placeholder="Acme Technologies"
+                    onChange={(value) => update('company', value)}
+                    registerRef={registerRef}
+                  />
+                  <TextField
+                    id={fieldId('websiteUrl')}
+                    label="Website URL (for the SEO audit)"
+                    type="url"
+                    inputMode="url"
+                    value={formData.websiteUrl}
+                    error={errors.websiteUrl}
+                    hint="We crawl this address for the technical and AI Overview benchmark."
+                    autoComplete="url"
+                    placeholder="https://company.com"
+                    onChange={(value) => update('websiteUrl', value)}
+                    onBlur={() => handleBlur('websiteUrl')}
+                    registerRef={registerRef}
+                  />
+                </div>
+
+                <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
+                  <SelectField
+                    id={fieldId('service')}
+                    label="Primary objective"
+                    value={formData.service}
+                    options={SERVICE_OPTIONS}
+                    onChange={(value) => update('service', value)}
+                    registerRef={registerRef}
+                  />
+                  <SelectField
+                    id={fieldId('budget')}
+                    label="Monthly marketing budget"
+                    value={formData.budget}
+                    options={BUDGET_OPTIONS}
+                    numeric
+                    onChange={(value) => update('budget', value)}
+                    registerRef={registerRef}
+                  />
+                </div>
+
+                <div className="p-5 sm:p-7">
+                  <TextAreaField
+                    id={fieldId('message')}
+                    label="Growth objectives & current friction"
+                    optional
+                    rows={4}
+                    value={formData.message}
+                    hint="Current ad spend, organic targets, or the funnel step that leaks."
+                    placeholder="Organic traffic is flat while CAC climbs and our category terms never surface in AI Overviews…"
+                    onChange={(value) => update('message', value)}
+                    registerRef={registerRef}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-line p-5 sm:p-7">
+                <button
+                  type="submit"
+                  disabled={status === 'submitting'}
+                  className="focus-ring btn btn-signal w-full disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {status === 'submitting' ? (
+                    'Sending…'
+                  ) : (
+                    <>
+                      <span>Request free KPI &amp; SEO audit</span>
+                      <ArrowRight aria-hidden className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </SectionShell>
+
+        {/* ---------------------------------------------------------------- # 03 Channels */}
+        <SectionShell
+          index="03"
+          label="Straight to the pod"
+          tone="paper"
+          title="Prefer to skip the form?"
+          lede="Reach a growth lead directly. Same 48-hour response, no gatekeeping."
+        >
+          <ul className="divide-y divide-line border-y border-line">
+            {PROMISES.map((promise, index) => (
+              <li key={promise} className="flex items-start gap-4 py-4">
+                <span className="t-num t-label pt-0.5">{String(index + 1).padStart(2, '0')}</span>
+                <Check
+                  aria-hidden
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-900"
+                  strokeWidth={2.5}
+                />
+                <span className="text-sm leading-relaxed text-ink-700">{promise}</span>
+              </li>
+            ))}
+          </ul>
+
+          <dl className="mt-12 grid divide-y divide-line border border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {[
+              {
+                term: 'Email',
+                icon: <Mail aria-hidden className="h-4 w-4" />,
+                node: (
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="focus-ring inline-flex items-center gap-2 font-display text-sm font-bold text-ink-900 transition-colors duration-200 ease-editorial hover:text-ink-500"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                ),
+              },
+              {
+                term: 'Phone',
+                icon: <Phone aria-hidden className="h-4 w-4" />,
+                node: (
+                  <a
+                    href={`tel:${CONTACT_PHONE.replace(/[^\d+]/g, '')}`}
+                    className="focus-ring t-num inline-flex items-center gap-2 font-display text-sm font-bold text-ink-900 transition-colors duration-200 ease-editorial hover:text-ink-500"
+                  >
+                    {CONTACT_PHONE}
+                  </a>
+                ),
+              },
+              {
+                term: 'Studios',
+                icon: <MapPin aria-hidden className="h-4 w-4" />,
+                node: (
+                  <span className="inline-flex items-center gap-2 font-display text-sm font-bold text-ink-900">
+                    San Francisco, CA • London HQ
+                  </span>
+                ),
+              },
+            ].map((channel) => (
+              <div key={channel.term} className="p-5 surface-paper">
+                <dt className="t-label flex items-center gap-2">
+                  {channel.icon}
+                  {channel.term}
+                </dt>
+                <dd className="mt-3 break-words">{channel.node}</dd>
+              </div>
+            ))}
+          </dl>
+        </SectionShell>
       </main>
+
       <Footer />
     </div>
   )

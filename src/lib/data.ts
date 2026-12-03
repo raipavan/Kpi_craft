@@ -42,6 +42,10 @@ export interface ServiceData {
   seoScore: number
   category: string
   image?: string
+  /** Long-form body for the service brief page; falls back to `content`. */
+  detail?: string
+  /** Measured outcomes, kept separate from the deliverables in featuresJson. */
+  outcomes?: string[]
 }
 
 export interface CaseStudyData {
@@ -292,6 +296,12 @@ export const store: {
       seoScore: 94,
       category: 'SEO',
       image: '/images/services/seo.jpg',
+      detail: 'Search no longer ends at a blue link. Buyers ask ChatGPT, Perplexity and Google AI Overviews who to shortlist, and those answers are assembled from crawlable pages, structured entities and third-party corroboration. We engineer for both surfaces at the same time.\n\nThe work starts at the server: render mode, crawl path, internal link equity and the schema graph that tells a machine what your company actually is. Then we build the citable asset layer — definitional pages, benchmark data and comparison tables a language model can quote verbatim. Every change is measured against indexed coverage, citation share and the pipeline those sessions originate.',
+      outcomes: [
+        'Pages machines can parse and quote, tracked as citation share across AI Overviews, ChatGPT and Perplexity.',
+        'A crawl budget spent on revenue pages: param noise, orphan clusters and duplicate templates pruned or consolidated.',
+        'Core Web Vitals held in the green after render-mode and payload work, so speed stops being the argument against the business case.',
+      ],
     },
     {
       id: 'srv-2',
@@ -315,11 +325,17 @@ export const store: {
       seoScore: 93,
       category: 'SEO',
       image: '/images/services/ai-seo.jpg',
+      detail: 'Storefront SEO dies in the facets. Every sort, filter and colour swatch can mint a near-duplicate URL, and the crawl budget that should feed product and collection pages gets burned on combinations nobody searches for. We map the faceted universe first, then decide what deserves to exist.\n\nFrom there the work is commercial: product and offer schema that earns rich results, collection copy that answers the query behind the category, and internal linking that pushes equity toward high-margin lines instead of whatever sits highest in the template. Success is attributed to organic revenue, not organic sessions.',
+      outcomes: [
+        'Indexation concentrated on pages that sell, with filter combinations canonicalised and faceted crawl waste removed.',
+        'Rich results earned through valid product, offer, review and breadcrumb schema across the catalogue.',
+        'Organic revenue per session lifted by matching category pages to the commercial intent behind the query.',
+      ],
     },
     {
       id: 'srv-3',
       slug: 'local-seo',
-      title: 'Local SEO & Maps Dominance',
+      title: 'Local SEO',
       shortDesc: 'Geo-targeted local search and Google Business Profile optimization to capture high-intent regional enquiries.',
       content:
         'Dominate regional pack rankings with multi-location schema, verified citation velocity, and localized landing pages engineered for immediate inbound calls.',
@@ -338,11 +354,17 @@ export const store: {
       seoScore: 92,
       category: 'SEO',
       image: '/images/services/seo.jpg',
+      detail: 'Local search rewards evidence, not intention. The map pack ranks on profile completeness, review velocity, citation consistency and how clearly your site states where you serve. Most multi-location brands fail on that last one: a single generic page standing in for forty distinct service areas.\n\nWe build the location architecture — verified profiles reconciled across directories, localized landing pages with genuine service, hours and team detail, and structured data that ties each page to each place. Then we install the review engine that keeps signals moving, with response workflows so negative feedback is handled inside 24 hours instead of ageing on the results page.',
+      outcomes: [
+        'Calls and direction requests attributed per location, so weak branches get fixed or defunded.',
+        'One authoritative, deduplicated presence per location across Google, Apple Maps and the major directory sets.',
+        'Review volume and reply SLA that keep map-pack ranking signals fresh rather than decaying.',
+      ],
     },
     {
       id: 'srv-4',
       slug: 'seo-audit-services',
-      title: 'Enterprise SEO Audit & Recovery',
+      title: 'SEO Audit Services',
       shortDesc: 'Deep technical crawl diagnostics, Core Web Vitals remediation, and penalty recovery roadmaps.',
       content:
         'Comprehensive 140-point technical inspection uncovering JavaScript rendering debt, crawl budget waste, cannibalization, and broken entity graphs.',
@@ -361,13 +383,19 @@ export const store: {
       seoScore: 91,
       category: 'SEO',
       image: '/images/services/ai-seo.jpg',
+      detail: 'An audit is only worth its next ninety days. Ours starts with server logs and a full crawl, because the questions nobody asks are usually in the rendering: what the crawler actually fetches, what it abandons, and which templates it cannot parse because the content arrives client-side.\n\nYou receive a prioritised remediation plan, not a PDF of findings. Every item carries the traffic at risk, the engineering effort, the owner and the position in the queue — separated into what your developers change, what content changes, and what is deliberately left alone. We can stay to implement, or hand it over and re-test at six weeks.',
+      outcomes: [
+        'A ranked 90-day backlog with effort, owner and revenue exposure attached to every line.',
+        'Rendering, crawl-budget and cannibalisation defects identified from real log data instead of a vendor crawler score.',
+        'A six-week re-test that shows which fixes moved indexation and which did not.',
+      ],
     },
 
     // Category 2: Digital Marketing
     {
       id: 'srv-5',
       slug: 'conversion-rate-optimization',
-      title: 'High-Impact UI/UX & Conversion Rate Optimization',
+      title: 'Conversion Rate Optimization',
       shortDesc: 'Transform existing traffic into pipeline with data-driven bento interfaces and micro-funnels.',
       content:
         'Great design is measurable. We dismantle bounce friction and analyze user behavior through session recordings, heatmaps, and multivariate A/B testing to elevate conversion rates.',
@@ -386,8 +414,14 @@ export const store: {
       seoDescription:
         'Boost landing page conversions and trial signups with bento-style UI/UX design and rigorous multivariate A/B testing.',
       seoScore: 95,
-      category: 'Digital Marketing',
+      category: 'SEO',
       image: '/images/services/cro.jpg',
+      detail: 'Traffic is a cost you already paid. Conversion work is where you stop buying more visitors and start converting the ones you have. We read the funnel from the data up: session recordings and step analysis to find where attention leaks, then a hypothesis backlog ranked by traffic exposure and development cost.\n\nTesting is multivariate and honest. Each experiment has a stated primary metric, a pre-committed sample size and a kill rule, so we report significance rather than vibes. Layout hierarchy, sharper information architecture and mobile touch ergonomics do most of the heavy lifting — because most funnels lose people on comprehension, not persuasion.',
+      outcomes: [
+        'Lift measured on a declared primary metric with sample sizes and confidence intervals, not a screenshot of a good week.',
+        'Friction removed at the exact steps where recordings show hesitation, backtracking or abandonment.',
+        'A testing cadence your team owns, with a documented backlog and a results archive that survives staff changes.',
+      ],
     },
     {
       id: 'srv-6',
@@ -411,11 +445,17 @@ export const store: {
       seoScore: 91,
       category: 'Digital Marketing',
       image: '/images/services/web-dev.jpg',
+      detail: 'Most B2B content fails because it answers questions every competitor already answered. We build around what only you can say: proprietary pipeline data, an honest teardown of your own funnel, and the operating beliefs your team acquired the hard way. That is the material other sites and language models cite.\n\nThe engine is a system rather than a blog. One research asset per quarter, an executive ghostwriting cadence tied to real deal experience, product-led tutorials that intercept buying questions, and a distribution plan that puts each asset in front of the specific accounts sales is trying to close.',
+      outcomes: [
+        'Citable original research that earns references and AI attribution without paid placement.',
+        'Founder and executive profiles producing inbound meetings, attributed to source inside the CRM.',
+        'Enablement assets mapped to live objections and deal stages, so content shortens cycles instead of decorating them.',
+      ],
     },
     {
       id: 'srv-7',
       slug: 'b2b-lead-generation',
-      title: 'B2B Pipeline & Lead Generation',
+      title: 'B2B Lead Generation',
       shortDesc: 'Specialized demand systems that identify, nurture, and qualify enterprise buyers via intent signals.',
       content:
         'Automated full-funnel lead generation pipelines combining intent-data enrichment, interactive ROI calculators, and segmented multi-touch nurture flows.',
@@ -434,11 +474,17 @@ export const store: {
       seoScore: 90,
       category: 'Digital Marketing',
       image: '/images/services/cro.jpg',
+      detail: 'Volume is not the deliverable. Twenty-five unqualified form fills cost your sales team more time than zero would. We build a pipeline where every stage has a definition, an owner and a number attached — and where the buyer is identified before they raise a hand.\n\nThat means intent data layered onto a defensible ideal customer profile, interactive tools that require real context to use, and nurture flows triggered by behaviour rather than a date in a campaign calendar. Attribution ties each stage back to its originating channel so spend moves toward what produces qualified opportunities, not what produces clicks.',
+      outcomes: [
+        'Qualified rate improved by definition and routing, not by asking sales to try harder.',
+        'Cost per qualified opportunity tracked by channel, with underperforming spend reallocated monthly.',
+        'Behaviour-triggered nurture that re-activates cold pipeline instead of mailing everyone the same newsletter.',
+      ],
     },
     {
       id: 'srv-8',
-      slug: 'email-lifecycle-automation',
-      title: 'Email Signature & Lifecycle Marketing',
+      slug: 'email-marketing',
+      title: 'Email Marketing',
       shortDesc: 'Automated revenue pipelines across company email signatures, onboarding flows, and churn rescue.',
       content:
         'Turn every employee email and customer touchpoint into an automated revenue asset with dynamic signature banners and behavioral lifecycle sequences.',
@@ -457,13 +503,19 @@ export const store: {
       seoScore: 89,
       category: 'Digital Marketing',
       image: '/images/services/web-dev.jpg',
+      detail: 'Email is the only channel you own outright, and most companies run it as an afterthought. We treat it as infrastructure: lifecycle architecture mapped to real product behaviour, segmentation built on events your stack can actually fire, and deliverability managed like a production service with monitoring and rollback.\n\nThe undervalued asset is the employee signature. Thousands of outbound messages a week, each one a placement you have already paid for. Centralised banner management turns them into measurable campaign inventory — without handing fifteen people an editable template and hoping for the best.',
+      outcomes: [
+        'Deliverability repaired and protected through authentication, warm-up discipline, list hygiene and inbox-placement reporting.',
+        'Revenue attributed to lifecycle sequences, so onboarding and winback carry a number instead of a hope.',
+        'Signature inventory measured as a channel, with clicks and conversions reported like any other medium.',
+      ],
     },
 
     // Category 3: Brand Performance
     {
       id: 'srv-9',
-      slug: 'performance-paid-media',
-      title: 'Performance Paid Media & ROAS Scaling',
+      slug: 'performance-marketing',
+      title: 'Performance Marketing',
       shortDesc: 'Data-engineered Google Ads, Meta, and LinkedIn campaigns with algorithmic bid optimization.',
       content:
         'We design full-funnel paid acquisition systems built on first-party data capture, server-side CAPI tracking, and high-velocity creative testing.',
@@ -483,11 +535,17 @@ export const store: {
       seoScore: 93,
       category: 'Brand Performance',
       image: '/images/services/ads.jpg',
+      detail: 'Ad platforms reward whatever they can measure, which is not the same as what makes you money. We rebuild measurement before we scale budget: server-side event tracking, first-party identity, conversion values that reflect margin rather than gross order size, and holdout tests that reveal which channels are incremental and which are merely expensive at the last touch.\n\nWith that in place, scaling becomes an engineering problem — creative throughput as the primary lever, audience expansion gated on unit economics, and a weekly review where spend moves on evidence the platform cannot flatter itself with.',
+      outcomes: [
+        'Blended return and acquisition cost reported against margin, on a dashboard finance will accept.',
+        'Incrementality proven through geo and holdout tests rather than assumed from platform attribution.',
+        'Creative built as a production line, with a testing backlog that never runs dry.',
+      ],
     },
     {
       id: 'srv-10',
       slug: 'ppc-services',
-      title: 'High-Intent PPC & Search Ads',
+      title: 'PPC Services',
       shortDesc: 'Precision Google, Microsoft, and YouTube search campaigns engineered for immediate qualified demand.',
       content:
         'Capture bottom-of-funnel commercial intent while eliminating wasted ad spend through negative keyword sculpting, SKAG/STAG intent grouping, and custom ad-to-page congruence.',
@@ -506,11 +564,17 @@ export const store: {
       seoScore: 91,
       category: 'Brand Performance',
       image: '/images/services/ads.jpg',
+      detail: 'Search campaigns leak money in plain sight: broad match drift, duplicated intent across ad groups, and a landing page that never repeats the promise the ad made. We cut the waste first, because the cheapest revenue in paid search is spend you have already authorised.\n\nThen structure follows intent. Tight ad groups built around a single search job, copy that mirrors the query and the page beneath it, and bidding that separates high-intent commercial terms from research traffic. Quality Score rises as a consequence of that congruence rather than as a metric chased on its own.',
+      outcomes: [
+        'Cost per qualified lead reduced by pruning search terms and routing intent to matching pages.',
+        'Ad-to-page congruence rebuilt so Quality Score and landing experience improve together.',
+        'Budget allocated by commercial value per query cluster, with low-intent terms split into their own campaigns.',
+      ],
     },
     {
       id: 'srv-11',
       slug: 'media-buying',
-      title: 'Omnichannel Media Buying & Attribution',
+      title: 'Media Buying',
       shortDesc: 'Strategic placement negotiation, programmatic DSP scaling, and closed-loop revenue attribution.',
       content:
         'Full-funnel programmatic media buying across connected channels with transparent incrementality testing and creative fatigue monitoring.',
@@ -529,13 +593,19 @@ export const store: {
       seoScore: 90,
       category: 'Brand Performance',
       image: '/images/hero-studio.jpg',
+      detail: 'Media buying is arithmetic disguised as creativity. The question is not which placement looks premium but which one moves the number you are accountable for, at a frequency that does not destroy the response. We plan against a cost-per-outcome ceiling and negotiate inventory to it.\n\nProgrammatic, retail, connected TV and social sit in one model rather than four vendor decks. Every flight runs against incrementality tests, fatigue is monitored on response curves instead of calendar assumption, and reporting reconciles to revenue in your finance system rather than to the platform that sold you the impressions.',
+      outcomes: [
+        'Spend reallocated weekly against measured cost per outcome, with a ceiling nobody can argue around.',
+        'Reach and frequency planned once across channels, so the same person stops being paid for three times.',
+        'Fatigue detected on response decay and rotated before performance collapses.',
+      ],
     },
 
     // Category 4: Social Media Marketing
     {
       id: 'srv-12',
       slug: 'social-media-marketing',
-      title: 'Social Media Engine & Community Growth',
+      title: 'Social Media Marketing',
       shortDesc: 'Multi-platform content calendars, short-form reels, and organic community engines built to convert.',
       content:
         'End-to-end social growth combining editorial storytelling, viral hook scripting, and data-backed publishing cadences across Instagram, LinkedIn, and YouTube.',
@@ -558,7 +628,7 @@ export const store: {
     {
       id: 'srv-13',
       slug: 'linkedin-marketing',
-      title: 'LinkedIn Executive & B2B Demand',
+      title: 'LinkedIn Marketing',
       shortDesc: 'Founder ghostwriting, B2B carousel playbooks, and targeted ABM campaigns reaching decision-makers.',
       content:
         'Transform your leadership profiles and company page into your highest-converting B2B outbound and inbound authority magnet.',
@@ -577,11 +647,17 @@ export const store: {
       seoScore: 93,
       category: 'Social Media Marketing',
       image: '/images/services/cro.jpg',
+      detail: 'LinkedIn is where B2B buyers run their diligence, and the feed rewards people over logos. Company pages generate reach; leadership profiles generate trust. We run both with different jobs — the page as proof and distribution, the executive voice as the actual acquisition asset.\n\nProgramming stays grounded in sales reality. Content maps to objections your reps heard this quarter, to deals stuck in stage three, to the buying committees you want in the room. Paid amplification targets those accounts rather than a job-title sandwich, and every comment and connection request is treated as a pipeline touch instead of vanity.',
+      outcomes: [
+        'Inbound qualified conversations sourced from founder and executive profiles, attributed in the CRM.',
+        'Content built against live sales objections, so marketing and revenue work from one backlog.',
+        'Account-level reach measured across the buying committee rather than impressions across an industry.',
+      ],
     },
     {
       id: 'srv-14',
       slug: 'youtube-marketing',
-      title: 'YouTube Growth & Video Funnels',
+      title: 'YouTube Marketing',
       shortDesc: 'Search-optimized long-form authority episodes, Shorts hooks, and intent-targeted YouTube Ad funnels.',
       content:
         'Win high-intent video discovery with retention-edited episodes, click-worthy thumbnail engineering, and retargeting video funnels.',
@@ -600,13 +676,19 @@ export const store: {
       seoScore: 90,
       category: 'Social Media Marketing',
       image: '/images/services/social.jpg',
+      detail: 'YouTube is the second largest search engine and usually the one your competitors ignore. It also has a tail that compounds: a well-structured explainer answers the same question for three years. We build for retention first, because the algorithm distributes watch time and very little else.\n\nThe system covers research from search and comment data, script architecture with a hook that survives the first eight seconds, chaptered metadata that makes the video findable, and repurposing that turns one production into shorts, feed posts and site embeds. Paid runs against the same cuts to test hooks before we commit organic production budget.',
+      outcomes: [
+        'Retention curves improved shot by shot, so production money buys watch time rather than polish.',
+        'A compounding library of answers that ranks for the questions buyers ask before shortlisting.',
+        'One production repurposed across shorts, feed and site instead of four separate briefs.',
+      ],
     },
 
     // Category 5: Consulting
     {
       id: 'srv-15',
       slug: 'cmo-on-demand',
-      title: 'Fractional CMO & Growth Leadership',
+      title: 'CMO On Demand',
       shortDesc: 'Executive marketing leadership, annual OKR roadmapping, and senior agency/team orchestration.',
       content:
         'Embed a seasoned growth CMO inside your leadership team to architect go-to-market budgets, align sales & marketing KPIs, and eliminate channel waste.',
@@ -625,11 +707,17 @@ export const store: {
       seoScore: 94,
       category: 'Consulting',
       image: '/images/services/cro.jpg',
+      detail: 'A full-time marketing lead is the wrong answer for most companies at your stage — expensive to hire, slow to unwind, and rarely matched to the specific problem you have this year. Fractional leadership is scoped instead: strategy, hiring and instrumentation for a fixed number of days a month, with a defined exit once the function stands alone.\n\nYou get the artefacts the role is supposed to produce: a channel plan tied to financial targets, a stack you can defend in a board meeting, a hiring scorecard, and the reporting rhythm that makes marketing legible to your finance lead. Your team gets someone who has built this before and will train them out of needing it.',
+      outcomes: [
+        'A costed annual plan mapped to revenue targets, with named owners and a monthly variance review.',
+        'Stack and attribution decisions documented well enough to survive the next agency change.',
+        'Internal capability raised deliberately, so the retainer is designed to shrink.',
+      ],
     },
     {
       id: 'srv-16',
       slug: 'marketing-consultant',
-      title: 'Full-Funnel Growth & GTM Consulting',
+      title: 'Marketing Consultant',
       shortDesc: 'Diagnostic market positioning, pricing architecture, and omnichannel acquisition audits for scaling teams.',
       content:
         'Custom growth sprints resolving unit-economics bottlenecks across messaging, onboarding activation, paid CAC, and organic visibility.',
@@ -648,6 +736,12 @@ export const store: {
       seoScore: 91,
       category: 'Consulting',
       image: '/images/hero-studio.jpg',
+      detail: 'Consulting here means diagnosis, not a deck. We spend the first weeks reading what the numbers actually say — channel economics, cohort behaviour, sales cycle data, and the gap between what marketing claims and what pipeline proves. Then we tell you which of your three problems is the expensive one.\n\nEngagements are short by design. You leave with a prioritised plan, the measurement changes required to prove it, and the specific hires, partners or tools that execute it. Where we are the right operator we will say so; where we are not, we will name who is.',
+      outcomes: [
+        'One prioritised growth plan with expected impact, effort and sequencing — no parallel wish list.',
+        'Measurement repaired first, so every later recommendation can be verified rather than debated.',
+        'Vendor and hiring decisions made against evidence, with clear criteria for ending each engagement.',
+      ],
     },
     {
       id: 'srv-17',
@@ -671,6 +765,252 @@ export const store: {
       seoScore: 90,
       category: 'Consulting',
       image: '/images/services/web-dev.jpg',
+      detail: 'Positioning is a set of trade-offs, and most brands avoid making them. We force the decisions: which category you claim, which customer you refuse, which competitor you name, and which three beliefs you hold that nobody else argues convincingly. The design system is the visible consequence, not the starting point.\n\nDeliverables are operational — verbal identity with usage rules, a typographic and colour system built for production constraints, component-level guidance for product, social and sales, and the narrative for the pages that actually close deals. Guidelines nobody can implement are decoration, so every token ships with a working front-end reference.',
+      outcomes: [
+        'A defensible positioning statement that survives being paraphrased by the sales team.',
+        'A design system of production-ready tokens and components rather than a mood board.',
+        'One narrative shared by marketing and sales, so category claims stay consistent across touchpoints.',
+      ],
+    },
+    {
+      id: 'srv-18',
+      slug: 'creative-advertising',
+      title: 'Creative Advertising',
+      shortDesc: 'Concept-led display, video and connected-TV creative that makes the category stop scrolling.',
+      content:
+        'We build advertising around one sharp insight, then productionise it for every placement it has to win — static, motion, CTV and in-feed — without diluting the idea that made it work.',
+      icon: 'Megaphone',
+      metricsBadge: '+168% Ad Recall Lift',
+      featuresJson: JSON.stringify([
+        'Concept & Copy Platform Development',
+        'Connected TV & In-Feed Video Production',
+        'Display, Native and OOH Adaptation',
+        'Creative Testing Before Media Commit',
+      ]),
+      order: 18,
+      published: true,
+      focusKeyword: 'creative advertising agency',
+      seoTitle: 'Creative Advertising Services | KPI Kraft',
+      seoDescription: 'Concept-led display, CTV and in-feed advertising creative, tested before the media budget is committed.',
+      seoScore: 86,
+      category: 'Digital Marketing',
+      image: '/images/services/ads.jpg',
+      detail: 'Creative is the highest-leverage variable in paid media and the one agencies under-resource. Two strong concepts with three variations each will outperform twelve safe ones, because an optimiser can only work inside the range you hand it. We treat concept development as a production discipline with a schedule.\n\nWork is built channel-first: legible in the first frame, sound-optional, and honest about the offer. We script the hook, design for the small screen, and review against the response the piece has to produce rather than the taste of whoever signs it off. Concepts that lose in testing still get a written post-mortem, because the learning is an asset.',
+      outcomes: [
+        'A steady concept pipeline judged on tested performance rather than internal approval cycles.',
+        'Adaptations built natively per channel so one idea survives all five placements intact.',
+        'Losing concepts documented, so the next round starts from evidence instead of memory.',
+      ],
+    },
+    {
+      id: 'srv-19',
+      slug: 'b2b-marketing',
+      title: 'B2B Marketing',
+      shortDesc: 'Category marketing for long sales cycles, buying committees and pipeline that takes quarters to close.',
+      content:
+        'We run the full B2B motion — positioning, demand capture, nurture and sales enablement — against a committee buying model, so marketing reports pipeline instead of form fills.',
+      icon: 'Briefcase',
+      metricsBadge: '+212% Qualified Pipeline',
+      featuresJson: JSON.stringify([
+        'Buying-Committee Mapping & Account Segmentation',
+        'Category Thought Leadership & Analyst Relations',
+        'ABM Landing Pages & Sales Enablement',
+        'Pipeline Attribution From Click to Closed-Won',
+      ]),
+      order: 19,
+      published: true,
+      focusKeyword: 'b2b marketing agency',
+      seoTitle: 'B2B Marketing Agency Services | KPI Kraft',
+      seoDescription: 'Full-motion B2B marketing: positioning, demand capture, ABM and pipeline attribution built for long sales cycles.',
+      seoScore: 88,
+      category: 'Digital Marketing',
+      image: '/images/hero-studio.jpg',
+      detail: 'B2B marketing fails when it copies other B2B habits. Long cycles, buying committees and revenue risk make the useful work narrower and harder than thought-leadership theatre: getting the case across to a committee of five people holding four different objections, and making the switch feel survivable to each of them.\n\nWe plan around that committee. Commercial modelling that answers finance, migration evidence that answers IT, and executive proof that answers the economic buyer. Then the measurement to defend it — pipeline by segment, velocity by source, and a monthly review where programmes that cannot demonstrate influence get cut.',
+      outcomes: [
+        'Messaging mapped to each buying-committee role instead of one pitch aimed at everyone.',
+        'Deal velocity and stage conversion tracked by source, so programme quality becomes visible.',
+        'Evidence that survives procurement — benchmarks, migration plans and references with named outcomes.',
+      ],
+    },
+    {
+      id: 'srv-20',
+      slug: 'online-reputation-management',
+      title: 'Online Reputation Management',
+      shortDesc: 'Protecting the brand layer buyers read long before they reach your website.',
+      content:
+        'We audit review velocity, directory consistency and press sentiment, then run the response programme and structured-data fixes that keep your brand the answer inside AI-generated summaries.',
+      icon: 'ShieldCheck',
+      metricsBadge: '94% Positive Sentiment',
+      featuresJson: JSON.stringify([
+        'Review Velocity & Response Programme',
+        'Search Result & Sentiment Containment',
+        'Entity and Knowledge Graph Cleanup',
+        'Directory, Citation and NAP Consistency',
+      ]),
+      order: 20,
+      published: true,
+      focusKeyword: 'online reputation management agency',
+      seoTitle: 'Online Reputation Management Services | KPI Kraft',
+      seoDescription: 'Review programmes, sentiment containment and entity cleanup that protect what buyers read before they visit.',
+      seoScore: 84,
+      category: 'Digital Marketing',
+      image: '/images/services/seo.jpg',
+      detail: 'Your reputation is mostly written by other people, and it is usually the first page a buyer reads. Suppression does not work; replacement does. The only reliable way to displace an unfavourable result is to own something more relevant, more recent and better referenced than it.\n\nWe begin with an audit of what actually surfaces for your brand, your executives and your name plus qualifier terms. Then we repair the review engine, publish owned assets that target those queries, and monitor continuously so a bad week becomes a handled incident rather than a permanent search result. Where a claim is genuinely false we take the documented route, not the aggressive one.',
+      outcomes: [
+        'Owned, credible pages positioned to displace unfavourable results on the queries buyers actually run.',
+        'Early-warning monitoring with a defined response path and turnaround for new negative coverage.',
+        'Rating and review volume recovered through service process changes, not incentivised submissions.',
+      ],
+    },
+    {
+      id: 'srv-21',
+      slug: 'facebook-marketing',
+      title: 'Facebook Marketing',
+      shortDesc: 'Meta paid social engineered around conversion signal quality rather than audience guessing.',
+      content:
+        'We run Meta accounts on server-side conversion signal, creative volume testing and catalog structure, so the delivery system optimises against revenue events instead of cheap clicks.',
+      icon: 'Share2',
+      metricsBadge: '-41% Cost Per Acquisition',
+      featuresJson: JSON.stringify([
+        'Advantage+ & Catalog Sales Architecture',
+        'Meta CAPI Server-Side Tracking Setup',
+        'Creative Volume & Hook Testing Systems',
+        'Lead Ads to CRM Qualification Routing',
+      ]),
+      order: 21,
+      published: true,
+      focusKeyword: 'facebook marketing agency',
+      seoTitle: 'Facebook & Meta Marketing Services | KPI Kraft',
+      seoDescription: 'Meta advertising built on Advantage+ structure, server-side signal and systematic creative testing.',
+      seoScore: 87,
+      category: 'Social Media Marketing',
+      image: '/images/services/social.jpg',
+      detail: 'Meta rewards accounts that feed it volume and punishes those that guard a brand line too tightly. The auction is won by creative, so the account we run is a testing machine attached to a scaling machine, with budget following proven concepts rather than opinions about them.\n\nWe also handle the plumbing most accounts neglect: signal quality through server-side events and the conversions API, deduplicated purchase events, campaign structure that stops sets cannibalising each other, and audience expansion gated on cost per outcome. Then we build what the machine needs — hooks, formats and offers tested weekly at real volume.',
+      outcomes: [
+        'Signal integrity rebuilt so bid algorithms optimise against revenue rather than modelled conversions.',
+        'Testing throughput high enough that scaling decisions rest on statistical evidence.',
+        'Acquisition cost defended with explicit guardrails and automatic kill rules on losing sets.',
+      ],
+    },
+    {
+      id: 'srv-22',
+      slug: 'image-consultant',
+      title: 'Image Consultant',
+      shortDesc: 'Executive visual presence for founders and leadership teams stepping into public markets.',
+      content:
+        'We coach founders and principals on wardrobe, on-camera framing and stage presence, so the person presenting the company looks as considered as the strategy behind it.',
+      icon: 'Aperture',
+      metricsBadge: '60+ Executives Coached',
+      featuresJson: JSON.stringify([
+        'Executive Wardrobe & Personal Brand Systems',
+        'On-Camera and Interview Coaching',
+        'Keynote Stage Presence Preparation',
+        'Founder Photography Art Direction',
+      ]),
+      order: 22,
+      published: true,
+      focusKeyword: 'executive image consultant',
+      seoTitle: 'Executive Image & Presence Consulting | KPI Kraft',
+      seoDescription: 'Wardrobe, on-camera coaching and keynote presence preparation for founders and leadership teams.',
+      seoScore: 78,
+      category: 'Consulting',
+      image: '/images/services/web-dev.jpg',
+      detail: 'Executive presence is a commercial variable, not a vanity project. Founders and leadership teams are photographed, filmed and quoted constantly, and the visual consistency of those appearances shapes how investable and how credible an organisation reads. Almost nobody tells senior people this directly. We do.\n\nThe engagement covers a documented personal style system — palettes, tailoring rules and grooming standards built around the actual calendar rather than a catalogue — plus on-camera and stage direction, and the media habits that keep presentation consistent under pressure. When a launch, funding announcement or keynote is coming, we prepare the room and the person for it.',
+      outcomes: [
+        'A repeatable appearance standard that holds up on a busy calendar without a stylist present.',
+        'Leadership stronger on camera and on stage — fewer filler habits, better posture and framing.',
+        'Wardrobe decisions systematised, so getting ready stops consuming the most expensive hours in the building.',
+      ],
+    },
+    {
+      id: 'srv-23',
+      slug: 'database',
+      title: 'Database',
+      shortDesc: 'Data model and reporting architecture consulting behind the growth stack.',
+      content:
+        'We review schema design, warehouse modelling and reporting pipelines so attribution, lifecycle data and product analytics all read from one source the leadership team actually trusts.',
+      icon: 'Database',
+      metricsBadge: '3.4x Faster Reporting',
+      featuresJson: JSON.stringify([
+        'Schema & Warehouse Model Review',
+        'Single Source of Truth Reporting Layer',
+        'Attribution Data Pipeline Design',
+        'Query Performance & Warehouse Cost Tuning',
+      ]),
+      order: 23,
+      published: true,
+      focusKeyword: 'database consulting for marketing teams',
+      seoTitle: 'Database & Reporting Architecture Consulting | KPI Kraft',
+      seoDescription: 'Schema review, warehouse modelling and attribution pipeline design for one trustworthy data source.',
+      seoScore: 76,
+      category: 'Consulting',
+      image: '/images/services/web-dev.jpg',
+      detail: 'Marketing reporting is usually a spreadsheet problem wearing a strategy costume. Data sits across six platforms, definitions disagree, and every partner calculates revenue differently. Until that is fixed, nobody can tell whether last quarter was good or merely reported as good.\n\nWe build the storage and semantic layer underneath reporting: modelled tables with documented definitions, channel data unified into one warehouse, identity resolved across sessions and CRM records, and dashboards generated from governed metrics rather than copy-pasted exports. Access is role-based, and the schema is documented well enough that the next analyst does not have to reconstruct it.',
+      outcomes: [
+        'One agreed definition per metric, so finance and marketing stop arriving at different numbers.',
+        'Reporting pipelines automated and monitored, replacing manual exports that silently drift.',
+        'Cohort and segment analysis possible on history that is finally retained and joinable.',
+      ],
+    },
+    {
+      id: 'srv-24',
+      slug: 'google-penalty-removal',
+      title: 'Google Penalty Removal',
+      shortDesc: 'Recovery for manual actions, spam updates and algorithmic devaluation.',
+      content:
+        'We isolate cause from symptom — link profile, template scale or site-move damage — document the remediation, and rebuild the authority trail the index is willing to trust again.',
+      icon: 'Search',
+      metricsBadge: '+390% Recovered Traffic',
+      featuresJson: JSON.stringify([
+        'Manual Action Diagnosis & Reconsideration Filing',
+        'Toxic Link Profile Audit & Disavow Strategy',
+        'Templated & Scaled Content Cleanup',
+        'Post-Recovery Authority Rebuilding',
+      ]),
+      order: 24,
+      published: true,
+      focusKeyword: 'google penalty removal service',
+      seoTitle: 'Google Penalty Recovery & SEO Remediation | KPI Kraft',
+      seoDescription: 'Manual action diagnosis, link profile cleanup and reconsideration requests that restore index trust.',
+      seoScore: 85,
+      category: 'SEO',
+      image: '/images/services/ai-seo.jpg',
+      detail: 'A penalty is a diagnosis, not a mood. The first job is separating a manual action from an algorithmic visibility drop, because the responses are entirely different — one requires a documented reconsideration request, the other requires fixing the underlying quality problem and then waiting.\n\nWe isolate the cause from profile history, link forensic data, indexation behaviour and template-level quality signals. Remediation then runs in a defensible order: remove or disown what should never have existed, repair thin and duplicative templates, prove the editorial process actually changed, and file the request with evidence rather than apology. Recovery is tracked weekly against the queries that dropped.',
+      outcomes: [
+        'Manual action versus algorithmic impact identified before budget was spent on the wrong fix.',
+        'A reconsideration request grounded in documented removal and process change, not careful wording.',
+        'Query-level recovery tracked against baseline, including what did not return and why.',
+      ],
+    },
+    {
+      id: 'srv-25',
+      slug: 'link-building',
+      title: 'Link Building',
+      shortDesc: 'Editorial authority earned from publications the industry actually cites.',
+      content:
+        'We produce research assets worth referencing, then place them through journalist and editor relationships rather than paid-inclusion networks that pass no equity.',
+      icon: 'Link',
+      metricsBadge: '1.4k New Referring Domains',
+      featuresJson: JSON.stringify([
+        'Data-Led Linkable Asset Production',
+        'Digital PR & Editorial Outreach',
+        'Competitor Gap & Link Reclamation Audits',
+        'Unlinked Mention Conversion',
+      ]),
+      order: 25,
+      published: true,
+      focusKeyword: 'ethical link building services',
+      seoTitle: 'Digital PR & Link Building Services | KPI Kraft',
+      seoDescription: 'Editorial links earned through research assets and journalist outreach, never paid-inclusion networks.',
+      seoScore: 86,
+      category: 'SEO',
+      image: '/images/services/seo.jpg',
+      detail: 'Links remain a ranking factor and much of the industry around them is extortion with a dashboard. We do not buy placements or run link exchanges. We build something genuinely worth referencing and then find the specific editors who would want it.\n\nThat means research assets generated from your own data, useful tools and teardowns, and outreach aimed at publications that cover the problem rather than blogs that sell slots. Every acquisition is logged with its editorial context, and anything you would be embarrassed to explain to a search quality team does not appear in the report.',
+      outcomes: [
+        'Referring domains earned through editorial relevance, with the conversation recorded and auditable.',
+        'Linkable assets produced on a schedule, so acquisition no longer depends on whichever page happened to work.',
+        'Paid and toxic placements identified and disowned before they become a penalty conversation.',
+      ],
     },
   ],
 

@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Plus, Minus, HelpCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
 import { fetchFaqs } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
+import { ArrowLink, SectionShell } from '@/components/ui/SectionShell'
 
 interface Faq {
   id: string
@@ -12,7 +13,16 @@ interface Faq {
   category: string
 }
 
-export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
+export function FaqAccordion({
+  faqs,
+  index = '04',
+  tone = 'tint',
+}: {
+  faqs: Faq[]
+  /** Dossier number of this section within its own page — home and /services/* differ. */
+  index?: string
+  tone?: 'paper' | 'tint'
+}) {
   const liveFaqs = useStrapiData<Faq[]>(fetchFaqs, faqs)
   const [openId, setOpenId] = useState<string>(faqs[0]?.id || '')
 
@@ -23,65 +33,86 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
   }, [liveFaqs, openId])
 
   return (
-    <section className="w-full py-20 px-4 sm:px-6 lg:px-8 bg-[#F3F4F6] border-t border-slate-200">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
-        
-        {/* Left Headline */}
-        <div className="lg:col-span-5 space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FEDA15] text-[#334155]">
-            <HelpCircle className="w-3.5 h-3.5" />
-            Frequently Asked Questions
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#334155] leading-tight">
-            Questions? Everything You Need to Know
-          </h2>
-          <p className="text-sm text-[#374151] leading-relaxed">
-            Get clear, transparent answers about our digital marketing process, technical SEO audits, and connected CMS SEO plugins.
-          </p>
-        </div>
+    <SectionShell
+      index={index}
+      label="Questions"
+      tone={tone}
+      title={
+        <>
+          Everything you need to know, <span className="t-editorial">answered plainly</span>.
+        </>
+      }
+      lede="Clear, transparent answers about our digital marketing process, technical SEO audits, and connected CMS SEO plugins — before anyone signs anything."
+      aside={<ArrowLink href="/contact">Ask us something not on this list</ArrowLink>}
+    >
+      <div className="border-t border-line">
+        {liveFaqs.map((faq, idx) => {
+          const isOpen = openId === faq.id
+          const triggerId = `faq-trigger-${faq.id}`
+          const panelId = `faq-panel-${faq.id}`
 
-        {/* Right Accordion List */}
-        <div className="lg:col-span-7 space-y-3">
-          {liveFaqs.map((faq) => {
-            const isOpen = openId === faq.id
-
-            return (
-              <div
-                key={faq.id}
-                className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                  isOpen
-                    ? 'bg-white border-[#FEDA15] shadow-md'
-                    : 'bg-white/80 border-slate-200 hover:border-slate-300'
-                }`}
-              >
+          return (
+            <div key={faq.id} className="border-b border-line">
+              <h3>
                 <button
                   type="button"
+                  id={triggerId}
                   onClick={() => setOpenId(isOpen ? '' : faq.id)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="focus-ring group flex w-full items-start justify-between gap-5 py-6 text-left sm:gap-8"
                 >
-                  <span className={`font-bold text-sm sm:text-base ${isOpen ? 'text-[#334155]' : 'text-[#334155]'}`}>
-                    {faq.question}
+                  <span className="flex items-start gap-4 sm:gap-6">
+                    <span
+                      aria-hidden
+                      className="t-num pt-1 font-display text-xs font-bold text-ink-400"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      className={`font-display text-base font-bold leading-snug transition-colors duration-200 ease-editorial sm:text-lg ${
+                        isOpen ? 'text-ink-900' : 'text-ink-700 group-hover:text-ink-900'
+                      }`}
+                    >
+                      {faq.question}
+                    </span>
                   </span>
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform ${
-                      isOpen ? 'bg-[#FEDA15] text-[#334155] font-black' : 'bg-[#F3F4F6] text-[#374151]'
+
+                  <span
+                    aria-hidden
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-colors duration-200 ease-editorial ${
+                      isOpen
+                        ? 'border-signal-deep bg-signal text-ink-900'
+                        : 'border-line-strong text-ink-500 group-hover:border-ink-900 group-hover:text-ink-900'
                     }`}
                   >
-                    {isOpen ? <Minus className="w-4 h-4 stroke-[2.5]" /> : <Plus className="w-4 h-4 stroke-[2.5]" />}
-                  </div>
+                    {isOpen ? (
+                      <Minus className="h-4 w-4" strokeWidth={2.5} />
+                    ) : (
+                      <Plus className="h-4 w-4" strokeWidth={2.5} />
+                    )}
+                  </span>
                 </button>
+              </h3>
 
-                {isOpen && (
-                  <div className="px-5 pb-5 text-xs sm:text-sm text-[#374151] leading-relaxed border-t border-slate-100 pt-3">
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={triggerId}
+                hidden={!isOpen}
+                className={`pb-7 sm:pl-10 ${isOpen ? 'reveal' : ''}`}
+              >
+                <div className="border-l-2 border-signal pl-5">
+                  <span className="t-label block">{faq.category}</span>
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-700 sm:text-[0.9375rem]">
                     {faq.answer}
-                  </div>
-                )}
+                  </p>
+                </div>
               </div>
-            )
-          })}
-        </div>
-
+            </div>
+          )
+        })}
       </div>
-    </section>
+    </SectionShell>
   )
 }

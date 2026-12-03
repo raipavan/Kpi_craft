@@ -20,11 +20,11 @@ export default function HomePage() {
   const faqs = store.faqs.filter((f) => f.published).sort((a, b) => a.order - b.order)
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#334155] text-white">
+    <div className="min-h-screen flex flex-col bg-paper text-ink-900 antialiased">
       {/* 1. Top Navbar matching wireframe */}
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {/* 2. Hero Section (UNTOUCHED as requested: 'dont chnage the hero section') */}
         <HeroBento />
 
@@ -56,7 +56,7 @@ export default function HomePage() {
         <TestimonialsSection />
 
         {/* 11. FAQs */}
-        <FaqAccordion faqs={faqs} />
+        <FaqAccordion faqs={faqs} index="09" tone="paper" />
 
         {/* 12. CTA ("Ready to grow? Start with a free growth audit.") */}
         <GrowthAuditCta />

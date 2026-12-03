@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -41,8 +41,21 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <ConnectedSeoHead />
+        {/* Scroll reveals start hidden; without this they would stay hidden if
+            hydration fails or scripting is off, leaving a blank page. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
       </head>
-      <body className="bg-white text-[#334155] min-h-screen selection:bg-[#FEDA15] selection:text-[#334155] font-sans antialiased">
+      <body className="min-h-screen bg-paper font-sans text-ink-900 antialiased selection:bg-signal selection:text-ink-900">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-none focus:border focus:border-ink-900 focus:bg-paper focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:text-ink-900"
+        >
+          Skip to content
+        </a>
         {children}
       </body>
     </html>

@@ -1,115 +1,145 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Phone, Mail, Clock, ArrowUpRight } from 'lucide-react'
-import { ScrollReveal } from '@/components/ui/ScrollReveal'
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { SectionShell } from '@/components/ui/SectionShell'
+
+const QUICK_LINKS = [
+  { label: 'About Us', href: '/#about' },
+  { label: 'Expertise', href: '/services' },
+  { label: 'Case Studies', href: '/case-studies' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Blog', href: '/blog' },
+]
+
+const MAP_EMBED_SRC =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.583597813589!2d77.62534567584168!3d12.934484915694297!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae144365313a77%3A0x6b8030cfd6871032!2sKoramangala%201st%20Block%2C%20Koramangala%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin'
+
+const linkRow =
+  'focus-ring border-b-2 border-transparent pb-0.5 text-ink-900 transition-colors duration-300 ease-editorial hover:border-signal-deep'
 
 export function OfficeLocation() {
-  const quickLinks = [
-    { label: 'About Us', href: '/#about' },
-    { label: 'Expertise', href: '/services' },
-    { label: 'Case Studies', href: '/case-studies' },
-    { label: 'Pricing', href: '/pricing' },
-    { label: 'Blog', href: '/blog' },
-  ]
-
   return (
-    <section className="relative w-full py-20 sm:py-28 bg-[#F3F4F6] text-[#334155] border-t border-slate-200 overflow-hidden">
-      <div className="w-[95%] max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Left Column (5 Cols): Address & Quick Links */}
-        <ScrollReveal direction="left" className="lg:col-span-5 space-y-6">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#334155]">
-            <span className="w-5 h-[2px] bg-[#FEDA15]" />
-            <span>OFFICE ADDRESS</span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[#334155] leading-tight">
-            Visit our digital marketing agency{' '}
-            <span className="text-[#334155] underline decoration-[#FEDA15] decoration-4 underline-offset-4">
-              in Bangalore
-            </span>
-          </h2>
-
-          <div className="space-y-3 pt-2 text-sm text-[#374151]">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
-                <MapPin className="w-4 h-4 text-[#334155]" />
-              </div>
-              <div>
-                <strong className="text-[#334155] block">
-                  KPI Kraft Digital Growth Studio
-                </strong>
-                <span>
-                  Service Rd, 1st Block Koramangala, Bengaluru, Karnataka 560034
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <Phone className="w-4 h-4 text-[#334155]" />
-              </div>
-              <span>+91 (80) 4920-3810 • +1 (555) 382-9012</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <Mail className="w-4 h-4 text-[#334155]" />
-              </div>
-              <span>growth@kpicraft.agency</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-[#334155]" />
-              </div>
-              <span>Mon – Fri: 9:00 AM – 7:00 PM IST</span>
-            </div>
-          </div>
-
-          <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
-            Meet our principal SEO and CRO architects for coffee and a hands-on
-            growth diagnostic session.
-          </p>
-
-          {/* Quick Links Pills */}
-          <div className="pt-4 border-t border-slate-300/70 flex flex-wrap items-center gap-2">
-            {quickLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#FEDA15] text-[11px] font-display font-bold text-[#334155] transition-colors"
-              >
-                <span>{link.label}</span>
-                <ArrowUpRight className="w-3 h-3 text-[#FFB800]" />
-              </Link>
+    <SectionShell
+      index="11"
+      label="The studio"
+      tone="paper"
+      title={
+        <>
+          Visit our digital marketing agency{' '}
+          <span className="t-editorial">in Bangalore</span>
+        </>
+      }
+      lede="Meet our principal SEO and CRO architects for coffee and a hands-on growth diagnostic session."
+      aside={
+        <nav aria-label="Explore KPI Kraft">
+          <p className="t-label mb-3">While you are here</p>
+          <ul className="flex flex-wrap gap-2">
+            {QUICK_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="focus-ring group inline-flex items-center gap-1.5 border border-line-strong px-3 py-2 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-500 transition-colors duration-300 ease-editorial hover:border-ink-900 hover:text-ink-900"
+                >
+                  {link.label}
+                  <ArrowUpRight
+                    className="h-3 w-3 transition-transform duration-300 ease-editorial group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
             ))}
-          </div>
-        </ScrollReveal>
-
-        {/* Right Column (7 Cols): Styled Map Embed Frame with Hover Color Reveal */}
-        <ScrollReveal direction="right" delayMs={100} className="lg:col-span-7">
-          <div className="group relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 aspect-[16/10] bg-white">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.583597813589!2d77.62534567584168!3d12.934484915694297!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae144365313a77%3A0x6b8030cfd6871032!2sKoramangala%201st%20Block%2C%20Koramangala%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
-              title="KPI Kraft Bangalore Office Location"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen={false}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full filter grayscale contrast-115 group-hover:grayscale-0 transition-all duration-700"
-            />
-
-            {/* Map Overlay Badge */}
-            <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-2.5 shadow-lg text-xs font-display font-bold text-[#334155] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Bengaluru Tech Hub • Visitors Welcome</span>
+          </ul>
+        </nav>
+      }
+    >
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Contact ledger — hairline rows, no cards. */}
+        <div className="lg:col-span-5">
+          <dl className="divide-y divide-line border-y border-line">
+            <div className="py-5">
+              <dt className="t-label mb-2 flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-ink-500" aria-hidden />
+                Studio address
+              </dt>
+              <dd className="text-sm leading-relaxed text-ink-700">
+                <address className="not-italic">
+                  <span className="font-display block text-sm font-bold text-ink-900">
+                    KPI Kraft Digital Growth Studio
+                  </span>
+                  Service Rd, 1st Block Koramangala, Bengaluru, Karnataka 560034
+                </address>
+              </dd>
             </div>
-          </div>
-        </ScrollReveal>
+
+            <div className="py-5">
+              <dt className="t-label mb-2 flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 text-ink-500" aria-hidden />
+                Phone
+              </dt>
+              <dd className="t-num text-sm text-ink-700">
+                <a href="tel:+918049203810" className={linkRow}>
+                  +91 (80) 4920-3810
+                </a>
+                <span className="px-2 text-ink-400" aria-hidden>
+                  ·
+                </span>
+                <a href="tel:+15553829012" className={linkRow}>
+                  +1 (555) 382-9012
+                </a>
+              </dd>
+            </div>
+
+            <div className="py-5">
+              <dt className="t-label mb-2 flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 text-ink-500" aria-hidden />
+                Email
+              </dt>
+              <dd className="text-sm text-ink-700">
+                <a href="mailto:growth@kpicraft.agency" className={linkRow}>
+                  growth@kpicraft.agency
+                </a>
+              </dd>
+            </div>
+
+            <div className="py-5">
+              <dt className="t-label mb-2 flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 text-ink-500" aria-hidden />
+                Studio hours
+              </dt>
+              <dd className="t-num text-sm text-ink-700">Mon – Fri: 9:00 AM – 7:00 PM IST</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Map embed — preserved, titled, framed by a single hairline. */}
+        <div className="lg:col-span-7">
+          <figure className="border border-line-strong bg-paper">
+            <div className="aspect-[4/3] w-full overflow-hidden sm:aspect-[16/10]">
+              <iframe
+                src={MAP_EMBED_SRC}
+                title="KPI Kraft Bangalore office location map"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={false}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-full w-full grayscale"
+              />
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+              <span className="inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-500">
+                <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+                Bengaluru Tech Hub · Visitors welcome
+              </span>
+              <span className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-400">
+                Koramangala 1st Block
+              </span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
-    </section>
+    </SectionShell>
   )
 }

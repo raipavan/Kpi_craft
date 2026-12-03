@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
 import { fetchHoverServices } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
+import { SectionShell, Rule, ArrowLink, Tag } from '@/components/ui/SectionShell'
 
 export interface CoreServiceItem {
   id: string
@@ -95,10 +96,48 @@ export const CORE_SERVICES: CoreServiceItem[] = [
   },
 ]
 
+/**
+ * App Router discipline pages (the same five practice areas the navbar
+ * mega-menu links to). Strapi categories that fall outside the map resolve
+ * to the services index rather than a non-existent route.
+ */
+const CATEGORY_ROUTES: Record<string, string> = {
+  SEO: '/services/seo',
+  'Digital Marketing': '/services/digital-marketing',
+  'Brand Performance': '/services/brand-performance',
+  'Social Media Marketing': '/services/social-media-marketing',
+  Consulting: '/services/consulting',
+}
+
+const serviceHref = (service: CoreServiceItem) => CATEGORY_ROUTES[service.category] || '/services'
+
 export function ServicesHoverShowcase() {
   const servicesList = useStrapiData(fetchHoverServices, CORE_SERVICES)
   const [activeId, setActiveId] = useState<string>('cro')
   const [isPaused, setIsPaused] = useState(false)
+  const [manuallyPaused, setManuallyPaused] = useState(false)
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  // Respect the OS motion preference: keep the panel static when reduced.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReduceMotion(mq.matches)
+    sync()
+    mq.addEventListener?.('change', sync)
+    return () => mq.removeEventListener?.('change', sync)
+  }, [])
+
+  // The pause control only ships in the pinned panel, so rotate only where it exists.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener?.('change', sync)
+    return () => mq.removeEventListener?.('change', sync)
+  }, [])
 
   // Ensure activeId stays valid when live Strapi documentIds arrive
   useEffect(() => {
@@ -110,7 +149,7 @@ export function ServicesHoverShowcase() {
 
   // Auto-move rotation through disciplines every 3.2s when not hovered
   useEffect(() => {
-    if (isPaused || servicesList.length === 0) return
+    if (isPaused || manuallyPaused || reduceMotion || !isDesktop || servicesList.length === 0) return
     const timer = setInterval(() => {
       setActiveId((prev) => {
         const idx = servicesList.findIndex((s) => s.id === prev)
@@ -118,178 +157,217 @@ export function ServicesHoverShowcase() {
       })
     }, 3200)
     return () => clearInterval(timer)
-  }, [isPaused, servicesList])
+  }, [isPaused, manuallyPaused, reduceMotion, isDesktop, servicesList])
+
+  const activeService = servicesList.find((s) => s.id === activeId) || servicesList[0]
 
   return (
-    <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full py-16 sm:py-24 bg-[#334155] text-white overflow-hidden"
+    <SectionShell
+      id="capabilities"
+      index="03"
+      label="Capabilities"
+      tone="paper"
+      title={
+        <>
+          Everything you need to grow, <span className="t-editorial">under one roof</span>
+        </>
+      }
+      lede="Six disciplines, one accountable team. Hover a discipline to preview its live deliverable and verified client outcome — or tab through the list, every row is a real link and reveals the same panel."
+      aside={
+        <ArrowLink href="/services">
+          All six disciplines
+        </ArrowLink>
+      }
     >
-      <div className="relative w-[95%] max-w-6xl mx-auto space-y-12">
-        
-        {/* Clean Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/10">
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-mono uppercase tracking-[0.22em] text-[#FEDA15]">
-              // Core Capabilities
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white leading-tight">
-              Everything You Need to Grow,{' '}
-              <span className="text-[#FEDA15]">Under One Roof</span>
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
-            Hover over any discipline to preview its live deliverable and verified client outcome.
-          </p>
-        </div>
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
+        className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14"
+      >
+        {/* LEFT — discipline directory. Hairline rows, never shadowed cards. */}
+        <ul className="border-t border-line lg:col-span-7">
+          {servicesList.map((service) => {
+            const isActive = activeId === service.id
 
-        {/* Clean 2-Column Split: Services List (Left) + Pinned Preview (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
-          {/* LEFT: 6 Clean Service Cards */}
-          <div className="lg:col-span-7 space-y-2.5">
-            {servicesList.map((service) => {
-              const isActive = activeId === service.id
-
-              return (
-                <div
-                  key={service.id}
+            return (
+              <li key={service.id} className="border-b border-line">
+                <Link
+                  href={serviceHref(service)}
                   onMouseEnter={() => setActiveId(service.id)}
+                  onFocus={() => setActiveId(service.id)}
                   onClick={() => setActiveId(service.id)}
-                  className={`group relative rounded-2xl p-5 sm:p-6 transition-all duration-200 cursor-pointer border ${
-                    isActive
-                      ? 'bg-white/[0.04] border-[#FEDA15]/70 shadow-xl'
-                      : 'bg-transparent border-white/5 hover:border-white/20 hover:bg-white/[0.02]'
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`focus-ring group relative block py-6 pl-5 pr-1 transition-colors duration-300 ease-editorial sm:pl-7 ${
+                    isActive ? 'bg-paper-2' : 'hover:bg-paper-2'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1.5 flex-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-xs font-bold text-[#FEDA15]">
-                          {service.num}
-                        </span>
-                        <h3
-                          className={`font-display text-lg sm:text-xl font-bold transition-colors ${
-                            isActive ? 'text-white' : 'text-slate-200 group-hover:text-white'
-                          }`}
-                        >
-                          {service.title}
-                        </h3>
-                      </div>
+                  {/* Signal mark: a 2px rule that draws down the active row. */}
+                  <span
+                    aria-hidden
+                    className={`absolute left-0 top-0 h-full w-[2px] origin-top bg-signal transition-transform duration-300 ease-editorial ${
+                      isActive
+                        ? 'scale-y-100'
+                        : 'scale-y-0 group-hover:scale-y-100 group-focus-visible:scale-y-100'
+                    }`}
+                  />
 
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        {service.shortDesc}
-                      </p>
-
-                      {/* Clean Tags on Active */}
-                      {isActive && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                          {service.tags.map((tag, i) => (
-                            <span
-                              key={i}
-                              className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#FEDA15] text-[11px] font-mono"
-                            >
-                              ✦ {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Clean Action Icon */}
-                    <div className="shrink-0 pt-0.5">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-                          isActive
-                            ? 'bg-[#FEDA15] text-[#334155]'
-                            : 'border border-white/15 text-slate-400 group-hover:border-white/30 group-hover:text-white'
+                  <span className="flex items-start justify-between gap-4">
+                    <span className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
+                      <span
+                        className={`t-index t-num shrink-0 pt-0.5 text-[1.125rem] transition-colors duration-300 ease-editorial ${
+                          isActive ? 'text-ink-900' : 'text-ink-400'
                         }`}
                       >
-                        <ArrowRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                  </div>
+                        {service.num}
+                      </span>
 
-                  {/* Mobile Preview Image */}
-                  <div className="lg:hidden mt-4">
-                    {isActive && (
-                      <div className="relative w-full h-52 rounded-xl overflow-hidden border border-white/10">
-                        <Image
-                          src={service.image}
-                          alt={service.title}
-                          fill
-                          className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#334155]/80 to-transparent flex items-end p-4">
-                          <span className="text-xs font-display font-bold text-[#FEDA15]">
-                            {service.metric} — {service.metricLabel}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* RIGHT: Clean Sticky Preview Card */}
-          <div className="hidden lg:block lg:col-span-5 sticky top-28">
-            <div className="relative w-full max-w-[520px] mx-auto rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[4/3] bg-[#334155]/60">
-              {servicesList.map((service) => {
-                const isSelected = activeId === service.id
-
-                return (
-                  <div
-                    key={service.id}
-                    className={`absolute inset-0 transition-opacity duration-300 ease-out ${
-                      isSelected
-                        ? 'opacity-100 z-10 pointer-events-auto'
-                        : 'opacity-0 z-0 pointer-events-none'
-                    }`}
-                  >
-                    <Image
-                      src={service.image}
-                      alt={service.title}
-                      fill
-                      priority={service.id === 'cro'}
-                      className="object-cover object-center"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#334155] via-[#334155]/25 to-[#334155]/20" />
-
-                    {/* Bottom Clean Glass Details */}
-                    <div className="absolute bottom-5 left-5 right-5 p-5 rounded-2xl bg-[#334155]/90 backdrop-blur-md border border-white/15 flex items-center justify-between gap-4">
-                      <div>
-                        <div className="text-[11px] font-mono text-[#FEDA15] uppercase tracking-wider">
+                      <span className="min-w-0 flex-1">
+                        <span className="font-display text-base font-bold leading-snug text-ink-900 sm:text-xl">
                           {service.title}
-                        </div>
-                        <div className="text-xl font-display font-bold text-white mt-0.5">
-                          {service.metric}{' '}
-                          <span className="text-xs font-normal text-slate-300">
-                            {service.metricLabel}
+                        </span>
+
+                        {/* Title + description are always readable at rest. */}
+                        <span className="mt-2 block max-w-xl text-sm leading-relaxed text-ink-500">
+                          {service.shortDesc}
+                        </span>
+
+                        {/* Metric stays reachable on narrow screens. */}
+                        <span className="mt-3 flex items-baseline gap-2 sm:hidden">
+                          <span className="t-num font-display text-base font-extrabold text-ink-900">
+                            {service.metric}
                           </span>
-                        </div>
-                      </div>
+                          <span className="t-label">{service.metricLabel}</span>
+                        </span>
 
-                      <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FEDA15] hover:bg-[#FFB800] text-[#334155] font-display font-bold text-xs uppercase tracking-wider transition-colors shrink-0"
-                      >
-                        <span>Inquire</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </Link>
+                        {isActive && (
+                          <span className="mt-4 flex flex-wrap gap-2">
+                            {service.tags.map((tag, i) => (
+                              <Tag key={`${service.id}-${i}`}>{tag}</Tag>
+                            ))}
+                          </span>
+                        )}
+
+                        {/* Mobile preview — the same reveal, inline. */}
+                        {isActive && (
+                          <span className="relative mt-5 block aspect-[16/10] w-full overflow-hidden border border-line bg-paper-2 lg:hidden">
+                            <Image
+                              src={service.image}
+                              alt={`${service.title} — ${service.metricLabel}`}
+                              fill
+                              sizes="(max-width: 1023px) 92vw, 520px"
+                              className="object-cover object-center"
+                            />
+                          </span>
+                        )}
+                      </span>
+                    </span>
+
+                    <span className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
+                      <span className="t-num font-display text-lg font-extrabold leading-none text-ink-900">
+                        {service.metric}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-ink-400 transition-transform duration-300 ease-editorial group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5" />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+
+        {/* RIGHT — pinned evidence panel (cross-fade, opacity only). */}
+        {activeService && (
+          <aside className="hidden lg:col-span-5 lg:block">
+            <div className="sticky top-28">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <p className="t-label flex items-center gap-2.5">
+                  <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
+                  Live deliverable
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setManuallyPaused((prev) => !prev)}
+                  disabled={reduceMotion}
+                  aria-label={
+                    manuallyPaused
+                      ? 'Resume automatic rotation of disciplines'
+                      : 'Pause automatic rotation of disciplines'
+                  }
+                  className="focus-ring inline-flex h-9 items-center gap-1.5 border border-line-strong px-2.5 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-500 transition-colors duration-300 ease-editorial hover:border-ink-900 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {manuallyPaused ? (
+                    <Play className="h-3 w-3" aria-hidden />
+                  ) : (
+                    <Pause className="h-3 w-3" aria-hidden />
+                  )}
+                  <span>{manuallyPaused ? 'Play' : 'Pause'}</span>
+                </button>
+              </div>
+
+              <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-paper-2">
+                {servicesList.map((service) => {
+                  const isSelected = activeId === service.id
+
+                  return (
+                    <div
+                      key={service.id}
+                      aria-hidden={!isSelected}
+                      className={`absolute inset-0 transition-opacity duration-500 ease-editorial ${
+                        isSelected ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <Image
+                        src={service.image}
+                        alt={isSelected ? `${service.title} — ${service.metricLabel}` : ''}
+                        fill
+                        priority={service.id === 'cro'}
+                        sizes="(max-width: 1279px) 42vw, 520px"
+                        className="object-cover object-center"
+                      />
                     </div>
-                  </div>
-                )
-              })}
+                  )
+                })}
+
+                {/* Dossier stamp instead of a glass caption. */}
+                <span className="absolute bottom-0 left-0 inline-flex items-baseline gap-2.5 border-r border-t border-line bg-paper px-3 py-2">
+                  <span className="t-index t-num text-base">{activeService.num}</span>
+                  <span className="t-label">{activeService.category}</span>
+                </span>
+              </div>
+
+              <div className="border-x border-b border-line bg-paper px-5 py-6">
+                <p className="t-label truncate">{activeService.title}</p>
+
+                <p className="mt-4 border-l-2 border-signal pl-4">
+                  <span className="t-num block font-display text-3xl font-extrabold leading-none text-ink-900">
+                    {activeService.metric}
+                  </span>
+                  <span className="mt-2 block text-sm text-ink-500">
+                    {activeService.metricLabel}
+                  </span>
+                </p>
+
+                <Rule className="my-5" />
+
+                <div className="flex items-center justify-between gap-4">
+                  <ArrowLink href={serviceHref(activeService)}>
+                    Open discipline
+                  </ArrowLink>
+                  <Link
+                    href="/contact"
+                    className="focus-ring group inline-flex items-center gap-1.5 border-b-2 border-transparent pb-1 font-display text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-500 transition-colors duration-300 ease-editorial hover:border-signal-deep hover:text-ink-900"
+                  >
+                    <span>Inquire</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-editorial group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
-
-        </div>
-
+          </aside>
+        )}
       </div>
-    </section>
+    </SectionShell>
   )
 }

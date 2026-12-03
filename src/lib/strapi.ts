@@ -170,6 +170,31 @@ export async function fetchHoverServices(): Promise<CoreServiceItem[]> {
   })
 }
 
+function mapService(entry: any, idx = 0): ServiceData {
+  const category = entry.category || 'Digital Marketing'
+  return {
+    id: entry.documentId || String(entry.id || idx),
+    slug: entry.slug,
+    title: entry.title,
+    shortDesc: entry.shortDesc || '',
+    content: entry.content || '',
+    icon: 'Sparkles',
+    metricsBadge: entry.metricsBadge || '+300%',
+    featuresJson: JSON.stringify(Array.isArray(entry.features) ? entry.features : []),
+    order: typeof entry.order === 'number' ? entry.order : idx + 1,
+    published: true,
+    focusKeyword: '',
+    seoTitle: entry.title,
+    seoDescription: entry.shortDesc || '',
+    seoScore: 92,
+    category,
+    image: resolveMediaUrl(
+      entry.coverImage,
+      pickServiceFallbackImage(entry.fallbackImageUrl, category)
+    ),
+  }
+}
+
 export async function fetchServicesList(): Promise<ServiceData[]> {
   const rawList = await fetchStrapi<any[]>('/services', {
     populate: 'coverImage',
@@ -179,30 +204,18 @@ export async function fetchServicesList(): Promise<ServiceData[]> {
     return store.services.filter((s) => s.published)
   }
 
-  return rawList.map((entry, idx) => {
-    const category = entry.category || 'Digital Marketing'
-    return {
-      id: entry.documentId || String(entry.id || idx),
-      slug: entry.slug,
-      title: entry.title,
-      shortDesc: entry.shortDesc || '',
-      content: entry.content || '',
-      icon: 'Sparkles',
-      metricsBadge: entry.metricsBadge || '+300%',
-      featuresJson: JSON.stringify(Array.isArray(entry.features) ? entry.features : []),
-      order: typeof entry.order === 'number' ? entry.order : idx + 1,
-      published: true,
-      focusKeyword: '',
-      seoTitle: entry.title,
-      seoDescription: entry.shortDesc || '',
-      seoScore: 92,
-      category,
-      image: resolveMediaUrl(
-        entry.coverImage,
-        pickServiceFallbackImage(entry.fallbackImageUrl, category)
-      ),
-    }
+  return rawList.map(mapService)
+}
+
+export async function fetchServiceBySlug(slug: string): Promise<ServiceData | null> {
+  const rawList = await fetchStrapi<any[]>('/services', {
+    'filters[slug][$eq]': slug,
+    populate: 'coverImage',
   })
+  if (Array.isArray(rawList) && rawList.length > 0) {
+    return mapService(rawList[0])
+  }
+  return store.services.find((s) => s.slug === slug && s.published) || null
 }
 
 function mapCaseStudy(entry: any, idx = 0): CaseStudyData {
