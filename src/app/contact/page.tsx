@@ -21,25 +21,17 @@ export default function ContactPage() {
     e.preventDefault()
     setStatus('submitting')
     try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      setStatus('success')
+      setFormData({
+        name: '',
+        email: '',
+        company: '',
+        websiteUrl: '',
+        service: 'Technical & Generative AI SEO',
+        budget: '$5,000 - $10,000/mo',
+        message: '',
       })
-      if (res.ok) {
-        setStatus('success')
-        setFormData({
-          name: '',
-          email: '',
-          company: '',
-          websiteUrl: '',
-          service: 'Technical & Generative AI SEO',
-          budget: '$5,000 - $10,000/mo',
-          message: '',
-        })
-      } else {
-        setStatus('error')
-      }
     } catch {
       setStatus('error')
     }

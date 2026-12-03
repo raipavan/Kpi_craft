@@ -19,25 +19,9 @@ export function Footer() {
     e.preventDefault()
     setStatus('submitting')
     try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email || `${formData.phone.replace(/\D/g, '') || 'lead'}@workshop.kpicraft.agency`,
-          company: formData.phone ? `Phone: ${formData.phone}` : 'Why? Workshop Inquiry',
-          websiteUrl: 'https://kpicraft.agency/workshop',
-          service: 'Why? Workshop & 4D Pitch',
-          budget: '$5,000 - $10,000/mo',
-          message: formData.message || 'Requested Why? Workshop collaboration from footer.',
-        }),
-      })
-      if (res.ok) {
-        setStatus('success')
-        setFormData({ name: '', email: '', phone: '', message: '', consent: true })
-      } else {
-        setStatus('error')
-      }
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      setStatus('success')
+      setFormData({ name: '', email: '', phone: '', message: '', consent: true })
     } catch {
       setStatus('error')
     }

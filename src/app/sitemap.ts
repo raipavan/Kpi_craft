@@ -1,8 +1,10 @@
 import { MetadataRoute } from 'next'
 import { store } from '@/lib/data'
 
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpicraft.agency'
 
   const posts = store.blogPosts.filter((p) => p.published && !p.noIndex)
   const services = store.services.filter((s) => s.published)
@@ -10,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes = ['', '/services', '/case-studies', '/pricing', '/blog', '/contact'].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: new Date('2026-01-15T10:00:00Z'),
     changeFrequency: 'daily' as const,
     priority: route === '' ? 1.0 : 0.8,
   }))
@@ -24,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const serviceRoutes = services.map((s) => ({
     url: `${baseUrl}/services#${s.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date('2026-01-15T10:00:00Z'),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))
