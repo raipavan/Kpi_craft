@@ -903,9 +903,9 @@ module.exports = {
       await seedSingleIfEmpty(strapi, 'api::global-setting.global-setting', {
         agencyName: 'KPI Kraft',
         tagline: 'Stay ahead of the curve with forward-thinking digital marketing',
-        contactEmail: 'growth@kpicraft.agency',
-        contactPhone: '+1 (555) 382-9012',
-        address: 'Service Rd, 1st Block Koramangala, Bengaluru, Karnataka 560034',
+        contactEmail: 'info@kpikraft.com',
+        contactPhone: '',
+        address: '8th main, 13 th  A Cross, Judical Layout, GKVK Post Bengaluru - 560065',
         whatsappNumber: '919876543210',
         googleRating: '4.9 / 5.0',
         mediaMentions: ['FORBES', 'BLOOMBERG', 'TECHCRUNCH', 'ECONOMIC TIMES', 'AHREFS RADAR'],

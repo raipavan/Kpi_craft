@@ -67,7 +67,7 @@ export function OfficeLocation() {
                   <span className="font-display block text-sm font-bold text-ink-900">
                     KPI Kraft Digital Growth Studio
                   </span>
-                  Service Rd, 1st Block Koramangala, Bengaluru, Karnataka 560034
+                 8th main, 13 th  A Cross, Judical Layout, GKVK Post Bengaluru - 560065
                 </address>
               </dd>
             </div>
@@ -79,13 +79,13 @@ export function OfficeLocation() {
               </dt>
               <dd className="t-num text-sm text-ink-700">
                 <a href="tel:+918049203810" className={linkRow}>
-                  +91 (80) 4920-3810
+                  +91 9110409979
                 </a>
                 <span className="px-2 text-ink-400" aria-hidden>
                   ·
                 </span>
                 <a href="tel:+15553829012" className={linkRow}>
-                  +1 (555) 382-9012
+                  
                 </a>
               </dd>
             </div>
@@ -96,8 +96,8 @@ export function OfficeLocation() {
                 Email
               </dt>
               <dd className="text-sm text-ink-700">
-                <a href="mailto:growth@kpicraft.agency" className={linkRow}>
-                  growth@kpicraft.agency
+                <a href="mailto:info@kpikraft.com" className={linkRow}>
+                  info@kpikraft.com
                 </a>
               </dd>
             </div>

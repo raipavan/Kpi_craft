@@ -49,8 +49,8 @@ const BUDGET_OPTIONS = [
   '$25,000+/mo',
 ]
 
-const CONTACT_EMAIL = 'growth@kpicraft.agency'
-const CONTACT_PHONE = '+1 (555) 382-9012'
+const CONTACT_EMAIL = 'info@kpikraft.com'
+const CONTACT_PHONE = ''
 
 const PROMISES = [
   'Zero sales fluff — audited by a Principal Growth Engineer',

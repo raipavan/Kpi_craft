@@ -15,8 +15,8 @@ export function MFaq({ faqs }: { faqs: FaqItemData[] }) {
             </h2>
             <p className="t-body mt-6 max-w-sm">
               Still unsure? Send one line to{' '}
-              <a href="mailto:growth@kpicraft.agency" className="underline decoration-signal decoration-2 underline-offset-4">
-                growth@kpicraft.agency
+              <a href="mailto:info@kpikraft.com" className="underline decoration-signal decoration-2 underline-offset-4">
+                info@kpikraft.com
               </a>{' '}
               and a strategist will reply.
             </p>

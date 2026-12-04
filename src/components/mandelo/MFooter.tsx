@@ -43,8 +43,8 @@ export function MFooter() {
 
             <div className="mk-footer-contact">
               <Link href="/contact">Schedule an introduction</Link>
-              <a href="mailto:growth@kpicraft.agency">growth@kpicraft.agency</a>
-              <a href="tel:+918049203810">+91 (80) 4920-3810</a>
+              <a href="mailto:info@kpikraft.com">info@kpikraft.com</a>
+              <a href="tel:+918049203810">+91 9110409979</a>
             </div>
 
             <Link href="/contact" className="btn btn-ink mt-8">
@@ -117,16 +117,16 @@ export function MFooter() {
             <h3>Get in touch</h3>
             <ul>
               <li>
-                <a href="mailto:growth@kpicraft.agency">growth@kpicraft.agency</a>
+                <a href="mailto:info@kpikraft.com">info@kpikraft.com</a>
               </li>
               <li>
-                <a href="tel:+918049203810">+91 (80) 4920-3810</a>
+                <a href="tel:+918049203810">+91 9110409979</a>
               </li>
               <li>
-                <a href="tel:+15553829012">+1 (555) 382-9012</a>
+                <a href="tel:+15553829012"></a>
               </li>
               <li>
-                <span>Koramangala, Bengaluru</span>
+                <span>8th main, 13 th  A Cross, Judical Layout, GKVK Post Bengaluru - 560065</span>
               </li>
             </ul>
           </div>
@@ -141,7 +141,7 @@ export function MFooter() {
             />
             <div>
               <strong>KPI Kraft Growth Studio</strong>
-              <span>Service Rd, 1st Block Koramangala, Bengaluru 560034</span>
+              <span>8th main, 13 th  A Cross, Judical Layout, GKVK Post Bengaluru - 560065</span>
             </div>
           </div>
         </div>

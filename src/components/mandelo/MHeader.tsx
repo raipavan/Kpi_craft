@@ -114,8 +114,8 @@ export function MHeader() {
           </div>
 
           <div className="mk-nav-meta">
-            <a href="mailto:growth@kpicraft.agency">growth@kpicraft.agency</a>
-            <a href="tel:+918049203810">+91 (80) 4920-3810</a>
+            <a href="mailto:info@kpikraft.com">info@kpikraft.com</a>
+            <a href="tel:+918049203810">+91 9110409979</a>
             <span>Bengaluru · San Francisco</span>
           </div>
         </div>

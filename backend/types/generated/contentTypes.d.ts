@@ -540,9 +540,9 @@ export interface ApiGlobalSettingGlobalSetting extends Struct.SingleTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'KPI Kraft'>;
     contactEmail: Schema.Attribute.Email &
-      Schema.Attribute.DefaultTo<'growth@kpicraft.agency'>;
+      Schema.Attribute.DefaultTo<'info@kpikraft.com'>;
     contactPhone: Schema.Attribute.String &
-      Schema.Attribute.DefaultTo<'+1 (555) 382-9012'>;
+      Schema.Attribute.DefaultTo<''>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

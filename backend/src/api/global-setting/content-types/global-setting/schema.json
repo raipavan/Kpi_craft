@@ -22,11 +22,11 @@
     },
     "contactEmail": {
       "type": "email",
-      "default": "growth@kpicraft.agency"
+      "default": "info@kpikraft.com"
     },
     "contactPhone": {
       "type": "string",
-      "default": "+1 (555) 382-9012"
+      "default": ""
     },
     "address": {
       "type": "text"
