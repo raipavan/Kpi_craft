@@ -13,11 +13,16 @@ import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FaqAccordion } from '@/components/home/FaqAccordion'
 import { GrowthAuditCta } from '@/components/home/GrowthAuditCta'
 import { OfficeLocation } from '@/components/home/OfficeLocation'
-import { store } from '@/lib/data'
+import { fetchCaseStudies, fetchFaqs } from '@/lib/strapi'
 
-export default function HomePage() {
-  const studies = store.caseStudies.filter((c) => c.published).slice(0, 4)
-  const faqs = store.faqs.filter((f) => f.published).sort((a, b) => a.order - b.order)
+export const dynamic = 'force-dynamic'
+
+export default async function HomePage() {
+  const [allStudies, faqs] = await Promise.all([
+    fetchCaseStudies(),
+    fetchFaqs(),
+  ])
+  const studies = allStudies.slice(0, 4)
 
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink-900 antialiased">

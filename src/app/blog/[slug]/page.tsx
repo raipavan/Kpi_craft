@@ -1,10 +1,8 @@
-import { store } from '@/lib/data'
+import { fetchBlogPostBySlug } from '@/lib/strapi'
 import { notFound } from 'next/navigation'
 import { BlogPostDetailView } from '@/components/blog/BlogPostDetailView'
 
-export function generateStaticParams() {
-  return store.blogPosts.map((p) => ({ slug: p.slug }))
-}
+export const dynamic = 'force-dynamic'
 
 export default async function BlogPostDetailPage({
   params,
@@ -12,7 +10,7 @@ export default async function BlogPostDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const post = store.blogPosts.find((p) => p.slug === slug)
+  const post = await fetchBlogPostBySlug(slug)
   if (!post) notFound()
 
   return <BlogPostDetailView slug={slug} initialPost={post} />

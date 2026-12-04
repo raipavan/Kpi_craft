@@ -9,12 +9,8 @@ import { store, type BlogPostData } from '@/lib/data'
 import { ArrowLeft, ArrowUpRight, Clock, User } from 'lucide-react'
 import Link from 'next/link'
 
-const STATIC_POST_SLUGS = new Set(store.blogPosts.map((p) => p.slug))
-
 function getBlogPostHref(slug: string) {
-  return STATIC_POST_SLUGS.has(slug)
-    ? `/blog/${slug}`
-    : `/blog/view?slug=${encodeURIComponent(slug)}`
+  return `/blog/${encodeURIComponent(slug)}`
 }
 
 /* --------------------------------------------------------------------------

@@ -3,9 +3,11 @@ import './globals.css'
 import { ConnectedSeoHead } from '@/components/seo/ConnectedSeoHead'
 import { getSiteSettings } from '@/lib/seo/metadata'
 
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpicraft.agency'
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com'
 
   return {
     title: {

@@ -7,16 +7,10 @@ import { store } from '@/lib/data'
 import {
   findService,
   practiceGroups,
-  serviceRouteParams,
   servicesByCategory,
 } from '@/lib/services'
 
-/** Static export: only the enumerated pairs exist, everything else is a 404. */
-export const dynamicParams = false
-
-export function generateStaticParams() {
-  return serviceRouteParams()
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,

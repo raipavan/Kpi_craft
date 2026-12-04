@@ -1,10 +1,8 @@
-import { store } from '@/lib/data'
+import { fetchCaseStudyBySlug } from '@/lib/strapi'
 import { notFound } from 'next/navigation'
 import { CaseStudyDetailView } from '@/components/case-studies/CaseStudyDetailView'
 
-export function generateStaticParams() {
-  return store.caseStudies.map((c) => ({ slug: c.slug }))
-}
+export const dynamic = 'force-dynamic'
 
 export default async function CaseStudyDetailPage({
   params,
@@ -12,7 +10,7 @@ export default async function CaseStudyDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const study = store.caseStudies.find((c) => c.slug === slug)
+  const study = await fetchCaseStudyBySlug(slug)
   if (!study) notFound()
 
   return <CaseStudyDetailView slug={slug} initialStudy={study} />

@@ -1,52 +1,58 @@
 import { MetadataRoute } from 'next'
-import { store } from '@/lib/data'
+import { fetchBlogPosts, fetchCaseStudies, fetchServicesList } from '@/lib/strapi'
 import { isPracticeHub, practiceGroups, serviceHref } from '@/lib/services'
 
-export const dynamic = 'force-static'
+export const dynamic = 'force-dynamic'
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpicraft.agency'
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com'
 
-  const posts = store.blogPosts.filter((p) => p.published && !p.noIndex)
-  const services = store.services.filter((s) => s.published)
-  const caseStudies = store.caseStudies.filter((c) => c.published && !c.noIndex)
+  const [posts, services, caseStudies] = await Promise.all([
+    fetchBlogPosts(),
+    fetchServicesList(),
+    fetchCaseStudies(),
+  ])
 
   const staticRoutes = ['', '/services', '/case-studies', '/pricing', '/blog', '/contact'].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date('2026-01-15T10:00:00Z'),
+    lastModified: new Date(),
     changeFrequency: 'daily' as const,
     priority: route === '' ? 1.0 : 0.8,
   }))
 
-  const postRoutes = posts.map((p) => ({
-    url: `${baseUrl}/blog/${p.slug}`,
-    lastModified: p.updatedAt || p.createdAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }))
+  const postRoutes = posts
+    .filter((p) => !p.noIndex)
+    .map((p) => ({
+      url: `${baseUrl}/blog/${p.slug}`,
+      lastModified: p.updatedAt || p.createdAt,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }))
 
   const serviceRoutes = services
     .filter((s) => !isPracticeHub(s))
     .map((s) => ({
       url: `${baseUrl}${serviceHref(s)}`,
-      lastModified: new Date('2026-01-15T10:00:00Z'),
+      lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     }))
 
   const practiceRoutes = practiceGroups().map((group) => ({
     url: `${baseUrl}${group.href}`,
-    lastModified: new Date('2026-01-15T10:00:00Z'),
+    lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.9,
   }))
 
-  const caseRoutes = caseStudies.map((c) => ({
-    url: `${baseUrl}/case-studies/${c.slug}`,
-    lastModified: c.createdAt,
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }))
+  const caseRoutes = caseStudies
+    .filter((c) => !c.noIndex)
+    .map((c) => ({
+      url: `${baseUrl}/case-studies/${c.slug}`,
+      lastModified: c.createdAt,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    }))
 
   return [...staticRoutes, ...practiceRoutes, ...serviceRoutes, ...postRoutes, ...caseRoutes]
 }

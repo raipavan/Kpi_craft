@@ -10,12 +10,9 @@ import { ArrowUpRight, Clock } from 'lucide-react'
 import Link from 'next/link'
 
 const INITIAL_POSTS = store.blogPosts.filter((p) => p.published)
-const STATIC_POST_SLUGS = new Set(store.blogPosts.map((p) => p.slug))
 
 function getBlogPostHref(slug: string) {
-  return STATIC_POST_SLUGS.has(slug)
-    ? `/blog/${slug}`
-    : `/blog/view?slug=${encodeURIComponent(slug)}`
+  return `/blog/${encodeURIComponent(slug)}`
 }
 
 /* --------------------------------------------------------------------------

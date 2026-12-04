@@ -8,12 +8,8 @@ import { useStrapiData } from '@/lib/useStrapiData'
 import { store } from '@/lib/data'
 import { ArrowLink, SectionShell, Tag } from '@/components/ui/SectionShell'
 
-const STATIC_CASE_SLUGS = new Set(store.caseStudies.map((c) => c.slug))
-
 export function getCaseStudyHref(slug: string) {
-  return STATIC_CASE_SLUGS.has(slug)
-    ? `/case-studies/${slug}`
-    : `/case-studies/view?slug=${encodeURIComponent(slug)}`
+  return `/case-studies/${encodeURIComponent(slug)}`
 }
 
 interface CaseStudyItem {

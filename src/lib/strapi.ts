@@ -56,9 +56,15 @@ export async function fetchStrapi<T>(
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 4500)
 
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (typeof window === 'undefined' && process.env.STRAPI_API_TOKEN) {
+      headers.Authorization = `Bearer ${process.env.STRAPI_API_TOKEN}`
+    }
+
     const res = await fetch(url.toString(), {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers,
+      cache: 'no-store',
       signal: controller.signal,
     })
     clearTimeout(timer)
