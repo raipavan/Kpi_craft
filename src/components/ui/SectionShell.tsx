@@ -7,23 +7,21 @@ import { ArrowRight } from 'lucide-react'
 type Tone = 'paper' | 'tint'
 
 interface SectionShellProps {
-  /** Two-digit dossier index, e.g. "01". */
+  /** Kept for content parity with the previous system. */
   index: string
-  /** Uppercase section label, e.g. "Capability". */
   label: string
   id?: string
   tone?: Tone
   title?: React.ReactNode
   lede?: React.ReactNode
-  /** Optional action rendered opposite the heading block. */
   aside?: React.ReactNode
   children: React.ReactNode
   className?: string
 }
 
 /**
- * The site's only section frame: a hairline top rule, a numbered dossier
- * header, and a staggered reveal that fires once as the block scrolls in.
+ * Mandelo-inspired section frame: warm alternating surfaces, a compact
+ * eyebrow and a large condensed heading that reveals as it scrolls in.
  */
 export function SectionShell({
   index,
@@ -43,7 +41,6 @@ export function SectionShell({
     const el = ref.current
     if (!el) return
 
-    // Content must be readable immediately if the browser cannot observe.
     if (typeof IntersectionObserver === 'undefined') {
       setShown(true)
       return
@@ -56,7 +53,7 @@ export function SectionShell({
           observer.disconnect()
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }
     )
 
     observer.observe(el)
@@ -64,36 +61,35 @@ export function SectionShell({
   }, [])
 
   const step = (ms: number, extra = '') => ({
-    style: { '--d': `${ms}ms` } as React.CSSProperties,
-    className: `reveal-on-scroll ${shown ? 'is-shown' : ''} ${extra}`,
+    style: { '--mk-delay': `${ms}ms` } as React.CSSProperties,
+    className: `mk-reveal ${shown ? 'is-in' : ''} ${extra}`,
   })
 
   return (
     <section
       ref={ref}
       id={id}
-      className={`border-t border-line ${tone === 'tint' ? 'surface-tint' : 'surface-paper'}`}
+      className={`mk-section ${tone === 'tint' ? 'is-tint' : ''} ${className}`}
     >
-      <div className={`mx-auto w-full max-w-measure px-5 py-20 sm:px-8 lg:py-28 ${className}`}>
-        <div {...step(0, 'rule rule-draw mb-10')} aria-hidden />
-
-        <header className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div {...step(60, 'flex items-baseline gap-4 lg:col-span-3')}>
-            <span className="t-index text-[2.5rem] leading-none sm:text-[3.25rem]">{index}</span>
-            <span className="t-label pt-1">{label}</span>
+      <div className="mk-container">
+        <header {...step(0, 'grid gap-8 lg:grid-cols-12 lg:gap-12')}>
+          <div className="lg:col-span-8">
+            <div className="flex items-center gap-3">
+              <span className="mk-eyebrow">{label}</span>
+              <span className="font-display text-[0.65rem] font-bold tracking-[0.12em] text-ink-400">
+                {index}
+              </span>
+            </div>
+            {title && <h2 className="mk-display mt-5 text-[clamp(2.2rem,4.8vw,4.6rem)]">{title}</h2>}
+            {lede && <p className="t-body mt-6 max-w-2xl">{lede}</p>}
           </div>
 
-          <div {...step(140, 'lg:col-span-9')}>
-            {title && (
-              <h2 className="t-display text-[2rem] sm:text-[2.75rem] lg:text-[3.25rem]">{title}</h2>
-            )}
-            {lede && <p className="t-body mt-5 max-w-2xl">{lede}</p>}
-          </div>
-
-          {aside && <div {...step(220, 'lg:col-span-12 lg:justify-self-start')}>{aside}</div>}
+          {aside && (
+            <div className="flex items-end lg:col-span-4 lg:justify-self-end">{aside}</div>
+          )}
         </header>
 
-        <div {...step(300, 'mt-14 lg:mt-16')}>{children}</div>
+        <div {...step(140, 'mt-12 lg:mt-16')}>{children}</div>
       </div>
     </section>
   )
@@ -101,20 +97,20 @@ export function SectionShell({
 
 /** Full-bleed hairline, used to separate dense rows. */
 export function Rule({ className = '' }: { className?: string }) {
-  return <div aria-hidden className={`rule ${className}`} />
+  return <div aria-hidden className={`h-px w-full bg-line ${className}`} />
 }
 
-/** Small square marker + text. Never colour-only: the label carries meaning. */
+/** Small pill marker. */
 export function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 border border-line-strong px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-500">
-      <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+    <span className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.13em] text-ink-700">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
       {children}
     </span>
   )
 }
 
-/** Text link with a rule that grows on hover — the site's only inline link. */
+/** Text link with an arrow that slides on hover. */
 export function ArrowLink({
   href,
   children,
@@ -125,13 +121,9 @@ export function ArrowLink({
   className?: string
 }) {
   return (
-    <Link
-      href={href}
-      className={`focus-ring group inline-flex items-center gap-2.5 font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-900 ${className}`}
-    >
+    <Link href={href} className={`mk-text-link ${className}`}>
       {children}
-      <span className="relative h-px w-6 bg-line-strong transition-all duration-300 ease-editorial group-hover:w-10 group-hover:bg-signal-deep" />
-      <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-editorial group-hover:translate-x-1" />
+      <ArrowRight className="h-3.5 w-3.5" />
     </Link>
   )
 }

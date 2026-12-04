@@ -4,11 +4,11 @@ import { useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
-import { ArrowLink, SectionShell, Tag } from '@/components/ui/SectionShell'
+import { MReveal } from '@/components/mandelo/MReveal'
 import { serviceHref, type PracticeGroup } from '@/lib/services'
 import { fetchServiceBySlug } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
-import type { ServiceData } from '@/lib/data'
+import { store, type ServiceData } from '@/lib/data'
 
 const parseFeatures = (featuresJson: string): string[] => {
   try {
@@ -19,13 +19,51 @@ const parseFeatures = (featuresJson: string): string[] => {
   }
 }
 
-const stepStyle = (ms: number) =>
-  ({ style: { '--d': `${ms}ms` } } as React.HTMLAttributes<HTMLElement>)
+/** Field imagery mapped to each practice, so no service page ships text-only. */
+const IMAGE_BANK: Record<string, string[]> = {
+  SEO: ['/images/hd/seo.jpg', '/images/hd/analytics.jpg', '/images/hd/code.jpg'],
+  'Digital Marketing': ['/images/hd/strategy.jpg', '/images/hd/team.jpg', '/images/hd/analytics.jpg'],
+  'Brand Performance': ['/images/hd/ads.jpg', '/images/hd/design.jpg', '/images/hd/analytics.jpg'],
+  'Social Media Marketing': ['/images/hd/social.jpg', '/images/hd/design.jpg', '/images/hd/team.jpg'],
+  Consulting: ['/images/hd/strategy.jpg', '/images/hd/team.jpg', '/images/hd/design.jpg'],
+}
 
-const ENGAGEMENT_FACTS: [string, string][] = [
-  ['48h', 'Audit turnaround'],
-  ['Weekly', 'Sprint cadence'],
-  ['24h', 'Reply SLA'],
+const FALLBACK_IMAGES = ['/images/hd/design.jpg', '/images/hd/strategy.jpg', '/images/hd/analytics.jpg']
+
+/** Case-study categories are editorial, not practice names — map them separately. */
+const CASE_IMAGES: Record<string, string> = {
+  'SEO & Content': '/images/hd/seo.jpg',
+  'UI/UX Design': '/images/hd/design.jpg',
+  Branding: '/images/hd/design.jpg',
+  'Digital Marketing': '/images/hd/strategy.jpg',
+}
+
+function imageSet(service: ServiceData): [string, string, string] {
+  const bank = IMAGE_BANK[service.category] ?? FALLBACK_IMAGES
+  const shift = Math.max(service.order - 1, 0) % bank.length
+  return [
+    bank[shift % bank.length],
+    bank[(shift + 1) % bank.length],
+    bank[(shift + 2) % bank.length],
+  ]
+}
+
+const PROCESS = [
+  {
+    num: '01',
+    title: 'Audit',
+    body: 'A 48-hour teardown of the live asset, the data layer and the competitive set — with the fix list ranked by revenue impact.',
+  },
+  {
+    num: '02',
+    title: 'Build',
+    body: 'Weekly sprints ship the architecture, creative and measurement in public. You see the work, not a slide about it.',
+  },
+  {
+    num: '03',
+    title: 'Compound',
+    body: 'Budget follows the signal. Every month the winning channel gets more, the dead weight gets cut, the dashboard stays honest.',
+  },
 ]
 
 export function ServiceDetailPage({
@@ -43,292 +81,396 @@ export function ServiceDetailPage({
   const features = parseFeatures(live.featuresJson)
   const outcomes = live.outcomes ?? []
   const body = live.detail || live.content
+  const [heroImage, featureImage, outcomeImage] = imageSet(live)
 
-  // Dossier numbering stays sequential even when the optional sections drop out.
-  let counter = 0
-  const next = () => String(++counter).padStart(2, '0')
-  const idxMandate = next()
-  const idxOutcomes = outcomes.length > 0 ? next() : ''
-  const idxSiblings = siblings.length > 0 ? next() : ''
-  const idxNext = next()
+  const published = store.caseStudies.filter((cs) => cs.published)
+  const proof = published.length
+    ? [published[(live.order + 1) % published.length], published[(live.order + 3) % published.length]]
+    : []
 
   return (
-    <div className="bg-paper text-ink-700">
-      {/* ====================================================================
-          MASTHEAD
-         ==================================================================== */}
-      <section className="surface-paper">
-        <div className="mx-auto w-full max-w-measure px-5 pb-16 pt-8 sm:px-8 sm:pt-10 lg:pb-24">
-          <nav aria-label="Breadcrumb" {...stepStyle(0)} className="reveal">
-            <ol className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-500">
-              <li>
-                <Link href="/" className="focus-ring hover:text-ink-900">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li>
-                <Link href="/services" className="focus-ring hover:text-ink-900">
-                  Services
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li>
-                <Link href={group.href} className="focus-ring hover:text-ink-900">
-                  {group.category}
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page" className="font-display font-bold uppercase tracking-[0.08em] text-ink-900">
-                {live.title}
-              </li>
-            </ol>
+    <div className="mk-svc-detail">
+      {/* ==================================================================
+          MASTHEAD — copy left, full-bleed field image right
+         ================================================================== */}
+      <section className="mk-svc-hero">
+        <div className="mk-container">
+          <nav aria-label="Breadcrumb" className="mk-svc-breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden>/</span>
+            <Link href="/services">Services</Link>
+            <span aria-hidden>/</span>
+            <Link href={group.href}>{group.category}</Link>
+            <span aria-hidden>/</span>
+            <span aria-current="page">{live.title}</span>
           </nav>
 
-          <div className="mt-10 grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-            <div {...stepStyle(60)} className="reveal lg:col-span-8">
-              <div className="flex items-baseline gap-4">
-                <span className="t-index text-[2.25rem] leading-none sm:text-[2.75rem]">
-                  {group.num}
+          <div className="mk-svc-hero-grid">
+            <div className="mk-svc-hero-copy">
+              <MReveal>
+                <span className="mk-eyebrow">
+                  {group.num} — {group.category}
                 </span>
-                <span className="t-label pt-1">{group.category}</span>
-              </div>
+                <h1 className="mk-display mt-5">{live.title}</h1>
+                <p className="mk-svc-lede">{live.shortDesc}</p>
 
-              {/* 2px signal mark — plain height utility, not .rule, so the colour holds */}
-              <span aria-hidden className="rule-draw mt-6 block h-[2px] w-16 origin-left bg-signal" />
-
-              <h1 className="t-display mt-8 text-[2.25rem] leading-[1.02] sm:text-[3.25rem] lg:text-[4rem]">
-                {live.title}
-              </h1>
-
-              <p className="t-body mt-6 text-base">{live.shortDesc}</p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <Link href="/contact" className="btn btn-ink focus-ring">
-                  <span>Book a 4D growth audit</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <ArrowLink href="/pricing">Compare retainers</ArrowLink>
-              </div>
-            </div>
-
-            {/* Fact plate — hairlines instead of a shadowed card */}
-            <div {...stepStyle(160)} className="reveal lg:col-span-4">
-              <div className="border border-line-strong">
-                <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-                  <span className="t-label">Service brief</span>
-                  <span className="t-num font-display text-xs font-bold text-ink-500">
-                    {String(live.order).padStart(2, '0')}
-                  </span>
+                <div className="mk-svc-actions">
+                  <Link href="/contact" className="btn btn-ink">
+                    Book a 4D growth audit
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link href="/pricing" className="mk-text-link self-center">
+                    Compare retainers
+                  </Link>
                 </div>
+              </MReveal>
 
-                <dl className="divide-y divide-line">
-                  <div className="flex items-baseline justify-between gap-4 px-5 py-4">
-                    <dt className="text-sm text-ink-500">Headline benchmark</dt>
-                    <dd className="t-num font-display text-2xl font-extrabold text-ink-900">
-                      {live.metricsBadge}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4 px-5 py-4">
-                    <dt className="text-sm text-ink-500">Deliverables in scope</dt>
-                    <dd className="t-num font-display text-2xl font-extrabold text-ink-900">
-                      {String(features.length).padStart(2, '0')}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4 px-5 py-4">
-                    <dt className="text-sm text-ink-500">Content source</dt>
-                    <dd>
-                      <Tag>Strapi fed</Tag>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+              <MReveal delay={140} className="mk-svc-facts">
+                <div>
+                  <strong>{live.metricsBadge}</strong>
+                  <span>Verified benchmark</span>
+                </div>
+                <div>
+                  <strong>{String(features.length).padStart(2, '0')}</strong>
+                  <span>Deliverables in scope</span>
+                </div>
+                <div>
+                  <strong>90</strong>
+                  <span>Days to first proof point</span>
+                </div>
+              </MReveal>
             </div>
-          </div>
 
-          {live.image && (
-            <div {...stepStyle(240)} className="reveal relative mt-14 aspect-[21/9] w-full overflow-hidden border border-line-strong bg-paper-3">
+            <MReveal delay={100} className="mk-svc-hero-media">
               <Image
-                src={live.image}
-                alt={`${live.title} — KPI Kraft engagement sample`}
+                src={heroImage}
+                alt={`${live.title} — KPI Kraft field image`}
                 fill
                 priority
-                sizes="(min-width: 1024px) 1088px, 100vw"
-                className="object-cover"
+                sizes="(min-width: 1024px) 46vw, 94vw"
               />
-            </div>
-          )}
+              <div className="mk-svc-hero-top">
+                <span>Practice {group.num}</span>
+                <span>{live.category}</span>
+              </div>
+              <div className="mk-svc-statglass">
+                <span className="mk-svc-statglass-label">Verified benchmark</span>
+                <strong>{live.metricsBadge}</strong>
+                <span className="mk-svc-statglass-sub">{live.title}</span>
+              </div>
+            </MReveal>
+          </div>
         </div>
       </section>
 
-      {/* ====================================================================
-          01 — THE MANDATE
-         ==================================================================== */}
-      <SectionShell
-        index={idxMandate}
-        label="The mandate"
-        tone="tint"
-        title="What this engagement actually fixes"
-        lede="No awareness theatre. One constraint gets removed, one number gets moved, and the work is signed off against that number."
-      >
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-8">
+      {/* ==================================================================
+          THE MANDATE — editorial body with sticky rail
+         ================================================================== */}
+      <section className="mk-section is-tint">
+        <div className="mk-container mk-svc-mandate">
+          <MReveal className="mk-svc-mandate-rail">
+            <span className="mk-eyebrow">01 — The mandate</span>
+            <h2 className="mk-display mt-5">
+              What this <span className="mk-serif">actually fixes.</span>
+            </h2>
+            <p>
+              No awareness theatre. One constraint gets removed, one number gets moved, and the work
+              is signed off against that number.
+            </p>
+            <Link href="/contact" className="mk-text-link mt-7">
+              Scope this sprint
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          </MReveal>
+
+          <MReveal delay={90} className="mk-svc-mandate-body">
             {body.split('\n\n').map((para, idx) => (
-              <p
-                key={`${live.slug}-p-${idx}`}
-                className={`text-lg leading-relaxed text-ink-700 ${idx > 0 ? 'mt-6' : ''}`}
-              >
+              <p key={`${live.slug}-p-${idx}`} className={idx > 0 ? 'mt-6' : ''}>
                 {para}
               </p>
             ))}
 
-            {features.length > 0 && (
-              <>
-                <h3 className="t-label mt-12">What we ship</h3>
-                <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
-                  {features.map((feat, idx) => (
-                    <li key={`${live.slug}-${idx}`} className="flex items-start gap-3 border-b border-line py-4">
-                      <span className="t-num font-display text-[0.6875rem] font-bold text-ink-400">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="flex-1 text-sm leading-relaxed text-ink-700">{feat}</span>
-                      <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />
+            <div className="mk-svc-snapshot">
+              <div>
+                <span>Engagement shape</span>
+                <strong>Rolling monthly</strong>
+              </div>
+              <div>
+                <span>Squad</span>
+                <strong>Senior integrated pod</strong>
+              </div>
+              <div>
+                <span>Reporting</span>
+                <strong>Weekly, live dashboard</strong>
+              </div>
+            </div>
+          </MReveal>
+        </div>
+      </section>
+
+      {/* ==================================================================
+          WHAT WE SHIP — image + deliverables
+         ================================================================== */}
+      <section className="mk-section">
+        <div className="mk-container">
+          <div className="mk-svc-row">
+            <MReveal className="mk-svc-row-media">
+              <Image
+                src={featureImage}
+                alt={`${live.title} deliverables`}
+                fill
+                sizes="(min-width: 1024px) 46vw, 94vw"
+              />
+              <span className="mk-svc-media-tag">02 — Deliverables</span>
+            </MReveal>
+
+            <MReveal delay={90} className="mk-svc-row-copy">
+              <span className="mk-eyebrow">What we ship</span>
+              <h2 className="mk-display mt-5">
+                The work that <span className="mk-serif">moves the number.</span>
+              </h2>
+              <p>
+                Every deliverable has an owner, a due date and a place in the reporting. Nothing is
+                produced for the deck.
+              </p>
+
+              {features.length > 0 ? (
+                <ul className="mk-svc-features">
+                  {features.map((feature, index) => (
+                    <li key={`${live.slug}-f-${index}`}>
+                      <span className="mk-svc-feature-num">{String(index + 1).padStart(2, '0')}</span>
+                      <span>{feature}</span>
+                      <Check className="h-4 w-4 flex-none" aria-hidden />
                     </li>
                   ))}
                 </ul>
-              </>
-            )}
+              ) : (
+                <p className="mt-6 text-sm text-ink-500">
+                  A bespoke scope, written after the audit — never a template.
+                </p>
+              )}
+            </MReveal>
           </div>
+        </div>
+      </section>
 
-          <aside className="lg:col-span-4 lg:sticky lg:top-24">
-            <div className="border border-line-strong bg-paper">
-              <div className="border-b border-line px-5 py-4">
-                <h3 className="t-label">How it runs</h3>
-              </div>
-              <dl className="divide-y divide-line">
-                {ENGAGEMENT_FACTS.map(([value, label]) => (
-                  <div key={label} className="flex items-baseline justify-between gap-4 px-5 py-4">
-                    <dt className="text-xs text-ink-500">{label}</dt>
-                    <dd className="t-num font-display text-lg font-extrabold text-ink-900">{value}</dd>
-                  </div>
+      {/* ==================================================================
+          WHAT CHANGES — outcomes + image (reversed)
+         ================================================================== */}
+      <section className="mk-section is-tint">
+        <div className="mk-container">
+          <div className="mk-svc-row is-reverse">
+            <MReveal className="mk-svc-row-media">
+              <Image
+                src={outcomeImage}
+                alt={`${live.title} outcomes`}
+                fill
+                sizes="(min-width: 1024px) 46vw, 94vw"
+              />
+              <span className="mk-svc-media-tag">03 — Outcomes</span>
+            </MReveal>
+
+            <MReveal delay={90} className="mk-svc-row-copy">
+              <span className="mk-eyebrow">What changes</span>
+              <h2 className="mk-display mt-5">
+                Outputs the retainer is <span className="mk-serif">measured against.</span>
+              </h2>
+              <p>
+                At the 90-day review these are the shifts we open the dashboard to. If they are not
+                moving, the plan changes — not the story.
+              </p>
+
+              <ol className="mk-svc-outcomes">
+                {(outcomes.length
+                  ? outcomes
+                  : [
+                      'A single source of truth for the metric this engagement owns.',
+                      'A weekly execution rhythm the internal team can hold after we leave.',
+                      'A compounding asset base instead of one-off campaign spikes.',
+                    ]
+                ).map((outcome, index) => (
+                  <li key={`${live.slug}-o-${index}`}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <p>{outcome}</p>
+                  </li>
                 ))}
-              </dl>
-              <div className="border-t border-line px-5 py-5">
-                <Link href="/contact" className="btn btn-ghost focus-ring w-full justify-center">
-                  <span>Scope this</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+              </ol>
+            </MReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================================
+          PROCESS — three moves
+         ================================================================== */}
+      <section className="mk-section">
+        <div className="mk-container">
+          <MReveal className="mk-svc-process-head">
+            <span className="mk-eyebrow">How it runs</span>
+            <h2 className="mk-display mt-5">
+              Audit, build, <span className="mk-serif">compound.</span>
+            </h2>
+            <p>
+              The same cadence across every practice: a fast diagnosis, visible weekly output, and
+              budget that follows the signal.
+            </p>
+          </MReveal>
+
+          <div className="mk-svc-process">
+            {PROCESS.map((step, index) => (
+              <MReveal key={step.num} delay={index * 90} className="mk-svc-step">
+                <span className="mk-svc-step-num">{step.num}</span>
+                <h3 className="mk-display">{step.title}</h3>
+                <p>{step.body}</p>
+              </MReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================================
+          PROOF — related case work
+         ================================================================== */}
+      {proof.length > 0 && (
+        <section className="mk-section is-tint">
+          <div className="mk-container">
+            <MReveal className="mk-svc-proof-head">
+              <div>
+                <span className="mk-eyebrow">Proof, not promises</span>
+                <h2 className="mk-display mt-5">
+                  Work that backs <span className="mk-serif">the pitch.</span>
+                </h2>
+              </div>
+              <Link href="/case-studies" className="mk-text-link self-end">
+                All case studies
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </MReveal>
+
+            <div className="mk-svc-proof">
+              {proof.map((study, index) => (
+                <MReveal key={study.slug} delay={index * 80}>
+                  <Link
+                    href={`/case-studies/${study.slug}`}
+                    className="mk-svc-proof-card"
+                    data-mk-cursor="view"
+                  >
+                    <div className="mk-svc-proof-media">
+                      <Image
+                        src={
+                          index === 0
+                            ? featureImage
+                            : CASE_IMAGES[study.category] ?? IMAGE_BANK[study.category]?.[0] ?? heroImage
+                        }
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 46vw, 94vw"
+                      />
+                    </div>
+                    <div className="mk-svc-proof-body">
+                      <span>
+                        {study.category} · {study.year}
+                      </span>
+                      <h3>{study.clientName}</h3>
+                      <p>{study.title}</p>
+                      <span className="mk-svc-proof-cta">
+                        Read the case study
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                    </div>
+                  </Link>
+                </MReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ==================================================================
+          ADJACENT CAPABILITIES
+         ================================================================== */}
+      {siblings.length > 0 && (
+        <section className="mk-section">
+          <div className="mk-container mk-svc-siblings-layout">
+            <MReveal className="mk-svc-siblings-head">
+              <span className="mk-eyebrow">More in {group.category}</span>
+              <h2 className="mk-display mt-5">
+                Adjacent briefs, <span className="mk-serif">same pod.</span>
+              </h2>
+              <p>
+                Growth problems rarely sit inside one discipline. These are the other briefs we run
+                under this practice.
+              </p>
+              <Link href={group.href} className="mk-text-link mt-7">
+                {group.category} overview
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </MReveal>
+
+            <div className="mk-svc-siblings">
+              {siblings.map((sibling, index) => {
+                const thumb = (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES)[
+                  index % (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES).length
+                ]
+                return (
+                  <MReveal key={sibling.slug} delay={index * 60}>
+                    <Link href={serviceHref(sibling)} className="mk-svc-sibling">
+                      <span className="mk-svc-sibling-media">
+                        <Image src={thumb} alt="" fill sizes="120px" />
+                      </span>
+                      <span className="mk-svc-sibling-copy">
+                        <span className="mk-svc-sibling-index">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="mk-svc-sibling-title">{sibling.title}</span>
+                        <span className="mk-svc-sibling-desc">{sibling.shortDesc}</span>
+                      </span>
+                      <span className="mk-svc-sibling-badge">{sibling.metricsBadge}</span>
+                      <ArrowUpRight className="mk-svc-sibling-arrow h-4 w-4" aria-hidden />
+                    </Link>
+                  </MReveal>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ==================================================================
+          NEXT STEP — image-led CTA
+         ================================================================== */}
+      <section className="mk-svc-final">
+        <div className="mk-container">
+          <MReveal className="mk-svc-cta">
+            <Image
+              src={heroImage}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 90vw, 100vw"
+              className="mk-svc-cta-img"
+            />
+            <div className="mk-svc-cta-inner">
+              <span className="mk-eyebrow">Next step</span>
+              <h2 className="mk-display mt-5">
+                Put {live.title.toLowerCase()} on a <span className="mk-serif">45-minute diagnostic.</span>
+              </h2>
+              <p>
+                We audit what you have, price what is missing and hand you the fix list — yours to
+                keep whether or not you hire us.
+              </p>
+              <div className="mk-svc-cta-actions">
+                <Link href="/contact" className="btn btn-ink">
+                  Start the workshop
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link href="/services" className="mk-text-link">
+                  All services
                 </Link>
               </div>
             </div>
-          </aside>
+          </MReveal>
         </div>
-      </SectionShell>
-
-      {/* ====================================================================
-          02 — WHAT CHANGES (skipped until the CMS carries outcomes)
-         ==================================================================== */}
-      {outcomes.length > 0 && (
-        <SectionShell
-          index={idxOutcomes}
-          label="What changes"
-          tone="paper"
-          title="The three shifts a client signs off on"
-          lede="Deliverables are the input. These are the outputs the retainer is measured against at the 90-day review."
-        >
-          <ol className="grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
-            {outcomes.map((outcome, idx) => (
-              <li key={`${live.slug}-out-${idx}`} className="flex h-full flex-col justify-between bg-paper p-6 lg:p-8">
-                <span className="t-num font-display text-sm font-bold text-ink-400">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <p className="mt-8 text-base leading-relaxed text-ink-700">{outcome}</p>
-              </li>
-            ))}
-          </ol>
-        </SectionShell>
-      )}
-
-      {/* ====================================================================
-          MORE IN THIS PRACTICE
-         ==================================================================== */}
-      {siblings.length > 0 && (
-        <SectionShell
-          index={idxSiblings}
-          label={`More in ${group.category}`}
-          tone="tint"
-          title="Adjacent capabilities, same practice"
-          lede="Growth problems rarely sit inside one discipline. These are the other briefs we run under this practice."
-          aside={
-            <ArrowLink href={group.href}>
-              {group.category} overview
-            </ArrowLink>
-          }
-        >
-          <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
-            {siblings.map((sibling, idx) => (
-              <li key={sibling.slug} className="border-b border-line">
-                <Link
-                  href={serviceHref(sibling)}
-                  className="focus-ring group flex items-baseline gap-4 py-5 transition-colors"
-                >
-                  <span className="t-num font-display text-[0.6875rem] font-bold text-ink-400 transition-colors group-hover:text-ink-900">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block font-display text-sm font-bold text-ink-700 transition-colors group-hover:text-ink-900">
-                      {sibling.title}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-ink-500">
-                      {sibling.shortDesc}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300 ease-editorial group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-900" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </SectionShell>
-      )}
-
-      {/* ====================================================================
-          NEXT STEP
-         ==================================================================== */}
-      <SectionShell
-        index={idxNext}
-        label="Next step"
-        tone="paper"
-        title={`Put ${live.title.toLowerCase()} on a 45-minute diagnostic`}
-        lede="We audit what you have, price what is missing and hand you the fix list — yours to keep whether or not you hire us."
-      >
-        <div className="grid gap-8 border-t border-line pt-10 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/contact" className="btn btn-signal focus-ring">
-                <span>Start the workshop</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/case-studies" className="btn btn-ghost focus-ring">
-                <span>See related work</span>
-              </Link>
-              <Link href="/services" className="btn btn-ghost focus-ring">
-                <span>All services</span>
-              </Link>
-            </div>
-          </div>
-          <div className="lg:col-span-5 lg:justify-self-end">
-            <p className="max-w-xs text-xs leading-relaxed text-ink-500">
-              Part of{' '}
-              <Link
-                href={group.href}
-                className="focus-ring font-display font-bold uppercase tracking-[0.08em] text-ink-900 underline decoration-signal underline-offset-4"
-              >
-                {group.category}
-              </Link>
-              . Benchmarks shown are client-verified unless marked as directional.
-            </p>
-          </div>
-        </div>
-      </SectionShell>
+      </section>
     </div>
   )
 }

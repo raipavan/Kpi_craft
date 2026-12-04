@@ -3,46 +3,105 @@
 @tailwind utilities;
 
 /* ============================================================================
-   KPI KRAFT — EDITORIAL PRECISION DESIGN SYSTEM
-   Paper canvas, ink type, one signal yellow. Hairline rules over heavy cards.
+   KPI KRAFT × MANDELO — DIGITAL MADE HUMAN
+   Warm cream canvas, condensed display type, serif accents, one growth green.
    ========================================================================== */
+
+@font-face {
+  font-family: 'Sundry Narrow';
+  src: url('/mandelo/fonts/SundryCondensed_Bold.woff2') format('woff2');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sundry Narrow';
+  src: url('/mandelo/fonts/SundryCondensed_Medium.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Stack Sans';
+  src: url('/mandelo/fonts/StackSansText_Light.woff2') format('woff2');
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Stack Sans';
+  src: url('/mandelo/fonts/StackSansText_SemiBold.woff2') format('woff2');
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Reckless';
+  src: url('/mandelo/fonts/RecklessStandardM_Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* Typefaces */
-  --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-bricolage: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --font-instrument: 'Instrument Serif', Georgia, serif;
-  --font-digikit: 'Unbounded', 'Bricolage Grotesque', sans-serif;
+  --font-stack: 'Stack Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sundry: 'Sundry Narrow', Impact, ui-sans-serif, sans-serif;
+  --font-reckless: 'Reckless', Georgia, 'Times New Roman', serif;
+  --font-jakarta: var(--font-stack);
+  --font-bricolage: var(--font-sundry);
+  --font-instrument: var(--font-reckless);
+  --font-digikit: var(--font-sundry);
 
-  /* Ink — text and line-work */
-  --ink-900: #1e2733; /* display headings — 15.07:1 on paper */
-  --ink-700: #334155; /* brand charcoal, body — 10.35:1 on paper */
-  --ink-500: #5b6b80; /* muted secondary — 5.44:1 on paper (AA) */
-  --ink-400: #667285; /* muted index numerals + placeholders — 4.87:1 on paper (AA) */
+  /* Ink — text and line-work (brand deep charcoal + grey) */
+  --ink-900: #171a21;
+  --ink-700: #374151;
+  --ink-500: #5b6472;
+  --ink-400: #8a93a2;
 
-  /* Paper — surfaces */
-  --paper: #ffffff;
-  --paper-2: #f7f8fa;
-  --paper-3: #eef1f5;
+  /* Paper — surfaces (brand light grey + white) */
+  --paper: #f3f4f6;
+  --paper-2: #eaecf0;
+  --paper-3: #dfe2e8;
 
   /* Rules */
-  --line: #e3e7ed;
-  --line-strong: #c9d1db;
+  --line: #dde0e6;
+  --line-strong: #c7cbd4;
 
-  /* Signal — logo yellow, used as a mark, never as a fill gradient */
+  /* Signal — logo yellow (energy + creativity) */
   --signal: #feda15;
   --signal-deep: #ffb800;
-  --signal-wash: rgba(254, 218, 21, 0.14);
+  --signal-wash: rgba(254, 218, 21, 0.24);
+
+  /* Brand palette */
+  --mk-cream: #f3f4f6;
+  --mk-white: #ffffff;
+  --mk-ink: #171a21;
+  --mk-green: #feda15; /* logo yellow accent */
+  --mk-pink: #263b5e; /* royal navy secondary */
+  --mk-orange: #ffb800; /* golden yellow hover */
+  --mk-ivory: #fafbfc;
+  --mk-soft: #e8eaf0;
+  --mk-forest: #263b5e; /* royal navy surfaces */
+  --mk-yellow: #feda15;
+  --mk-gold: #ffb800;
+  --mk-navy: #263b5e;
+  --mk-charcoal: #171a21;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-reveal: 620ms;
+  --dur-reveal: 700ms;
 }
 
 body {
   color: var(--ink-700);
   background: var(--paper);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-stack), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -59,47 +118,49 @@ body {
    ------------------------------------------------------------------------ */
 
 .t-display {
-  font-family: var(--font-bricolage), sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-family: var(--font-sundry), Impact, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
   color: var(--ink-900);
   text-wrap: balance;
 }
 
 /* Oversized dossier index numeral */
 .t-index {
-  font-family: var(--font-digikit), sans-serif;
-  font-weight: 800;
+  font-family: var(--font-sundry), Impact, sans-serif;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 0.9;
   color: var(--ink-900);
 }
 
-/* Eyebrow / section label — always paired with a rule, never colour alone */
+/* Eyebrow / section label */
 .t-label {
-  font-family: var(--font-jakarta), sans-serif;
-  font-weight: 700;
+  font-family: var(--font-stack), sans-serif;
+  font-weight: 600;
   font-size: 0.6875rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-500);
 }
 
 .t-editorial {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-reckless), Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.18;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
 }
 
 .t-body {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--ink-500);
-  max-width: 68ch;
+  font-family: var(--font-stack), sans-serif;
+  font-weight: 300;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink-700);
+  max-width: 62ch;
 }
 
 /* ---------------------------------------------------------------------------
@@ -135,9 +196,9 @@ body {
   }
 }
 
-/* Yellow wash used to mark the primary term inside a heading. */
+/* Green wash used to mark the primary term inside a heading. */
 .mark-signal {
-  background: linear-gradient(to top, var(--signal-wash) 0 34%, transparent 34%);
+  background: linear-gradient(to top, var(--signal-wash) 0 38%, transparent 38%);
   padding: 0 0.08em;
 }
 
@@ -205,19 +266,20 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.8rem 1.5rem;
-  border-radius: 2px;
-  font-family: var(--font-bricolage), sans-serif;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  gap: 0.625rem;
+  min-height: 48px;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-family: var(--font-stack), sans-serif;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   transition:
-    transform 200ms var(--ease-out),
-    background-color 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    transform 260ms var(--ease-out),
+    background-color 260ms var(--ease-out),
+    color 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
   cursor: pointer;
 }
 
@@ -234,21 +296,22 @@ body {
 
 .btn-signal {
   background: var(--signal);
-  color: var(--ink-700);
+  color: var(--ink-900);
 }
 
 .btn-signal:hover {
   background: var(--signal-deep);
+  color: var(--mk-ink);
   transform: translateY(-2px);
 }
 
 .btn-ink {
   background: var(--ink-900);
-  color: #fff;
+  color: var(--mk-white);
 }
 
 .btn-ink:hover {
-  background: var(--ink-700);
+  background: var(--mk-forest);
   transform: translateY(-2px);
 }
 
@@ -259,6 +322,7 @@ body {
 }
 
 .btn-ghost:hover {
+  background: var(--mk-white);
   box-shadow: inset 0 0 0 1px var(--ink-900);
 }
 

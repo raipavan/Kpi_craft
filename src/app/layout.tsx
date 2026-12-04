@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import './mandelo.css'
 import { ConnectedSeoHead } from '@/components/seo/ConnectedSeoHead'
 import { getSiteSettings } from '@/lib/seo/metadata'
+import { MPreloader } from '@/components/mandelo/MPreloader'
+import { MCursor } from '@/components/mandelo/MCursor'
+import { MPageTransition } from '@/components/mandelo/MPageTransition'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,12 +40,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preload" href="/mandelo/fonts/SundryCondensed_Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/mandelo/fonts/StackSansText_Light.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/mandelo/fonts/RecklessStandardM_Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <ConnectedSeoHead />
         {/* Scroll reveals start hidden; without this they would stay hidden if
             hydration fails or scripting is off, leaving a blank page. */}
@@ -59,6 +60,9 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
+        <MPreloader />
+        <MCursor />
+        <MPageTransition />
       </body>
     </html>
   )

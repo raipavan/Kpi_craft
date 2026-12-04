@@ -1,76 +1,42 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { HeroBento } from '@/components/home/HeroBento'
-import { KineticMarquee } from '@/components/home/KineticMarquee'
-import { ClientTrustStrip } from '@/components/home/ClientTrustStrip'
-import { CaseStudyDarkShowcase } from '@/components/home/CaseStudyDarkShowcase'
-import { ServicesHoverShowcase } from '@/components/services/ServicesHoverShowcase'
-import { BeforeAfterSlider } from '@/components/home/BeforeAfterSlider'
-import { AiSearchSpotlight } from '@/components/home/AiSearchSpotlight'
-import { AccountableProcess } from '@/components/home/AccountableProcess'
-import { WhyChooseUs } from '@/components/home/WhyChooseUs'
-import { TestimonialsSection } from '@/components/home/TestimonialsSection'
-import { FaqAccordion } from '@/components/home/FaqAccordion'
-import { GrowthAuditCta } from '@/components/home/GrowthAuditCta'
-import { OfficeLocation } from '@/components/home/OfficeLocation'
-import { fetchCaseStudies, fetchFaqs } from '@/lib/strapi'
+import { MHero } from '@/components/home/MHero'
+import { MIntro } from '@/components/home/MIntro'
+import { MWork } from '@/components/home/MWork'
+import { MMethodology } from '@/components/home/MMethodology'
+import { MTechnology } from '@/components/home/MTechnology'
+import { MAiSearch } from '@/components/home/MAiSearch'
+import { MWhyKpi } from '@/components/home/MWhyKpi'
+import { MVoice } from '@/components/home/MVoice'
+import { MClients } from '@/components/home/MClients'
+import { MFaq } from '@/components/mandelo/MFaq'
+import { store } from '@/lib/data'
+import { fetchCaseStudies } from '@/lib/strapi'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [allStudies, faqs] = await Promise.all([
-    fetchCaseStudies(),
-    fetchFaqs(),
-  ])
-  const studies = allStudies.slice(0, 4)
+  const allStudies = await fetchCaseStudies()
+  const studies = allStudies.slice(0, 6)
+  const faqs = store.faqs.filter((faq) => faq.published).sort((a, b) => a.order - b.order)
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink-900 antialiased">
-      {/* 1. Top Navbar matching wireframe */}
+    <div className="min-h-screen bg-mandelo-cream text-ink-700 antialiased">
       <Navbar />
 
-      <main id="main" className="flex-1">
-        {/* 2. Hero Section (UNTOUCHED as requested: 'dont chnage the hero section') */}
-        <HeroBento />
-
-        {/* 3. Services Scroll Ticker */}
-        <KineticMarquee />
-
-        {/* 4. Our Clients Details (Google Reviews & Publications & Brand Logos) */}
-        <ClientTrustStrip />
-
-        {/* 5. Case Studies */}
-        <CaseStudyDarkShowcase studies={studies} />
-
-        {/* 6. Services - Clear & Animated (Hover to Reveal Service Photo) */}
-        <ServicesHoverShowcase />
-
-        {/* Interactive Before/After Website Redesign Drag Slider */}
-        <BeforeAfterSlider />
-
-        {/* 7. AI Search Spotlight ("When buyers ask ChatGPT or Google AI, be the answer, not a footnote") */}
-        <AiSearchSpotlight />
-
-        {/* 8. Accountable Process ("A simple, accountable process — How We Work") */}
-        <AccountableProcess />
-
-        {/* 9. Why Choose Us ("Why choose us over the other digital marketing companies in Bangalore?") */}
-        <WhyChooseUs />
-
-        {/* 10. Testimonials */}
-        <TestimonialsSection />
-
-        {/* 11. FAQs */}
-        <FaqAccordion faqs={faqs} index="09" tone="paper" />
-
-        {/* 12. CTA ("Ready to grow? Start with a free growth audit.") */}
-        <GrowthAuditCta />
-
-        {/* 13. Office Address & Bangalore Location Map */}
-        <OfficeLocation />
+      <main id="main">
+        <MHero studies={studies} />
+        <MIntro />
+        <MWork studies={studies} />
+        <MMethodology />
+        <MTechnology />
+        <MAiSearch />
+        <MWhyKpi />
+        <MVoice />
+        <MClients studies={studies} />
+        <MFaq faqs={faqs} />
       </main>
 
-      {/* 14. Footer */}
       <Footer />
     </div>
   )
