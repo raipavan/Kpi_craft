@@ -78,13 +78,13 @@ export function MFooter() {
             <p className="mk-footer-tagline">Design. Develop. Dominate the Digital Space.</p>
           </div>
           <div className="mk-footer-socials">
-            <a href="https://www.instagram.com/kpikraft" target="_blank" rel="noopener noreferrer">
+            <a href="#" target="_blank" rel="noopener noreferrer">
               Instagram <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
-            <a href="https://www.linkedin.com/company/kpikraft" target="_blank" rel="noopener noreferrer">
+            <a href="#" target="_blank" rel="noopener noreferrer">
               LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
-            <a href="https://x.com/kpikraft" target="_blank" rel="noopener noreferrer">
+            <a href="#" target="_blank" rel="noopener noreferrer">
               X / Twitter <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
           </div>

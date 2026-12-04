@@ -661,7 +661,7 @@ export default function ContactPage() {
                 icon: <MapPin aria-hidden className="h-4 w-4" />,
                 node: (
                   <span className="inline-flex items-center gap-2 font-display text-sm font-bold text-ink-900">
-                    San Francisco, CA • London HQ
+                   8th main, 13 th  A Cross, Judical Layout, GKVK Post Bengaluru - 560065
                   </span>
                 ),
               },
