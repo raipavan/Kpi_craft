@@ -174,7 +174,7 @@ export function MWork({ studies }: { studies: WorkStudy[] }) {
 
           <div className="mk-work-nav">
             <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous case">
-              <ArrowLeft className="h-4 w-4" aria-hidden />
+              <ArrowLeft className="h-5 w-5" aria-hidden />
             </button>
             <button
               type="button"
@@ -182,7 +182,7 @@ export function MWork({ studies }: { studies: WorkStudy[] }) {
               disabled={active >= count - 1}
               aria-label="Next case"
             >
-              <ArrowRight className="h-4 w-4" aria-hidden />
+              <ArrowRight className="h-5 w-5" aria-hidden />
             </button>
           </div>
         </div>
