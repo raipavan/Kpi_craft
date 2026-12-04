@@ -41,6 +41,32 @@
     },
     "mediaMentions": {
       "type": "json"
+    },
+    "siteUrl": {
+      "type": "string",
+      "default": "https://kpikraft.com"
+    },
+    "titleTemplate": {
+      "type": "string",
+      "default": "%s | KPI Kraft"
+    },
+    "defaultSeoDescription": {
+      "type": "text",
+      "default": "Performance digital marketing, technical & generative AI SEO, and conversion-focused web engineering."
+    },
+    "defaultOgImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "organizationSchema": {
+      "type": "json"
+    },
+    "socialLinks": {
+      "type": "json"
     }
   }
 }

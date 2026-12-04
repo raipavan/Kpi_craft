@@ -111,7 +111,7 @@ export function ServiceDetailPage({
                 <span className="mk-eyebrow">
                   {group.num} — {group.category}
                 </span>
-                <h1 className="mk-display mt-5">{live.title}</h1>
+                <h1 className="mk-display mt-5">{live.h1Heading || live.title}</h1>
                 <p className="mk-svc-lede">{live.shortDesc}</p>
 
                 <div className="mk-svc-actions">

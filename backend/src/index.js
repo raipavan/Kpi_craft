@@ -639,6 +639,15 @@ const INITIAL_BLOG_POSTS = [
     readTime: '7 min read',
     seoTitle: 'Google AI Overviews SEO Playbook for 2026 | KPI Kraft',
     seoDescription: 'Master Google AI Overviews, Perplexity citations, and entity-first technical SEO.',
+    seo: {
+      seoTitle: 'Google AI Overviews SEO Playbook for 2026 | KPI Kraft',
+      seoDescription: 'Master Google AI Overviews, Perplexity citations, and entity-first technical SEO.',
+      focusKeyword: 'google ai overviews seo playbook',
+      secondaryKeywords: 'perplexity citations, generative engine optimization, entity authority',
+      searchIntent: 'informational',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Article',
+    },
   },
   {
     slug: 'bento-grid-ui-conversion-rates',
@@ -650,6 +659,15 @@ const INITIAL_BLOG_POSTS = [
     readTime: '5 min read',
     seoTitle: 'Why Bento Grid UI Layouts Convert 42% Better | KPI Kraft',
     seoDescription: 'Discover the cognitive psychology and conversion proof behind modern bento grid layouts.',
+    seo: {
+      seoTitle: 'Why Bento Grid UI Layouts Convert 42% Better | KPI Kraft',
+      seoDescription: 'Discover the cognitive psychology and conversion proof behind modern bento grid layouts.',
+      focusKeyword: 'bento grid ui conversion rates',
+      secondaryKeywords: 'bento ui design, conversion rate optimization, agency website ux',
+      searchIntent: 'informational',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Article',
+    },
   },
   {
     slug: 'first-party-data-roas-meta-google',
@@ -661,6 +679,15 @@ const INITIAL_BLOG_POSTS = [
     readTime: '6 min read',
     seoTitle: 'Scaling ROAS with First-Party Data & Server-Side CAPI | KPI Kraft',
     seoDescription: 'Recover lost attribution signals and boost paid media ROAS using server-side CAPI.',
+    seo: {
+      seoTitle: 'Scaling ROAS with First-Party Data & Server-Side CAPI | KPI Kraft',
+      seoDescription: 'Recover lost attribution signals and boost paid media ROAS using server-side CAPI.',
+      focusKeyword: 'first party data roas server side tracking',
+      secondaryKeywords: 'meta capi, server side gtm, paid media attribution',
+      searchIntent: 'commercial',
+      twitterCard: 'summary_large_image',
+      schemaType: 'BlogPosting',
+    },
   },
   {
     slug: 'technical-seo-checklist-nextjs-websites',
@@ -672,6 +699,15 @@ const INITIAL_BLOG_POSTS = [
     readTime: '6 min read',
     seoTitle: 'Next.js Technical SEO Checklist for 2026 | KPI Kraft',
     seoDescription: 'A complete technical guide to sitemaps, JSON-LD schema, and Core Web Vitals in Next.js.',
+    seo: {
+      seoTitle: 'Next.js Technical SEO Checklist for 2026 | KPI Kraft',
+      seoDescription: 'A complete technical guide to sitemaps, JSON-LD schema, and Core Web Vitals in Next.js.',
+      focusKeyword: 'technical seo checklist nextjs websites',
+      secondaryKeywords: 'nextjs 15 seo, json-ld schema, core web vitals',
+      searchIntent: 'informational',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Article',
+    },
   },
 ];
 
@@ -873,6 +909,9 @@ module.exports = {
         whatsappNumber: '919876543210',
         googleRating: '4.9 / 5.0',
         mediaMentions: ['FORBES', 'BLOOMBERG', 'TECHCRUNCH', 'ECONOMIC TIMES', 'AHREFS RADAR'],
+        siteUrl: 'https://kpikraft.com',
+        titleTemplate: '%s | KPI Kraft',
+        defaultSeoDescription: 'Performance digital marketing, technical & generative AI SEO, and conversion-focused web engineering.',
       });
       await seedCollectionIfEmpty(strapi, 'api::service.service', INITIAL_SERVICES);
       await seedCollectionIfEmpty(strapi, 'api::case-study.case-study', INITIAL_CASE_STUDIES);

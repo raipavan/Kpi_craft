@@ -356,7 +356,7 @@ export function BlogPostDetailView({
                   </div>
 
                   <h1 className="t-display mt-7 text-[2rem] sm:text-[2.75rem] lg:text-[3.25rem]">
-                    {post.title}
+                    {post.h1Heading || post.title}
                   </h1>
 
                   <p className="t-editorial mt-7 max-w-2xl text-[1.375rem] text-ink-900 sm:text-[1.625rem]">

@@ -108,9 +108,9 @@ export function ServicesBentoGrid({ services }: { services: ServiceItem[] }, opt
         
         {/* Digikit Oversized Watermark Heading + Centered Foreground H2 */}
         <div className="relative text-center py-4 flex flex-col items-center justify-center">
-          <h1 aria-hidden="true" className="digikit-watermark font-digikit select-none">
+          <span aria-hidden="true" className="digikit-watermark font-digikit select-none block">
             SERVICES
-          </h1>
+          </span>
           <h2 className="relative -mt-8 sm:-mt-14 font-digikit text-2xl sm:text-4xl font-black uppercase tracking-[0.2em] text-white">
             Services
           </h2>

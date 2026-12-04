@@ -25,6 +25,8 @@ export interface SeoPluginData {
   updatedAt: Date
 }
 
+export type SearchIntent = 'informational' | 'commercial' | 'transactional' | 'navigational'
+
 export interface ServiceData {
   id: string
   slug: string
@@ -37,8 +39,19 @@ export interface ServiceData {
   order: number
   published: boolean
   focusKeyword: string
+  secondaryKeywords?: string
+  searchIntent?: SearchIntent
+  h1Heading?: string
   seoTitle: string
   seoDescription: string
+  canonicalUrl?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogImage?: string
+  twitterCard?: 'summary_large_image' | 'summary'
+  schemaType?: string
+  customSchemaJson?: string
+  noIndex?: boolean
   seoScore: number
   category: string
   image?: string
@@ -63,8 +76,18 @@ export interface CaseStudyData {
   featured: boolean
   published: boolean
   focusKeyword: string
+  secondaryKeywords?: string
+  searchIntent?: SearchIntent
+  h1Heading?: string
   seoTitle: string
   seoDescription: string
+  canonicalUrl?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogImage?: string
+  twitterCard?: 'summary_large_image' | 'summary'
+  schemaType?: string
+  customSchemaJson?: string
   noIndex: boolean
   seoScore: number
   createdAt: Date
@@ -82,12 +105,15 @@ export interface BlogPostData {
   published: boolean
   focusKeyword: string
   secondaryKeywords: string
+  searchIntent?: SearchIntent
+  h1Heading?: string
   seoTitle: string
   seoDescription: string
   canonicalUrl: string
   ogTitle: string
   ogDescription: string
   ogImage: string
+  twitterCard?: 'summary_large_image' | 'summary'
   noIndex: boolean
   schemaType: string
   customSchemaJson: string

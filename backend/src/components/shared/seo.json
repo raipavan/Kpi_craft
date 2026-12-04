@@ -1,0 +1,86 @@
+{
+  "collectionName": "components_shared_seos",
+  "info": {
+    "displayName": "SEO & Schema",
+    "icon": "search",
+    "description": "Title tag, meta description, canonical URL, focus keyword & intent, H1 override, social sharing images, and JSON-LD schema options"
+  },
+  "attributes": {
+    "seoTitle": {
+      "type": "string",
+      "maxLength": 70
+    },
+    "seoDescription": {
+      "type": "text",
+      "maxLength": 160
+    },
+    "canonicalUrl": {
+      "type": "string"
+    },
+    "focusKeyword": {
+      "type": "string"
+    },
+    "secondaryKeywords": {
+      "type": "text"
+    },
+    "searchIntent": {
+      "type": "enumeration",
+      "enum": [
+        "informational",
+        "commercial",
+        "transactional",
+        "navigational"
+      ],
+      "default": "informational"
+    },
+    "h1Heading": {
+      "type": "string"
+    },
+    "ogTitle": {
+      "type": "string",
+      "maxLength": 70
+    },
+    "ogDescription": {
+      "type": "text",
+      "maxLength": 200
+    },
+    "ogImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "twitterCard": {
+      "type": "enumeration",
+      "enum": [
+        "summary_large_image",
+        "summary"
+      ],
+      "default": "summary_large_image"
+    },
+    "schemaType": {
+      "type": "enumeration",
+      "enum": [
+        "Article",
+        "BlogPosting",
+        "NewsArticle",
+        "Service",
+        "ProfessionalService",
+        "CaseStudy",
+        "WebPage",
+        "FAQPage",
+        "None"
+      ],
+      "default": "Article"
+    },
+    "customSchemaJson": {
+      "type": "json"
+    },
+    "noIndex": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

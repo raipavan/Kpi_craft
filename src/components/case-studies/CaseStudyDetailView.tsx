@@ -135,7 +135,7 @@ export function CaseStudyDetailView({
             Overview
           </Link>
 
-          <h1 className="mk-display mt-6">{study.clientName}</h1>
+          <h1 className="mk-display mt-6">{study.h1Heading || study.clientName}</h1>
           <p className="mk-case-subtitle">
             {study.category} <span aria-hidden>·</span> {study.year}
           </p>
