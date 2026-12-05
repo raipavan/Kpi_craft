@@ -1,6 +1,10 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { fetchGlobalSettings, FALLBACK_GLOBAL_SETTINGS } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
 
 const SERVICE_LINKS = [
   { label: 'SEO & AI search', href: '/services/seo' },
@@ -25,7 +29,10 @@ const PROOF = [
   { value: '48', label: 'Growth capabilities' },
 ]
 
-export function MFooter() {
+export function MFooter({ studioPhotoUrl }: { studioPhotoUrl?: string } = {}) {
+  const liveSettings = useStrapiData(fetchGlobalSettings, FALLBACK_GLOBAL_SETTINGS)
+  const resolvedStudioPhoto =
+    studioPhotoUrl || liveSettings.footerStudioPhoto || liveSettings.studioPhoto || '/images/hero-studio.jpg'
   return (
     <footer className="mk-footer" id="footer">
       <div className="mk-container mk-footer-cta">
@@ -133,7 +140,7 @@ export function MFooter() {
 
           <div className="mk-footer-office">
             <Image
-              src="/images/hero-studio.jpg"
+              src={resolvedStudioPhoto}
               alt="The KPI Kraft growth studio"
               width={1376}
               height={768}

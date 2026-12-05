@@ -7,6 +7,7 @@ import { ArrowLink, Rule, SectionShell, Tag } from '@/components/ui/SectionShell
 import { fetchBlogPostBySlug } from '@/lib/strapi'
 import { store, type BlogPostData } from '@/lib/data'
 import { ArrowLeft, ArrowUpRight, Clock, User } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 function getBlogPostHref(slug: string) {
@@ -385,6 +386,20 @@ export function BlogPostDetailView({
                   </div>
                 </div>
               </div>
+
+              {post.coverImage && (
+                <figure className="mt-10 overflow-hidden border border-line bg-paper-2">
+                  <Image
+                    src={post.coverImage}
+                    alt={post.title}
+                    width={1400}
+                    height={780}
+                    sizes="(min-width: 1024px) 960px, 94vw"
+                    className="h-auto w-full object-cover"
+                    priority
+                  />
+                </figure>
+              )}
 
               {contents.length > 1 && (
                 <nav

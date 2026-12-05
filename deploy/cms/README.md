@@ -49,7 +49,6 @@ The `setup.sh` script is idempotent and automatically handles:
 - Enabling UFW firewall (`22/tcp`, `80/tcp`, `443/tcp`)
 - Generating fresh cryptographic secrets into `deploy/cms/.env` (`chmod 600`)
 - Building & launching `postgres` + `strapi` containers (and `nginx` + Certbot TLS on shared hosts like `srv1901621`, or Caddy `--profile caddy` on clean hosts) with `restart: unless-stopped`
-- Scheduling a daily 02:30 UTC backup of PostgreSQL + `strapi_uploads` to `/var/backups/kpikraft-cms` (14-day retention) alongside Hostinger's Weekly VPS snapshot
 
 ---
 
@@ -77,7 +76,4 @@ cd /opt/kpikraft-cms/deploy/cms && docker compose logs -f strapi
 
 # Pull latest CMS updates & rebuild
 cd /opt/kpikraft-cms && git pull origin main && cd deploy/cms && docker compose up -d --build
-
-# Run a manual DB + media backup
-/usr/local/bin/backup-kpikraft-cms.sh
 ```

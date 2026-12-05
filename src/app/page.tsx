@@ -73,14 +73,14 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <Navbar />
+      <Navbar logoUrl={settings.brandLogo} />
 
       <main id="main">
-        <MHero studies={studies} h1Override={pageSeo.h1Heading} />
+        <MHero studies={studies} h1Override={pageSeo.h1Heading} heroTiles={settings.heroTiles} />
         <MIntro />
         <MWork studies={studies} />
         <MMethodology />
-        <MTechnology />
+        <MTechnology studioPhoto={settings.studioPhoto} />
         <MAiSearch />
         <MWhyKpi />
         <MVoice />
@@ -88,7 +88,7 @@ export default async function HomePage() {
         <MFaq faqs={faqs} />
       </main>
 
-      <Footer />
+      <Footer studioPhotoUrl={settings.footerStudioPhoto || settings.studioPhoto} />
     </div>
   )
 }

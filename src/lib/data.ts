@@ -56,6 +56,8 @@ export interface ServiceData {
   seoScore: number
   category: string
   image?: string
+  uploadedCoverImage?: string
+  galleryImages?: string[]
   /** Long-form body for the service brief page; falls back to `content`. */
   detail?: string
   /** Measured outcomes, kept separate from the deliverables in featuresJson. */
@@ -76,6 +78,8 @@ export interface CaseStudyData {
   coverStyle: string
   featured: boolean
   published: boolean
+  coverImage?: string
+  galleryImages?: string[]
   focusKeyword: string
   secondaryKeywords?: string
   searchIntent?: SearchIntent
@@ -105,6 +109,7 @@ export interface BlogPostData {
   authorName: string
   readTime: string
   published: boolean
+  coverImage?: string
   focusKeyword: string
   secondaryKeywords: string
   searchIntent?: SearchIntent

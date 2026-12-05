@@ -36,6 +36,13 @@ export function resolveMediaUrl(media?: StrapiMedia | null, fallback = ''): stri
   return url.startsWith('http') ? url : `${STRAPI_URL}${url}`
 }
 
+export function resolveMediaList(mediaList?: StrapiMedia[] | null): string[] {
+  if (!Array.isArray(mediaList)) return []
+  return mediaList
+    .map((m) => resolveMediaUrl(m, ''))
+    .filter((url): url is string => Boolean(url))
+}
+
 /**
  * Generic Strapi v5 REST fetcher.
  * Strapi v5 returns flat entries directly inside `json.data` (no v4 `.attributes` nesting).
@@ -92,6 +99,10 @@ export interface GlobalSettingEntry {
   titleTemplate: string
   defaultSeoDescription: string
   defaultOgImage: string
+  brandLogo: string
+  heroTiles: string[]
+  studioPhoto: string
+  footerStudioPhoto: string
   organizationSchema?: Record<string, unknown> | null
   socialLinks?: string[]
   seo?: {
@@ -109,32 +120,46 @@ export interface GlobalSettingEntry {
   }
 }
 
+export const FALLBACK_GLOBAL_SETTINGS: GlobalSettingEntry = {
+  agencyName: store.siteSettings.agencyName,
+  tagline: store.siteSettings.tagline,
+  contactEmail: store.siteSettings.contactEmail,
+  contactPhone: store.siteSettings.contactPhone,
+  address: store.siteSettings.address,
+  whatsappNumber: '919876543210',
+  googleRating: '4.9 / 5.0',
+  mediaMentions: ['FORBES', 'BLOOMBERG', 'TECHCRUNCH', 'ECONOMIC TIMES', 'AHREFS RADAR'],
+  siteUrl: process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com',
+  titleTemplate: store.siteSettings.titleTemplate,
+  defaultSeoDescription: store.siteSettings.tagline,
+  defaultOgImage: store.siteSettings.defaultOgImage,
+  brandLogo: '/images/logo.png',
+  heroTiles: [],
+  studioPhoto: '/images/hero-studio.jpg',
+  footerStudioPhoto: '/images/hero-studio.jpg',
+  organizationSchema: null,
+  socialLinks: [],
+  seo: undefined,
+}
+
 export async function fetchGlobalSettings(): Promise<GlobalSettingEntry> {
   const raw = await fetchStrapi<any>('/global-setting', {
     'populate[0]': 'defaultOgImage',
     'populate[1]': 'seo.ogImage',
+    'populate[2]': 'brandLogo',
+    'populate[3]': 'heroTiles',
+    'populate[4]': 'studioPhoto',
+    'populate[5]': 'footerStudioPhoto',
   })
   if (!raw) {
-    return {
-      agencyName: store.siteSettings.agencyName,
-      tagline: store.siteSettings.tagline,
-      contactEmail: store.siteSettings.contactEmail,
-      contactPhone: store.siteSettings.contactPhone,
-      address: store.siteSettings.address,
-      whatsappNumber: '919876543210',
-      googleRating: '4.9 / 5.0',
-      mediaMentions: ['FORBES', 'BLOOMBERG', 'TECHCRUNCH', 'ECONOMIC TIMES', 'AHREFS RADAR'],
-      siteUrl: process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com',
-      titleTemplate: store.siteSettings.titleTemplate,
-      defaultSeoDescription: store.siteSettings.tagline,
-      defaultOgImage: store.siteSettings.defaultOgImage,
-      organizationSchema: null,
-      socialLinks: [],
-      seo: undefined,
-    }
+    return FALLBACK_GLOBAL_SETTINGS
   }
 
   const defaultOgImage = resolveMediaUrl(raw.defaultOgImage, store.siteSettings.defaultOgImage)
+  const studioPhoto = resolveMediaUrl(raw.studioPhoto, '/images/hero-studio.jpg')
+  const footerStudioPhoto = resolveMediaUrl(raw.footerStudioPhoto, studioPhoto)
+  const brandLogo = resolveMediaUrl(raw.brandLogo, '/images/logo.png')
+  const heroTiles = resolveMediaList(raw.heroTiles)
   const rawSeo = raw.seo && typeof raw.seo === 'object' ? raw.seo : null
 
   return {
@@ -153,6 +178,10 @@ export async function fetchGlobalSettings(): Promise<GlobalSettingEntry> {
     titleTemplate: raw.titleTemplate || store.siteSettings.titleTemplate,
     defaultSeoDescription: raw.defaultSeoDescription || raw.tagline || store.siteSettings.tagline,
     defaultOgImage,
+    brandLogo,
+    heroTiles,
+    studioPhoto,
+    footerStudioPhoto,
     organizationSchema: raw.organizationSchema && typeof raw.organizationSchema === 'object' ? raw.organizationSchema : null,
     socialLinks: Array.isArray(raw.socialLinks) ? raw.socialLinks : [],
     seo: rawSeo
@@ -259,10 +288,9 @@ function mapSeoFields(entry: any, fallbackTitle: string, fallbackDescription: st
 
 function mapService(entry: any, idx = 0): ServiceData {
   const category = entry.category || 'Digital Marketing'
-  const image = resolveMediaUrl(
-    entry.coverImage,
-    pickServiceFallbackImage(entry.fallbackImageUrl, category)
-  )
+  const uploadedCoverImage = resolveMediaUrl(entry.coverImage, '')
+  const image = uploadedCoverImage || pickServiceFallbackImage(entry.fallbackImageUrl, category)
+  const galleryImages = resolveMediaList(entry.galleryImages)
   const seo = mapSeoFields(entry, entry.title, entry.shortDesc || '', image, 'Service')
   return {
     id: entry.documentId || String(entry.id || idx),
@@ -279,13 +307,16 @@ function mapService(entry: any, idx = 0): ServiceData {
     seoScore: 92,
     category,
     image,
+    uploadedCoverImage,
+    galleryImages,
   }
 }
 
 export async function fetchServicesList(): Promise<ServiceData[]> {
   const rawList = await fetchStrapi<any[]>('/services', {
     'populate[0]': 'coverImage',
-    'populate[1]': 'seo.ogImage',
+    'populate[1]': 'galleryImages',
+    'populate[2]': 'seo.ogImage',
     sort: 'order:asc',
   })
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -299,7 +330,8 @@ export async function fetchServiceBySlug(slug: string): Promise<ServiceData | nu
   const rawList = await fetchStrapi<any[]>('/services', {
     'filters[slug][$eq]': slug,
     'populate[0]': 'coverImage',
-    'populate[1]': 'seo.ogImage',
+    'populate[1]': 'galleryImages',
+    'populate[2]': 'seo.ogImage',
   })
   if (Array.isArray(rawList) && rawList.length > 0) {
     return mapService(rawList[0])
@@ -308,8 +340,9 @@ export async function fetchServiceBySlug(slug: string): Promise<ServiceData | nu
 }
 
 function mapCaseStudy(entry: any, idx = 0): CaseStudyData {
-  const image = resolveMediaUrl(entry.coverImage, '/images/hero-studio.jpg')
-  const seo = mapSeoFields(entry, entry.title, entry.summary || '', image, 'CaseStudy')
+  const coverImage = resolveMediaUrl(entry.coverImage, '')
+  const galleryImages = resolveMediaList(entry.galleryImages)
+  const seo = mapSeoFields(entry, entry.title, entry.summary || '', coverImage || '/images/hero-studio.jpg', 'CaseStudy')
   return {
     id: entry.documentId || String(entry.id || idx),
     slug: entry.slug,
@@ -327,6 +360,8 @@ function mapCaseStudy(entry: any, idx = 0): CaseStudyData {
     coverStyle: entry.coverStyle || 'dark-lime',
     featured: entry.featured ?? true,
     published: true,
+    coverImage,
+    galleryImages,
     ...seo,
     seoScore: 94,
     createdAt: entry.createdAt ? new Date(entry.createdAt) : new Date(),
@@ -336,7 +371,8 @@ function mapCaseStudy(entry: any, idx = 0): CaseStudyData {
 export async function fetchCaseStudies(): Promise<CaseStudyData[]> {
   const rawList = await fetchStrapi<any[]>('/case-studies', {
     'populate[0]': 'coverImage',
-    'populate[1]': 'seo.ogImage',
+    'populate[1]': 'galleryImages',
+    'populate[2]': 'seo.ogImage',
     sort: 'order:asc',
   })
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -349,7 +385,8 @@ export async function fetchCaseStudyBySlug(slug: string): Promise<CaseStudyData 
   const rawList = await fetchStrapi<any[]>('/case-studies', {
     'filters[slug][$eq]': slug,
     'populate[0]': 'coverImage',
-    'populate[1]': 'seo.ogImage',
+    'populate[1]': 'galleryImages',
+    'populate[2]': 'seo.ogImage',
   })
   if (Array.isArray(rawList) && rawList.length > 0) {
     return mapCaseStudy(rawList[0])
@@ -358,8 +395,8 @@ export async function fetchCaseStudyBySlug(slug: string): Promise<CaseStudyData 
 }
 
 function mapBlogPost(entry: any, idx = 0): BlogPostData {
-  const image = resolveMediaUrl(entry.coverImage, '/images/hero-studio.jpg')
-  const seo = mapSeoFields(entry, entry.title, entry.excerpt || '', image, 'Article')
+  const coverImage = resolveMediaUrl(entry.coverImage, '')
+  const seo = mapSeoFields(entry, entry.title, entry.excerpt || '', coverImage || '/images/hero-studio.jpg', 'Article')
   return {
     id: entry.documentId || String(entry.id || idx),
     slug: entry.slug,
@@ -370,6 +407,7 @@ function mapBlogPost(entry: any, idx = 0): BlogPostData {
     authorName: entry.authorName || 'Alex Rivera',
     readTime: entry.readTime || '6 min read',
     published: true,
+    coverImage,
     ...seo,
     seoScore: 95,
     createdAt: entry.createdAt ? new Date(entry.createdAt) : new Date(),

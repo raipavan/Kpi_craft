@@ -11,6 +11,7 @@ interface Study {
   title: string
   category: string
   resultsJson: string
+  coverImage?: string
 }
 
 const CLIENTS = [
@@ -135,7 +136,7 @@ export function MClients({ studies = [] }: { studies?: Study[] }) {
           <div className="mk-outcome-grid">
             {featured.map((study, index) => {
               const metric = firstMetric(study.resultsJson)
-              const image = IMAGES[index % IMAGES.length]
+              const image = study.coverImage || IMAGES[index % IMAGES.length]
 
               return (
                 <MReveal key={study.slug} delay={index * 70}>

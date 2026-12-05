@@ -14,6 +14,7 @@ interface WorkStudy {
   summary: string
   resultsJson: string
   coverStyle?: string
+  coverImage?: string
 }
 
 const COVER_IMAGES = [
@@ -124,7 +125,7 @@ export function MWork({ studies }: { studies: WorkStudy[] }) {
               >
                 <div className="mk-work-card-media">
                   <Image
-                    src={COVER_IMAGES[index % COVER_IMAGES.length]}
+                    src={study.coverImage || COVER_IMAGES[index % COVER_IMAGES.length]}
                     alt=""
                     fill
                     sizes="(min-width: 900px) 56vw, 80vw"

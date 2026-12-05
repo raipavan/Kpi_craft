@@ -7,6 +7,7 @@ import { store } from '@/lib/data'
 import { fetchBlogPosts } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
 import { ArrowUpRight, Clock } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 const INITIAL_POSTS = store.blogPosts.filter((p) => p.published)
@@ -163,6 +164,18 @@ export function BlogListView({ h1Override }: { h1Override?: string }) {
                       </div>
 
                       <div className="sm:col-span-8">
+                        {post.coverImage && (
+                          <div className="mb-5 aspect-[16/9] max-w-md overflow-hidden border border-line bg-paper-2">
+                            <Image
+                              src={post.coverImage}
+                              alt=""
+                              width={720}
+                              height={405}
+                              sizes="(min-width: 768px) 420px, 92vw"
+                              className="h-full w-full object-cover transition-transform duration-500 ease-editorial group-hover:scale-[1.02]"
+                            />
+                          </div>
+                        )}
                         <h3 className="t-display text-xl leading-snug transition-transform duration-300 ease-editorial group-hover:translate-x-1 sm:text-[1.625rem]">
                           {post.title}
                         </h3>

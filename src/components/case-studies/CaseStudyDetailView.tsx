@@ -117,12 +117,15 @@ export function CaseStudyDetailView({
     published.findIndex((cs) => cs.slug === study.slug),
     0
   )
-  const heroImage = IMAGES[position % IMAGES.length]
-  const gallery = [
-    IMAGES[(position + 1) % IMAGES.length],
-    IMAGES[(position + 2) % IMAGES.length],
-    IMAGES[(position + 3) % IMAGES.length],
-  ]
+  const heroImage = study.coverImage || IMAGES[position % IMAGES.length]
+  const gallery =
+    study.galleryImages && study.galleryImages.length > 0
+      ? study.galleryImages
+      : [
+          IMAGES[(position + 1) % IMAGES.length],
+          IMAGES[(position + 2) % IMAGES.length],
+          IMAGES[(position + 3) % IMAGES.length],
+        ]
   const palette = PALETTES[position % PALETTES.length]
   const nextStudy = published[(position + 1) % Math.max(published.length, 1)]
 
@@ -270,7 +273,7 @@ export function CaseStudyDetailView({
           <div className="mk-case-gallery">
             {gallery.map((image, index) => (
               <MReveal
-                key={image}
+                key={`${image}-${index}`}
                 delay={index * 70}
                 className={index === 0 ? 'is-wide' : ''}
               >

@@ -53,6 +53,14 @@
         "images"
       ]
     },
+    "galleryImages": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
     "coverStyle": {
       "type": "string",
       "default": "dark-lime"

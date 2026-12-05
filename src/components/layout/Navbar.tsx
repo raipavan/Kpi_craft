@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
 import { serviceHref, servicesByCategory } from '@/lib/services'
+import { fetchGlobalSettings, FALLBACK_GLOBAL_SETTINGS } from '@/lib/strapi'
+import { useStrapiData } from '@/lib/useStrapiData'
 
 const PRACTICE_AREAS = [
   { num: '01', label: 'Digital Marketing', href: '/services/digital-marketing' },
@@ -15,8 +17,10 @@ const PRACTICE_AREAS = [
   { num: '05', label: 'SEO', href: '/services/seo' },
 ].map((area) => ({ ...area, services: servicesByCategory(area.label) }))
 
-export function Navbar() {
+export function Navbar({ logoUrl }: { logoUrl?: string } = {}) {
   const pathname = usePathname() || '/'
+  const liveSettings = useStrapiData(fetchGlobalSettings, FALLBACK_GLOBAL_SETTINGS)
+  const resolvedLogo = logoUrl || liveSettings.brandLogo || '/images/logo.png'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileExpertiseOpen, setMobileExpertiseOpen] = useState(false)
   const [openPractice, setOpenPractice] = useState<string | null>(null)
@@ -119,7 +123,7 @@ export function Navbar() {
           <Link href="/" className="focus-ring group flex shrink-0 items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center border border-line bg-paper-2 p-1.5 transition-colors group-hover:border-signal-deep">
               <Image
-                src="/images/logo.png"
+                src={resolvedLogo}
                 alt="KPI Kraft logo"
                 width={22}
                 height={22}

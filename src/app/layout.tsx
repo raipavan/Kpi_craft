@@ -33,9 +33,9 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: [defaultSeo?.focusKeyword, defaultSeo?.secondaryKeywords].filter(Boolean).join(', ') || undefined,
     metadataBase: new URL(appUrl),
     icons: {
-      icon: '/images/logo.png',
-      shortcut: '/images/logo.png',
-      apple: '/images/logo.png',
+      icon: liveSettings.brandLogo || '/images/logo.png',
+      shortcut: liveSettings.brandLogo || '/images/logo.png',
+      apple: liveSettings.brandLogo || '/images/logo.png',
     },
     robots:
       defaultSeo?.noIndex || defaultSeo?.noFollow

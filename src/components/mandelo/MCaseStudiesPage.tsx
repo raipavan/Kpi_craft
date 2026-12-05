@@ -120,7 +120,7 @@ export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
             {shown.map((cs, index) => {
               const results = readResults(cs.resultsJson).slice(0, 2)
               const accent = ACCENTS[index % ACCENTS.length]
-              const image = IMAGES[index % IMAGES.length]
+              const image = cs.coverImage || IMAGES[index % IMAGES.length]
 
               return (
                 <MReveal key={cs.slug} delay={index * 60}>

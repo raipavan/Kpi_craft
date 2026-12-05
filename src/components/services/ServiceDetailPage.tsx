@@ -6,9 +6,9 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { MReveal } from '@/components/mandelo/MReveal'
 import { serviceHref, type PracticeGroup } from '@/lib/services'
-import { fetchServiceBySlug } from '@/lib/strapi'
+import { fetchCaseStudies, fetchServiceBySlug } from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
-import { store, type ServiceData } from '@/lib/data'
+import { store, type CaseStudyData, type ServiceData } from '@/lib/data'
 
 const parseFeatures = (featuresJson: string): string[] => {
   try {
@@ -70,20 +70,27 @@ export function ServiceDetailPage({
   service,
   group,
   siblings,
+  caseStudies,
 }: {
   service: ServiceData
   group: PracticeGroup
   siblings: ServiceData[]
+  caseStudies?: CaseStudyData[]
 }) {
   const loadLive = useCallback(() => fetchServiceBySlug(service.slug), [service.slug])
   const live = useStrapiData<ServiceData | null>(loadLive, service) ?? service
+  const initialStudies = caseStudies ?? store.caseStudies.filter((cs) => cs.published)
+  const liveStudies = useStrapiData<CaseStudyData[]>(fetchCaseStudies, initialStudies)
 
   const features = parseFeatures(live.featuresJson)
   const outcomes = live.outcomes ?? []
   const body = live.detail || live.content
-  const [heroImage, featureImage, outcomeImage] = imageSet(live)
+  const [bankHero, bankFeature, bankOutcome] = imageSet(live)
+  const heroImage = live.uploadedCoverImage || bankHero
+  const featureImage = live.galleryImages?.[0] || bankFeature
+  const outcomeImage = live.galleryImages?.[1] || bankOutcome
 
-  const published = store.caseStudies.filter((cs) => cs.published)
+  const published = liveStudies.filter((cs) => cs.published)
   const proof = published.length
     ? [published[(live.order + 1) % published.length], published[(live.order + 3) % published.length]]
     : []
@@ -358,9 +365,10 @@ export function ServiceDetailPage({
                     <div className="mk-svc-proof-media">
                       <Image
                         src={
-                          index === 0
+                          study.coverImage ||
+                          (index === 0
                             ? featureImage
-                            : CASE_IMAGES[study.category] ?? IMAGE_BANK[study.category]?.[0] ?? heroImage
+                            : CASE_IMAGES[study.category] ?? IMAGE_BANK[study.category]?.[0] ?? heroImage)
                         }
                         alt=""
                         fill
@@ -409,9 +417,11 @@ export function ServiceDetailPage({
 
             <div className="mk-svc-siblings">
               {siblings.map((sibling, index) => {
-                const thumb = (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES)[
-                  index % (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES).length
-                ]
+                const thumb =
+                  sibling.uploadedCoverImage ||
+                  (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES)[
+                    index % (IMAGE_BANK[sibling.category] ?? FALLBACK_IMAGES).length
+                  ]
                 return (
                   <MReveal key={sibling.slug} delay={index * 60}>
                     <Link href={serviceHref(sibling)} className="mk-svc-sibling">

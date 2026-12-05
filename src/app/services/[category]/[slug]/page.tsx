@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { fetchRedirectByPath, fetchServiceBySlug } from '@/lib/strapi'
+import { fetchCaseStudies, fetchRedirectByPath, fetchServiceBySlug, fetchServicesList } from '@/lib/strapi'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
@@ -56,8 +56,23 @@ export default async function ServiceDetailRoute({
     notFound()
   }
 
-  const liveService = await fetchServiceBySlug(slug)
-  const seoSource = liveService || service
+  const [liveService, allStudies, allServices] = await Promise.all([
+    fetchServiceBySlug(slug),
+    fetchCaseStudies(),
+    fetchServicesList(),
+  ])
+  const mergedService = liveService
+    ? {
+        ...service,
+        ...liveService,
+        detail: liveService.detail || service.detail,
+        outcomes:
+          liveService.outcomes && liveService.outcomes.length > 0
+            ? liveService.outcomes
+            : service.outcomes,
+      }
+    : service
+  const seoSource = mergedService
   const jsonLd = buildSchemaJsonLd({
     schemaType: seoSource.schemaType || 'Service',
     customSchemaJson: seoSource.customSchemaJson,
@@ -68,7 +83,11 @@ export default async function ServiceDetailRoute({
     keywords: [seoSource.focusKeyword, seoSource.secondaryKeywords].filter(Boolean).join(', '),
   })
 
-  const siblings = servicesByCategory(group.category).filter((s) => s.slug !== service.slug)
+  const liveSiblings = allServices.filter((s) => s.category === group.category && s.slug !== service.slug)
+  const siblings =
+    liveSiblings.length > 0
+      ? liveSiblings
+      : servicesByCategory(group.category).filter((s) => s.slug !== service.slug)
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink-700">
@@ -80,7 +99,12 @@ export default async function ServiceDetailRoute({
       )}
       <Navbar />
       <main id="main" className="flex-1">
-        <ServiceDetailPage service={service} group={group} siblings={siblings} />
+        <ServiceDetailPage
+          service={mergedService}
+          group={group}
+          siblings={siblings}
+          caseStudies={allStudies}
+        />
       </main>
       <Footer />
     </div>

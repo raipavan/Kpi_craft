@@ -8,6 +8,7 @@ interface Study {
   slug: string
   clientName: string
   category: string
+  coverImage?: string
 }
 
 const TILE_IMAGES = [
@@ -21,7 +22,15 @@ const TILE_IMAGES = [
 
 const TILE_CLASSES = ['mk-tile-1', 'mk-tile-2', 'mk-tile-3', 'mk-tile-4', 'mk-tile-5', 'mk-tile-6']
 
-export function MHero({ studies = [], h1Override }: { studies?: Study[]; h1Override?: string }) {
+export function MHero({
+  studies = [],
+  h1Override,
+  heroTiles = [],
+}: {
+  studies?: Study[]
+  h1Override?: string
+  heroTiles?: string[]
+}) {
   const heroRef = useRef<HTMLElement | null>(null)
   const [ready, setReady] = useState(false)
 
@@ -75,10 +84,11 @@ export function MHero({ studies = [], h1Override }: { studies?: Study[]; h1Overr
       <div className="mk-hero-tiles">
         {TILE_IMAGES.map((src, index) => {
           const study = studies[index]
+          const tileSrc = heroTiles[index] || study?.coverImage || src
           const tile = (
             <>
               <Image
-                src={src}
+                src={tileSrc}
                 alt={study ? `${study.clientName} case study` : 'KPI Kraft growth work'}
                 width={420}
                 height={520}

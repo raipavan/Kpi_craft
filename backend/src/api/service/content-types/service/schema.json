@@ -57,6 +57,14 @@
         "images"
       ]
     },
+    "galleryImages": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
     "fallbackImageUrl": {
       "type": "string"
     },
