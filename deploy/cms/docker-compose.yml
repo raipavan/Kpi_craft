@@ -31,6 +31,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=1024"
       HOST: 0.0.0.0
       PORT: 1337
       PUBLIC_URL: ${PUBLIC_URL:-https://cms.kpikraft.com}
@@ -51,13 +52,14 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
     volumes:
       - strapi_uploads:/opt/app/public/uploads
-    expose:
-      - "1337"
+    ports:
+      - "127.0.0.1:${STRAPI_PORT:-1337}:1337"
     networks:
       - cms_internal
 
   caddy:
     image: caddy:2-alpine
+    profiles: ["caddy"]
     container_name: kpikraft-cms-caddy
     restart: unless-stopped
     depends_on:

@@ -25,9 +25,9 @@ This directory contains an isolated Docker Compose stack (`kpikraft-cms`) that r
 
 ```text
 Internet (HTTPS :443 / :80)
-   └─► Caddy 2 (kpikraft-cms-caddy) [TLS auto-managed for cms.kpikraft.com]
-         └─► Strapi v5 (kpikraft-cms-strapi, port 1337 internal only)
-               ├─► PostgreSQL 16 (kpikraft-cms-postgres, port 5432 internal only)
+   └─► Host Nginx + Certbot (or optional Caddy 2 profile) [TLS for cms.kpikraft.com]
+         └─► Strapi v5 Container (kpikraft-cms-strapi, bound to 127.0.0.1:1337)
+               ├─► PostgreSQL 16 Container (kpikraft-cms-postgres, internal network only)
                └─► Persistent Volume: strapi_uploads (/opt/app/public/uploads)
 ```
 
@@ -48,7 +48,7 @@ The `setup.sh` script is idempotent and automatically handles:
 - Installing Docker Engine & Docker Compose plugin on Ubuntu 24.04 LTS
 - Enabling UFW firewall (`22/tcp`, `80/tcp`, `443/tcp`)
 - Generating fresh cryptographic secrets into `deploy/cms/.env` (`chmod 600`)
-- Building & launching `postgres`, `strapi`, and `caddy` with `restart: unless-stopped`
+- Building & launching `postgres` + `strapi` containers (and `nginx` + Certbot TLS on shared hosts like `srv1901621`, or Caddy `--profile caddy` on clean hosts) with `restart: unless-stopped`
 - Scheduling a daily 02:30 UTC backup of PostgreSQL + `strapi_uploads` to `/var/backups/kpikraft-cms` (14-day retention) alongside Hostinger's Weekly VPS snapshot
 
 ---

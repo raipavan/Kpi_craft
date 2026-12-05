@@ -14,6 +14,7 @@ RUN npm ci
 COPY . .
 
 ENV NODE_ENV=production
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 # Build-time placeholders only so `strapi build` compiles the admin bundle without baking real secrets
 RUN APP_KEYS="build-key-1,build-key-2" \
   API_TOKEN_SALT="build-api-token-salt" \
@@ -29,6 +30,7 @@ FROM node:22-bookworm-slim AS runner
 
 WORKDIR /opt/app
 ENV NODE_ENV=production
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 
 COPY --from=builder --chown=node:node /opt/app/package.json ./package.json
 COPY --from=builder --chown=node:node /opt/app/package-lock.json ./package-lock.json
