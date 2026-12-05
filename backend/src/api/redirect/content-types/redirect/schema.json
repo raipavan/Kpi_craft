@@ -1,0 +1,32 @@
+{
+  "kind": "collectionType",
+  "collectionName": "redirects",
+  "info": {
+    "singularName": "redirect",
+    "pluralName": "redirects",
+    "displayName": "URL Redirect",
+    "description": "Automatic and manual 301/302 URL redirects when entry slugs change"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "fromPath": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "toPath": {
+      "type": "string",
+      "required": true
+    },
+    "statusCode": {
+      "type": "integer",
+      "default": 301
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

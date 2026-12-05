@@ -14,6 +14,9 @@ const PUBLIC_PERMISSIONS = [
   'api::pricing-plan.pricing-plan.findOne',
   'api::testimonial.testimonial.find',
   'api::faq-item.faq-item.find',
+  'api::page-seo.page-seo.find',
+  'api::page-seo.page-seo.findOne',
+  'api::redirect.redirect.find',
   // Form Submission Collection Type — CREATE ONLY (never find/findOne)
   'api::contact-message.contact-message.create',
 ];
@@ -637,8 +640,6 @@ const INITIAL_BLOG_POSTS = [
     category: 'SEO & Organic Growth',
     authorName: 'Alex Rivera',
     readTime: '7 min read',
-    seoTitle: 'Google AI Overviews SEO Playbook for 2026 | KPI Kraft',
-    seoDescription: 'Master Google AI Overviews, Perplexity citations, and entity-first technical SEO.',
     seo: {
       seoTitle: 'Google AI Overviews SEO Playbook for 2026 | KPI Kraft',
       seoDescription: 'Master Google AI Overviews, Perplexity citations, and entity-first technical SEO.',
@@ -657,8 +658,6 @@ const INITIAL_BLOG_POSTS = [
     category: 'UI/UX & Design',
     authorName: 'Elena Rostova',
     readTime: '5 min read',
-    seoTitle: 'Why Bento Grid UI Layouts Convert 42% Better | KPI Kraft',
-    seoDescription: 'Discover the cognitive psychology and conversion proof behind modern bento grid layouts.',
     seo: {
       seoTitle: 'Why Bento Grid UI Layouts Convert 42% Better | KPI Kraft',
       seoDescription: 'Discover the cognitive psychology and conversion proof behind modern bento grid layouts.',
@@ -677,8 +676,6 @@ const INITIAL_BLOG_POSTS = [
     category: 'Performance Marketing',
     authorName: 'Marcus Vance',
     readTime: '6 min read',
-    seoTitle: 'Scaling ROAS with First-Party Data & Server-Side CAPI | KPI Kraft',
-    seoDescription: 'Recover lost attribution signals and boost paid media ROAS using server-side CAPI.',
     seo: {
       seoTitle: 'Scaling ROAS with First-Party Data & Server-Side CAPI | KPI Kraft',
       seoDescription: 'Recover lost attribution signals and boost paid media ROAS using server-side CAPI.',
@@ -697,8 +694,6 @@ const INITIAL_BLOG_POSTS = [
     category: 'Technical SEO',
     authorName: 'Alex Rivera',
     readTime: '6 min read',
-    seoTitle: 'Next.js Technical SEO Checklist for 2026 | KPI Kraft',
-    seoDescription: 'A complete technical guide to sitemaps, JSON-LD schema, and Core Web Vitals in Next.js.',
     seo: {
       seoTitle: 'Next.js Technical SEO Checklist for 2026 | KPI Kraft',
       seoDescription: 'A complete technical guide to sitemaps, JSON-LD schema, and Core Web Vitals in Next.js.',
@@ -833,6 +828,218 @@ const INITIAL_FAQS = [
   },
 ];
 
+const INITIAL_PAGE_SEOS = [
+  {
+    pageKey: 'home',
+    pageLabel: 'Home Page',
+    seo: {
+      seoTitle: 'KPI Kraft | Digital Marketing & Technical AI SEO Agency',
+      seoDescription: 'Scale pipeline with technical & generative AI SEO, conversion-focused Next.js engineering, and algorithmic paid acquisition by KPI Kraft.',
+      canonicalUrl: 'https://kpikraft.com',
+      focusKeyword: 'digital marketing agency',
+      secondaryKeywords: 'technical seo, generative ai seo, geo, cro, paid media, bengaluru',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'KPI Kraft | Design. Develop. Dominate the Digital Space.',
+      ogDescription: 'Full-funnel digital marketing, technical AI SEO, and measurable revenue engineering.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'LocalBusiness',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services',
+    pageLabel: 'Services Hub (/services)',
+    seo: {
+      seoTitle: 'Growth Services: SEO, Paid Media & CRO',
+      seoDescription: 'Five specialized practices connected into one accountable senior growth pod: Technical SEO, Digital Marketing, Brand Performance, Social, and Consulting.',
+      canonicalUrl: 'https://kpikraft.com/services',
+      focusKeyword: 'digital marketing services',
+      secondaryKeywords: 'seo services, cro agency, paid media management, growth consulting',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'KPI Kraft Services — Five Practices, One Accountable Growth Pod',
+      ogDescription: 'Explore SEO, performance media, CRO, social media, and digital consulting.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Service',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'case-studies',
+    pageLabel: 'Case Studies Index (/case-studies)',
+    seo: {
+      seoTitle: 'Verified Client Case Studies & Revenue Results',
+      seoDescription: 'See how KPI Kraft scales organic search traffic, lowers CAC, and captures AI Overview citations with audited pipeline and ROAS proof.',
+      canonicalUrl: 'https://kpikraft.com/case-studies',
+      focusKeyword: 'digital marketing case studies',
+      secondaryKeywords: 'seo results, roas case studies, conversion lift proof',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'KPI Kraft Case Studies — Growth Proof, Measured End to End',
+      ogDescription: 'Audited organic, paid media, and CRO results across fintech, healthcare, and SaaS.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'WebPage',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'blog',
+    pageLabel: 'Blog & Research Journal (/blog)',
+    seo: {
+      seoTitle: 'SEO & Growth Engineering Playbooks',
+      seoDescription: 'Tactical engineering notes on Google AI Overviews, Generative Engine Optimization, server-side CAPI tracking, and Next.js technical SEO.',
+      canonicalUrl: 'https://kpikraft.com/blog',
+      focusKeyword: 'seo and growth engineering blog',
+      secondaryKeywords: 'ai overviews playbook, technical seo notes, paid attribution',
+      searchIntent: 'informational',
+      h1Heading: '',
+      ogTitle: 'KPI Kraft Journal — Search & Growth Engineering Notes',
+      ogDescription: 'Documented frameworks and measurable experiments written by senior strategists.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'WebPage',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'pricing',
+    pageLabel: 'Pricing & Retainers (/pricing)',
+    seo: {
+      seoTitle: 'Transparent Growth Retainer Pricing',
+      seoDescription: 'Flat monthly digital marketing and SEO retainers with dedicated senior growth pods, 30-day flexibility, and 15% quarterly savings.',
+      canonicalUrl: 'https://kpikraft.com/pricing',
+      focusKeyword: 'digital marketing retainer pricing',
+      secondaryKeywords: 'seo agency pricing, growth pod packages, quarterly retainer',
+      searchIntent: 'transactional',
+      h1Heading: '',
+      ogTitle: 'KPI Kraft Pricing — Predictable Retainers for Measurable Revenue',
+      ogDescription: 'Compare Growth Starter, Scale Engine, and Enterprise Dedicated retainers.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Service',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'contact',
+    pageLabel: 'Contact & Free Growth Audit (/contact)',
+    seo: {
+      seoTitle: 'Book Your Free 4D Growth & SEO Audit',
+      seoDescription: 'Request a 48-hour video teardown of your Google AI Overview visibility, technical SEO crawl health, ad waste, and funnel conversion gaps.',
+      canonicalUrl: 'https://kpikraft.com/contact',
+      focusKeyword: 'free seo and growth audit',
+      secondaryKeywords: 'contact kpi kraft, digital marketing audit bengaluru',
+      searchIntent: 'transactional',
+      h1Heading: '',
+      ogTitle: 'Claim Your Free KPI & SEO Audit | KPI Kraft',
+      ogDescription: 'Bespoke 48-hour growth audit by a Principal Growth Engineer.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'LocalBusiness',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services-seo',
+    pageLabel: 'Practice: SEO (/services/seo)',
+    seo: {
+      seoTitle: 'Technical & Generative AI SEO Practice',
+      seoDescription: 'Dominate traditional search and LLM citations across Google AI Overviews, ChatGPT, and Perplexity with enterprise technical SEO.',
+      canonicalUrl: 'https://kpikraft.com/services/seo',
+      focusKeyword: 'technical ai seo agency',
+      secondaryKeywords: 'generative engine optimization, ecommerce seo, local seo, seo audit',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'Technical & AI Search Practice | KPI Kraft',
+      ogDescription: 'Built for blue links and generative AI answers alike.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Service',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services-digital-marketing',
+    pageLabel: 'Practice: Digital Marketing (/services/digital-marketing)',
+    seo: {
+      seoTitle: 'Digital Marketing & CRO Practice',
+      seoDescription: 'Full-funnel digital marketing connecting paid acquisition, email lifecycle flows, and high-converting bento web engineering.',
+      canonicalUrl: 'https://kpikraft.com/services/digital-marketing',
+      focusKeyword: 'full funnel digital marketing',
+      secondaryKeywords: 'cro agency, bento web design, demand generation, b2b marketing',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'Digital Marketing Practice | KPI Kraft',
+      ogDescription: 'Full-funnel demand capture, CRO experiments, and pipeline engineering.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Service',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services-brand-performance',
+    pageLabel: 'Practice: Brand Performance (/services/brand-performance)',
+    seo: {
+      seoTitle: 'Brand Performance & ROAS Paid Media Practice',
+      seoDescription: 'Algorithmic bidding, Meta CAPI server-side tracking, and brand authority systems built for repeatable, low-CAC revenue scaling.',
+      canonicalUrl: 'https://kpikraft.com/services/brand-performance',
+      focusKeyword: 'brand performance marketing',
+      secondaryKeywords: 'google ads agency, meta capi, youtube ads, linkedin abm',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'Brand Performance Practice | KPI Kraft',
+      ogDescription: 'Paid search, CAPI attribution, and brand conversion creative.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'ProfessionalService',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services-social-media-marketing',
+    pageLabel: 'Practice: Social Media Marketing (/services/social-media-marketing)',
+    seo: {
+      seoTitle: 'Social Media & Short-Form Pipeline Practice',
+      seoDescription: 'Turn LinkedIn, Instagram Reels, YouTube, and executive thought leadership into measurable demand and inbound sales conversations.',
+      canonicalUrl: 'https://kpikraft.com/services/social-media-marketing',
+      focusKeyword: 'social media marketing agency',
+      secondaryKeywords: 'linkedin marketing, instagram reels growth, youtube video seo',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'Social Media Marketing Practice | KPI Kraft',
+      ogDescription: 'Editorial-grade social distribution built for pipeline attribution.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'Service',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+  {
+    pageKey: 'services-consulting',
+    pageLabel: 'Practice: Consulting (/services/consulting)',
+    seo: {
+      seoTitle: 'Digital Marketing & GA4 Attribution Consulting',
+      seoDescription: 'Principal growth advisory, server-side GA4 attribution architecture, ad waste audits, and quarterly board-level roadmaps.',
+      canonicalUrl: 'https://kpikraft.com/services/consulting',
+      focusKeyword: 'digital marketing consulting',
+      secondaryKeywords: 'ga4 consulting, attribution advisory, cmo growth strategy',
+      searchIntent: 'commercial',
+      h1Heading: '',
+      ogTitle: 'Growth & Analytics Consulting Practice | KPI Kraft',
+      ogDescription: 'Senior advisory for attribution, MarTech, and multi-market expansion.',
+      twitterCard: 'summary_large_image',
+      schemaType: 'ProfessionalService',
+      noIndex: false,
+      noFollow: false,
+    },
+  },
+];
+
 async function configurePublicPermissions(strapi) {
   const publicRole = await strapi.db.query('plugin::users-permissions.role').findOne({
     where: { type: 'public' },
@@ -894,6 +1101,26 @@ async function seedSingleIfEmpty(strapi, uid, data) {
   strapi.log.info(`[KPI Kraft Seed] Seeded published single type ${uid}`);
 }
 
+async function seedPageSeos(strapi, items) {
+  const existing = await strapi.documents('api::page-seo.page-seo').findMany({ limit: 100 });
+  const existingKeys = new Set((existing || []).map((e) => e.pageKey));
+  let added = 0;
+
+  for (const item of items) {
+    if (!existingKeys.has(item.pageKey)) {
+      await strapi.documents('api::page-seo.page-seo').create({
+        data: item,
+        status: 'published',
+      });
+      added++;
+    }
+  }
+
+  if (added > 0) {
+    strapi.log.info(`[KPI Kraft Seed] Seeded ${added} published page-seo entries`);
+  }
+}
+
 module.exports = {
   register(/* { strapi } */) {},
 
@@ -912,7 +1139,33 @@ module.exports = {
         siteUrl: 'https://kpikraft.com',
         titleTemplate: '%s | KPI Kraft',
         defaultSeoDescription: 'Performance digital marketing, technical & generative AI SEO, and conversion-focused web engineering.',
+        organizationSchema: {
+          '@context': 'https://schema.org',
+          '@type': 'ProfessionalService',
+          name: 'KPI Kraft',
+          url: 'https://kpikraft.com',
+          email: 'info@kpikraft.com',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: '8th main, 13 th A Cross, Judical Layout, GKVK Post',
+            addressLocality: 'Bengaluru',
+            postalCode: '560065',
+            addressCountry: 'IN',
+          },
+        },
+        seo: {
+          seoTitle: 'KPI Kraft | Digital Marketing & Technical AI SEO Agency',
+          seoDescription: 'Performance digital marketing, technical & generative AI SEO, and conversion-focused web engineering.',
+          canonicalUrl: 'https://kpikraft.com',
+          focusKeyword: 'digital marketing agency',
+          searchIntent: 'commercial',
+          twitterCard: 'summary_large_image',
+          schemaType: 'Organization',
+          noIndex: false,
+          noFollow: false,
+        },
       });
+      await seedPageSeos(strapi, INITIAL_PAGE_SEOS);
       await seedCollectionIfEmpty(strapi, 'api::service.service', INITIAL_SERVICES);
       await seedCollectionIfEmpty(strapi, 'api::case-study.case-study', INITIAL_CASE_STUDIES);
       await seedCollectionIfEmpty(strapi, 'api::blog-post.blog-post', INITIAL_BLOG_POSTS);

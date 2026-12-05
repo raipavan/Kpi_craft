@@ -1,5 +1,9 @@
 'use strict';
 
-const { createSingleH1Lifecycles } = require('../../../../utils/heading-hierarchy');
+const { createSeoLifecycles } = require('../../../../utils/seo-validation');
 
-module.exports = createSingleH1Lifecycles(['challenge', 'solution']);
+module.exports = createSeoLifecycles({
+  uid: 'api::case-study.case-study',
+  bodyFields: ['challenge', 'solution'],
+  routePrefix: '/case-studies',
+});

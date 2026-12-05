@@ -164,10 +164,12 @@ export function ServicesInteractivePage({
   services,
   selectedCategory,
   setSelectedCategory,
+  h1Override,
 }: {
   services: ServiceItem[]
   selectedCategory: string
   setSelectedCategory: React.Dispatch<React.SetStateAction<string>>
+  h1Override?: string
 }) {
   const liveServices = useStrapiData<ServiceItem[]>(fetchServicesList, services)
   const [carouselIndex, setCarouselIndex] = useState(0)
@@ -230,7 +232,13 @@ export function ServicesInteractivePage({
               <span aria-hidden className="rule-draw mt-6 block h-[2px] w-16 origin-left bg-signal" />
 
               <h1 className="t-display mt-8 text-[2.5rem] leading-[0.98] sm:text-[3.75rem] lg:text-[4.5rem]">
-                {heroMeta.headline} <span className="t-editorial text-ink-500">{heroMeta.accent}</span>
+                {h1Override ? (
+                  h1Override
+                ) : (
+                  <>
+                    {heroMeta.headline} <span className="t-editorial text-ink-500">{heroMeta.accent}</span>
+                  </>
+                )}
               </h1>
 
               <p className="t-body mt-6 text-base">{heroMeta.description}</p>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { fetchBlogPostBySlug } from '@/lib/strapi'
-import { notFound } from 'next/navigation'
+import { fetchBlogPostBySlug, fetchRedirectByPath } from '@/lib/strapi'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { BlogPostDetailView } from '@/components/blog/BlogPostDetailView'
 import { buildPageMetadata, buildSchemaJsonLd } from '@/lib/seo/schema'
 
@@ -29,6 +29,7 @@ export async function generateMetadata({
     ogImage: post.ogImage,
     twitterCard: post.twitterCard,
     noIndex: post.noIndex,
+    noFollow: post.noFollow,
     ogType: 'article',
   })
 }
@@ -40,7 +41,11 @@ export default async function BlogPostDetailPage({
 }) {
   const { slug } = await params
   const post = await fetchBlogPostBySlug(slug)
-  if (!post) notFound()
+  if (!post) {
+    const redir = await fetchRedirectByPath(`/blog/${slug}`)
+    if (redir) permanentRedirect(redir.toPath)
+    notFound()
+  }
 
   const jsonLd = buildSchemaJsonLd({
     schemaType: post.schemaType || 'Article',

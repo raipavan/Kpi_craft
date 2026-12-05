@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { fetchCaseStudyBySlug } from '@/lib/strapi'
-import { notFound } from 'next/navigation'
+import { fetchCaseStudyBySlug, fetchRedirectByPath } from '@/lib/strapi'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { CaseStudyDetailView } from '@/components/case-studies/CaseStudyDetailView'
 import { buildPageMetadata, buildSchemaJsonLd } from '@/lib/seo/schema'
 
@@ -29,6 +29,7 @@ export async function generateMetadata({
     ogImage: study.ogImage,
     twitterCard: study.twitterCard,
     noIndex: study.noIndex,
+    noFollow: study.noFollow,
     ogType: 'article',
   })
 }
@@ -40,7 +41,11 @@ export default async function CaseStudyDetailPage({
 }) {
   const { slug } = await params
   const study = await fetchCaseStudyBySlug(slug)
-  if (!study) notFound()
+  if (!study) {
+    const redir = await fetchRedirectByPath(`/case-studies/${slug}`)
+    if (redir) permanentRedirect(redir.toPath)
+    notFound()
+  }
 
   const jsonLd = buildSchemaJsonLd({
     schemaType: study.schemaType || 'CaseStudy',

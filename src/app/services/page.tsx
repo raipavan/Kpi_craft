@@ -1,27 +1,73 @@
+import type { Metadata } from 'next'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { MServicesPage } from '@/components/mandelo/MServicesPage'
-import { store } from '@/lib/data'
 import { practiceGroups } from '@/lib/services'
+import { fetchFaqs, fetchGlobalSettings, fetchPageSeo, fetchServicesList } from '@/lib/strapi'
+import { buildPageMetadata, buildSchemaJsonLd } from '@/lib/seo/schema'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'Services — five practices, one accountable growth pod',
-  description:
-    'SEO, digital marketing, brand performance, social media and consulting — connected into one growth system by KPI Kraft.',
+export async function generateMetadata(): Promise<Metadata> {
+  const [pageSeo, settings] = await Promise.all([
+    fetchPageSeo('services'),
+    fetchGlobalSettings(),
+  ])
+
+  return buildPageMetadata({
+    title: pageSeo.seoTitle,
+    description: pageSeo.seoDescription,
+    path: '/services',
+    seoTitle: pageSeo.seoTitle,
+    seoDescription: pageSeo.seoDescription,
+    canonicalUrl: pageSeo.canonicalUrl,
+    focusKeyword: pageSeo.focusKeyword,
+    secondaryKeywords: pageSeo.secondaryKeywords,
+    ogTitle: pageSeo.ogTitle,
+    ogDescription: pageSeo.ogDescription,
+    ogImage: pageSeo.ogImage || settings.defaultOgImage,
+    twitterCard: pageSeo.twitterCard,
+    noIndex: pageSeo.noIndex,
+    noFollow: pageSeo.noFollow,
+    agencyName: settings.agencyName,
+  })
 }
 
-/** Static fallback so the page is fully populated before Strapi answers. */
-const allServices = store.services.filter((s) => s.published).sort((a, b) => a.order - b.order)
-const faqs = store.faqs.filter((f) => f.published).sort((a, b) => a.order - b.order)
+export default async function ServicesPage() {
+  const [allServices, faqs, pageSeo, settings] = await Promise.all([
+    fetchServicesList(),
+    fetchFaqs(),
+    fetchPageSeo('services'),
+    fetchGlobalSettings(),
+  ])
 
-export default function ServicesPage() {
+  const jsonLd = buildSchemaJsonLd({
+    schemaType: pageSeo.schemaType,
+    customSchemaJson: pageSeo.customSchemaJson,
+    title: pageSeo.seoTitle,
+    description: pageSeo.seoDescription,
+    url: pageSeo.canonicalUrl || '/services',
+    image: pageSeo.ogImage || settings.defaultOgImage,
+    agencyName: settings.agencyName,
+    faqs,
+  })
+
   return (
     <div className="flex min-h-screen flex-col bg-mandelo-cream text-ink-700">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
       <Navbar />
       <main id="main" className="flex-1">
-        <MServicesPage services={allServices} groups={practiceGroups()} faqs={faqs} />
+        <MServicesPage
+          services={allServices}
+          groups={practiceGroups()}
+          faqs={faqs}
+          h1Override={pageSeo.h1Heading}
+        />
       </main>
       <Footer />
     </div>

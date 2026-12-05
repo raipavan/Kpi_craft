@@ -1,5 +1,9 @@
 'use strict';
 
-const { createSingleH1Lifecycles } = require('../../../../utils/heading-hierarchy');
+const { createSeoLifecycles } = require('../../../../utils/seo-validation');
 
-module.exports = createSingleH1Lifecycles(['content']);
+module.exports = createSeoLifecycles({
+  uid: 'api::service.service',
+  bodyFields: ['content'],
+  routePrefix: null,
+});

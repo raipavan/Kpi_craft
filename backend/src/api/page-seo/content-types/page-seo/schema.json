@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "page_seos",
+  "info": {
+    "singularName": "page-seo",
+    "pluralName": "page-seos",
+    "displayName": "Page SEO",
+    "description": "Manage focus keyword, meta tags, single H1 override, social images, and schema markup for core site pages"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "pageKey": {
+      "type": "enumeration",
+      "enum": [
+        "home",
+        "services",
+        "case-studies",
+        "blog",
+        "pricing",
+        "contact",
+        "services-seo",
+        "services-digital-marketing",
+        "services-brand-performance",
+        "services-social-media-marketing",
+        "services-consulting"
+      ],
+      "required": true,
+      "unique": true
+    },
+    "pageLabel": {
+      "type": "string",
+      "required": true
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo",
+      "required": true
+    }
+  }
+}

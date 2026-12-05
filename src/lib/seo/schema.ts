@@ -1,5 +1,13 @@
 import type { Metadata } from 'next'
 
+const BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com').replace(/\/$/, '')
+
+function toAbsoluteUrl(value?: string): string | undefined {
+  if (!value) return undefined
+  if (value.startsWith('http://') || value.startsWith('https://')) return value
+  return `${BASE_URL}${value.startsWith('/') ? value : `/${value}`}`
+}
+
 export interface SeoMetadataInput {
   title: string
   description: string
@@ -14,6 +22,7 @@ export interface SeoMetadataInput {
   ogImage?: string
   twitterCard?: 'summary_large_image' | 'summary'
   noIndex?: boolean
+  noFollow?: boolean
   ogType?: 'website' | 'article'
   agencyName?: string
 }
@@ -35,20 +44,24 @@ export function buildPageMetadata(input: SeoMetadataInput): Metadata {
     .join(', ')
 
   const ogImage = input.ogImage || '/images/hero-studio.jpg'
+  const canonical = input.canonicalUrl || input.path
 
   return {
     title,
     description,
     keywords: keywords || undefined,
     alternates: {
-      canonical: input.canonicalUrl || input.path,
+      canonical,
     },
-    robots: input.noIndex ? { index: false, follow: false } : undefined,
+    robots:
+      input.noIndex || input.noFollow
+        ? { index: !input.noIndex, follow: !input.noFollow }
+        : undefined,
     openGraph: {
       title: input.ogTitle || rawTitle,
       description: input.ogDescription || description,
       type: input.ogType || 'website',
-      url: input.canonicalUrl || input.path,
+      url: canonical,
       images: ogImage ? [{ url: ogImage }] : undefined,
     },
     twitter: {
@@ -72,6 +85,11 @@ export interface JsonLdInput {
   dateModified?: Date | string
   keywords?: string
   agencyName?: string
+  faqs?: Array<{ question: string; answer: string }>
+  email?: string
+  phone?: string
+  address?: string
+  socialLinks?: string[]
 }
 
 /**
@@ -95,6 +113,9 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
 
   const type = input.schemaType || 'WebPage'
   const agency = input.agencyName || 'KPI Kraft'
+  const absoluteUrl = toAbsoluteUrl(input.url) || BASE_URL
+  const absoluteImage = toAbsoluteUrl(input.image || '/images/hero-studio.jpg')
+
   const toIso = (v?: Date | string) => {
     if (!v) return undefined
     const d = v instanceof Date ? v : new Date(v)
@@ -107,8 +128,8 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
       '@type': type,
       headline: input.title,
       description: input.description,
-      url: input.url,
-      image: input.image ? [input.image] : undefined,
+      url: absoluteUrl,
+      image: absoluteImage ? [absoluteImage] : undefined,
       keywords: input.keywords || undefined,
       datePublished: toIso(input.datePublished),
       dateModified: toIso(input.dateModified) || toIso(input.datePublished),
@@ -119,6 +140,7 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
       publisher: {
         '@type': 'Organization',
         name: agency,
+        url: BASE_URL,
       },
     }
   }
@@ -129,12 +151,52 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
       '@type': type,
       name: input.title,
       description: input.description,
-      url: input.url,
-      image: input.image || undefined,
+      url: absoluteUrl,
+      image: absoluteImage,
       provider: {
         '@type': 'Organization',
         name: agency,
+        url: BASE_URL,
       },
+    }
+  }
+
+  if (type === 'LocalBusiness' || type === 'Organization') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': type,
+      name: agency,
+      description: input.description,
+      url: absoluteUrl,
+      image: absoluteImage,
+      email: input.email || 'info@kpikraft.com',
+      telephone: input.phone || undefined,
+      sameAs: input.socialLinks && input.socialLinks.length > 0 ? input.socialLinks : undefined,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: input.address || '8th main, 13 th A Cross, Judical Layout, GKVK Post',
+        addressLocality: 'Bengaluru',
+        postalCode: '560065',
+        addressCountry: 'IN',
+      },
+    }
+  }
+
+  if (type === 'FAQPage' && Array.isArray(input.faqs) && input.faqs.length > 0) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      name: input.title,
+      description: input.description,
+      url: absoluteUrl,
+      mainEntity: input.faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
     }
   }
 
@@ -145,11 +207,12 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
       additionalType: 'CaseStudy',
       name: input.title,
       description: input.description,
-      url: input.url,
-      image: input.image || undefined,
+      url: absoluteUrl,
+      image: absoluteImage,
       creator: {
         '@type': 'Organization',
         name: agency,
+        url: BASE_URL,
       },
       datePublished: toIso(input.datePublished),
     }
@@ -160,7 +223,7 @@ export function buildSchemaJsonLd(input: JsonLdInput): Record<string, unknown> |
     '@type': type,
     name: input.title,
     description: input.description,
-    url: input.url,
-    image: input.image || undefined,
+    url: absoluteUrl,
+    image: absoluteImage,
   }
 }

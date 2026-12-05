@@ -36,7 +36,7 @@ function readResults(resultsJson: string): Result[] {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export function MCaseStudiesPage() {
+export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
   const caseStudies = useStrapiData(fetchCaseStudies, INITIAL_CASES)
   const [filter, setFilter] = useState('All')
 
@@ -60,9 +60,11 @@ export function MCaseStudiesPage() {
       <MPageHero
         eyebrow="Selected work"
         title={
-          <>
-            Proof, <span className="mk-serif">not promises.</span>
-          </>
+          h1Override || (
+            <>
+              Proof, <span className="mk-serif">not promises.</span>
+            </>
+          )
         }
         lede="Every engagement below reports the same numbers we are held to in the weekly review — search, conversion, pipeline and revenue deltas attached."
         aside={

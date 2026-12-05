@@ -24,10 +24,12 @@ export function MServicesPage({
   services,
   groups,
   faqs,
+  h1Override,
 }: {
   services: ServiceData[]
   groups: PracticeGroup[]
   faqs: FaqItemData[]
+  h1Override?: string
 }) {
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
@@ -50,9 +52,11 @@ export function MServicesPage({
       <MPageHero
         eyebrow="What we do"
         title={
-          <>
-            Growth, <span className="mk-serif">engineered.</span>
-          </>
+          h1Override || (
+            <>
+              Growth, <span className="mk-serif">engineered.</span>
+            </>
+          )
         }
         lede="Five practices, one senior pod. We connect search, media, social, conversion and brand into a single accountable growth system — built around how your buyers actually discover and decide."
         aside={

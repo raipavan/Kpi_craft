@@ -21,7 +21,7 @@ const TILE_IMAGES = [
 
 const TILE_CLASSES = ['mk-tile-1', 'mk-tile-2', 'mk-tile-3', 'mk-tile-4', 'mk-tile-5', 'mk-tile-6']
 
-export function MHero({ studies = [] }: { studies?: Study[] }) {
+export function MHero({ studies = [], h1Override }: { studies?: Study[]; h1Override?: string }) {
   const heroRef = useRef<HTMLElement | null>(null)
   const [ready, setReady] = useState(false)
 
@@ -117,17 +117,25 @@ export function MHero({ studies = [] }: { studies?: Study[] }) {
       </div>
 
       <div className={`mk-hero-inner ${ready ? 'is-ready' : ''}`}>
-        <h1>
-          <span className="mk-hero-line">
-            <span>Design.</span>
-          </span>
-          <span className="mk-hero-line">
-            <span>Develop.</span>
-          </span>
-          <span className="mk-hero-line">
-            <span>Dominate.</span>
-          </span>
-        </h1>
+        {h1Override ? (
+          <h1>
+            <span className="mk-hero-line">
+              <span>{h1Override}</span>
+            </span>
+          </h1>
+        ) : (
+          <h1>
+            <span className="mk-hero-line">
+              <span>Design.</span>
+            </span>
+            <span className="mk-hero-line">
+              <span>Develop.</span>
+            </span>
+            <span className="mk-hero-line">
+              <span>Dominate.</span>
+            </span>
+          </h1>
+        )}
 
         <p className="mk-hero-sub">the digital space.</p>
 

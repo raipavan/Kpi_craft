@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { fetchRedirectByPath, fetchServiceBySlug } from '@/lib/strapi'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { ServiceDetailPage } from '@/components/services/ServiceDetailPage'
-import { fetchServiceBySlug } from '@/lib/strapi'
 import { buildPageMetadata, buildSchemaJsonLd } from '@/lib/seo/schema'
 import {
   findService,
@@ -36,6 +36,7 @@ export async function generateMetadata({
     ogImage: service.ogImage || service.image,
     twitterCard: service.twitterCard,
     noIndex: service.noIndex,
+    noFollow: service.noFollow,
     ogType: 'website',
   })
 }
@@ -49,7 +50,11 @@ export default async function ServiceDetailRoute({
   const service = findService(slug)
   const group = practiceGroups().find((g) => g.slug === category)
 
-  if (!service || !group || service.category !== group.category) notFound()
+  if (!service || !group || service.category !== group.category) {
+    const redir = await fetchRedirectByPath(`/services/${category}/${slug}`)
+    if (redir) permanentRedirect(redir.toPath)
+    notFound()
+  }
 
   const liveService = await fetchServiceBySlug(slug)
   const seoSource = liveService || service

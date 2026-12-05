@@ -52,6 +52,7 @@ export interface ServiceData {
   schemaType?: string
   customSchemaJson?: string
   noIndex?: boolean
+  noFollow?: boolean
   seoScore: number
   category: string
   image?: string
@@ -89,6 +90,7 @@ export interface CaseStudyData {
   schemaType?: string
   customSchemaJson?: string
   noIndex: boolean
+  noFollow?: boolean
   seoScore: number
   createdAt: Date
 }
@@ -115,6 +117,7 @@ export interface BlogPostData {
   ogImage: string
   twitterCard?: 'summary_large_image' | 'summary'
   noIndex: boolean
+  noFollow?: boolean
   schemaType: string
   customSchemaJson: string
   seoScore: number

@@ -4,6 +4,7 @@ import {
   type CaseStudyData,
   type BlogPostData,
   type FaqItemData,
+  type SearchIntent,
 } from '@/lib/data'
 import { CORE_SERVICES, type CoreServiceItem } from '@/components/services/ServicesHoverShowcase'
 
@@ -93,11 +94,25 @@ export interface GlobalSettingEntry {
   defaultOgImage: string
   organizationSchema?: Record<string, unknown> | null
   socialLinks?: string[]
+  seo?: {
+    seoTitle?: string
+    seoDescription?: string
+    canonicalUrl?: string
+    focusKeyword?: string
+    secondaryKeywords?: string
+    ogTitle?: string
+    ogDescription?: string
+    ogImage?: string
+    twitterCard?: 'summary_large_image' | 'summary'
+    noIndex?: boolean
+    noFollow?: boolean
+  }
 }
 
 export async function fetchGlobalSettings(): Promise<GlobalSettingEntry> {
   const raw = await fetchStrapi<any>('/global-setting', {
-    populate: 'defaultOgImage',
+    'populate[0]': 'defaultOgImage',
+    'populate[1]': 'seo.ogImage',
   })
   if (!raw) {
     return {
@@ -115,8 +130,12 @@ export async function fetchGlobalSettings(): Promise<GlobalSettingEntry> {
       defaultOgImage: store.siteSettings.defaultOgImage,
       organizationSchema: null,
       socialLinks: [],
+      seo: undefined,
     }
   }
+
+  const defaultOgImage = resolveMediaUrl(raw.defaultOgImage, store.siteSettings.defaultOgImage)
+  const rawSeo = raw.seo && typeof raw.seo === 'object' ? raw.seo : null
 
   return {
     documentId: raw.documentId,
@@ -133,9 +152,24 @@ export async function fetchGlobalSettings(): Promise<GlobalSettingEntry> {
     siteUrl: raw.siteUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://kpikraft.com',
     titleTemplate: raw.titleTemplate || store.siteSettings.titleTemplate,
     defaultSeoDescription: raw.defaultSeoDescription || raw.tagline || store.siteSettings.tagline,
-    defaultOgImage: resolveMediaUrl(raw.defaultOgImage, store.siteSettings.defaultOgImage),
+    defaultOgImage,
     organizationSchema: raw.organizationSchema && typeof raw.organizationSchema === 'object' ? raw.organizationSchema : null,
     socialLinks: Array.isArray(raw.socialLinks) ? raw.socialLinks : [],
+    seo: rawSeo
+      ? {
+          seoTitle: rawSeo.seoTitle || undefined,
+          seoDescription: rawSeo.seoDescription || undefined,
+          canonicalUrl: rawSeo.canonicalUrl || undefined,
+          focusKeyword: rawSeo.focusKeyword || undefined,
+          secondaryKeywords: rawSeo.secondaryKeywords || undefined,
+          ogTitle: rawSeo.ogTitle || undefined,
+          ogDescription: rawSeo.ogDescription || undefined,
+          ogImage: resolveMediaUrl(rawSeo.ogImage, defaultOgImage),
+          twitterCard: rawSeo.twitterCard === 'summary' ? 'summary' : 'summary_large_image',
+          noIndex: Boolean(rawSeo.noIndex),
+          noFollow: Boolean(rawSeo.noFollow),
+        }
+      : undefined,
   }
 }
 
@@ -219,6 +253,7 @@ function mapSeoFields(entry: any, fallbackTitle: string, fallbackDescription: st
     schemaType: seo.schemaType || defaultSchemaType,
     customSchemaJson,
     noIndex: Boolean(seo.noIndex),
+    noFollow: Boolean(seo.noFollow),
   }
 }
 
@@ -249,7 +284,8 @@ function mapService(entry: any, idx = 0): ServiceData {
 
 export async function fetchServicesList(): Promise<ServiceData[]> {
   const rawList = await fetchStrapi<any[]>('/services', {
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
     sort: 'order:asc',
   })
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -262,7 +298,8 @@ export async function fetchServicesList(): Promise<ServiceData[]> {
 export async function fetchServiceBySlug(slug: string): Promise<ServiceData | null> {
   const rawList = await fetchStrapi<any[]>('/services', {
     'filters[slug][$eq]': slug,
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
   })
   if (Array.isArray(rawList) && rawList.length > 0) {
     return mapService(rawList[0])
@@ -298,7 +335,8 @@ function mapCaseStudy(entry: any, idx = 0): CaseStudyData {
 
 export async function fetchCaseStudies(): Promise<CaseStudyData[]> {
   const rawList = await fetchStrapi<any[]>('/case-studies', {
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
     sort: 'order:asc',
   })
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -310,7 +348,8 @@ export async function fetchCaseStudies(): Promise<CaseStudyData[]> {
 export async function fetchCaseStudyBySlug(slug: string): Promise<CaseStudyData | null> {
   const rawList = await fetchStrapi<any[]>('/case-studies', {
     'filters[slug][$eq]': slug,
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
   })
   if (Array.isArray(rawList) && rawList.length > 0) {
     return mapCaseStudy(rawList[0])
@@ -340,7 +379,8 @@ function mapBlogPost(entry: any, idx = 0): BlogPostData {
 
 export async function fetchBlogPosts(): Promise<BlogPostData[]> {
   const rawList = await fetchStrapi<any[]>('/blog-posts', {
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
     sort: 'createdAt:desc',
   })
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -352,7 +392,8 @@ export async function fetchBlogPosts(): Promise<BlogPostData[]> {
 export async function fetchBlogPostBySlug(slug: string): Promise<BlogPostData | null> {
   const rawList = await fetchStrapi<any[]>('/blog-posts', {
     'filters[slug][$eq]': slug,
-    populate: 'coverImage,seo.ogImage',
+    'populate[0]': 'coverImage',
+    'populate[1]': 'seo.ogImage',
   })
   if (Array.isArray(rawList) && rawList.length > 0) {
     return mapBlogPost(rawList[0])
@@ -511,6 +552,322 @@ export async function fetchFaqs(): Promise<FaqItemData[]> {
     order: typeof entry.order === 'number' ? entry.order : idx + 1,
     published: true,
   }))
+}
+
+export type PageSeoKey =
+  | 'home'
+  | 'services'
+  | 'case-studies'
+  | 'blog'
+  | 'pricing'
+  | 'contact'
+  | 'services-seo'
+  | 'services-digital-marketing'
+  | 'services-brand-performance'
+  | 'services-social-media-marketing'
+  | 'services-consulting'
+
+export interface PageSeoData {
+  pageKey: PageSeoKey
+  pageLabel: string
+  path: string
+  focusKeyword: string
+  secondaryKeywords: string
+  searchIntent: SearchIntent
+  h1Heading: string
+  seoTitle: string
+  seoDescription: string
+  canonicalUrl: string
+  ogTitle: string
+  ogDescription: string
+  ogImage: string
+  twitterCard: 'summary_large_image' | 'summary'
+  schemaType: string
+  customSchemaJson: string
+  noIndex: boolean
+  noFollow: boolean
+}
+
+export const DEFAULT_PAGE_SEOS: Record<PageSeoKey, PageSeoData> = {
+  home: {
+    pageKey: 'home',
+    pageLabel: 'Home Page',
+    path: '/',
+    focusKeyword: 'digital marketing agency',
+    secondaryKeywords: 'technical seo, generative ai seo, geo, cro, paid media, bengaluru',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'KPI Kraft | Digital Marketing & Technical AI SEO Agency',
+    seoDescription:
+      'Scale pipeline with technical & generative AI SEO, conversion-focused Next.js engineering, and algorithmic paid acquisition by KPI Kraft.',
+    canonicalUrl: '/',
+    ogTitle: 'KPI Kraft | Design. Develop. Dominate the Digital Space.',
+    ogDescription:
+      'Full-funnel digital marketing, technical AI SEO, and measurable revenue engineering.',
+    ogImage: '/images/hero-studio.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'LocalBusiness',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  services: {
+    pageKey: 'services',
+    pageLabel: 'Services Hub',
+    path: '/services',
+    focusKeyword: 'digital marketing services',
+    secondaryKeywords: 'seo services, cro agency, paid media management, growth consulting',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Services — five practices, one accountable growth pod',
+    seoDescription:
+      'SEO, digital marketing, brand performance, social media and consulting — connected into one growth system by KPI Kraft.',
+    canonicalUrl: '/services',
+    ogTitle: 'KPI Kraft Services — Five Practices, One Accountable Growth Pod',
+    ogDescription:
+      'Explore SEO, performance media, CRO, social media, and digital consulting.',
+    ogImage: '/images/services/seo.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'Service',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'case-studies': {
+    pageKey: 'case-studies',
+    pageLabel: 'Case Studies Index',
+    path: '/case-studies',
+    focusKeyword: 'digital marketing case studies',
+    secondaryKeywords: 'seo results, roas case studies, conversion lift proof',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Case studies — growth proof, measured end to end',
+    seoDescription:
+      'How KPI Kraft deploys technical AI SEO, high-converting interface redesigns and algorithmic paid acquisition — with acquisition cost, pipeline and revenue deltas attached.',
+    canonicalUrl: '/case-studies',
+    ogTitle: 'KPI Kraft Case Studies — Growth Proof, Measured End to End',
+    ogDescription: 'Audited organic, paid media, and CRO results across fintech, healthcare, and SaaS.',
+    ogImage: '/images/services/ai-seo.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'WebPage',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  blog: {
+    pageKey: 'blog',
+    pageLabel: 'Blog & Research Journal',
+    path: '/blog',
+    focusKeyword: 'seo and growth engineering blog',
+    secondaryKeywords: 'ai overviews playbook, technical seo notes, paid attribution',
+    searchIntent: 'informational',
+    h1Heading: '',
+    seoTitle: 'SEO & Growth Engineering Playbooks',
+    seoDescription:
+      'Tactical engineering notes on Google AI Overviews, Generative Engine Optimization, server-side CAPI tracking, and Next.js technical SEO.',
+    canonicalUrl: '/blog',
+    ogTitle: 'KPI Kraft Journal — Search & Growth Engineering Notes',
+    ogDescription: 'Documented frameworks and measurable experiments written by senior strategists.',
+    ogImage: '/images/hero-studio.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'WebPage',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  pricing: {
+    pageKey: 'pricing',
+    pageLabel: 'Pricing & Retainers',
+    path: '/pricing',
+    focusKeyword: 'digital marketing retainer pricing',
+    secondaryKeywords: 'seo agency pricing, growth pod packages, quarterly retainer',
+    searchIntent: 'transactional',
+    h1Heading: '',
+    seoTitle: 'Transparent Growth Retainer Pricing',
+    seoDescription:
+      'Flat monthly digital marketing and SEO retainers with dedicated senior growth pods, 30-day flexibility, and 15% quarterly savings.',
+    canonicalUrl: '/pricing',
+    ogTitle: 'KPI Kraft Pricing — Predictable Retainers for Measurable Revenue',
+    ogDescription: 'Compare Growth Starter, Scale Engine, and Enterprise Dedicated retainers.',
+    ogImage: '/images/services/web-dev.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'Service',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  contact: {
+    pageKey: 'contact',
+    pageLabel: 'Contact & Free Growth Audit',
+    path: '/contact',
+    focusKeyword: 'free seo and growth audit',
+    secondaryKeywords: 'contact kpi kraft, digital marketing audit bengaluru',
+    searchIntent: 'transactional',
+    h1Heading: '',
+    seoTitle: 'Book Your Free 4D Growth & SEO Audit',
+    seoDescription:
+      'Request a 48-hour video teardown of your Google AI Overview visibility, technical SEO crawl health, ad waste, and funnel conversion gaps.',
+    canonicalUrl: '/contact',
+    ogTitle: 'Claim Your Free KPI & SEO Audit | KPI Kraft',
+    ogDescription: 'Bespoke 48-hour growth audit by a Principal Growth Engineer.',
+    ogImage: '/images/hero-studio.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'LocalBusiness',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'services-seo': {
+    pageKey: 'services-seo',
+    pageLabel: 'Practice: SEO',
+    path: '/services/seo',
+    focusKeyword: 'technical ai seo agency',
+    secondaryKeywords: 'generative engine optimization, ecommerce seo, local seo, seo audit',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Technical & Generative AI SEO Practice',
+    seoDescription:
+      'Dominate traditional search and LLM citations across Google AI Overviews, ChatGPT, and Perplexity with enterprise technical SEO.',
+    canonicalUrl: '/services/seo',
+    ogTitle: 'Technical & AI Search Practice | KPI Kraft',
+    ogDescription: 'Built for blue links and generative AI answers alike.',
+    ogImage: '/images/services/seo.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'Service',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'services-digital-marketing': {
+    pageKey: 'services-digital-marketing',
+    pageLabel: 'Practice: Digital Marketing',
+    path: '/services/digital-marketing',
+    focusKeyword: 'full funnel digital marketing',
+    secondaryKeywords: 'cro agency, bento web design, demand generation, b2b marketing',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Digital Marketing & CRO Practice',
+    seoDescription:
+      'Full-funnel digital marketing connecting paid acquisition, email lifecycle flows, and high-converting bento web engineering.',
+    canonicalUrl: '/services/digital-marketing',
+    ogTitle: 'Digital Marketing Practice | KPI Kraft',
+    ogDescription: 'Full-funnel demand capture, CRO experiments, and pipeline engineering.',
+    ogImage: '/images/services/cro.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'Service',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'services-brand-performance': {
+    pageKey: 'services-brand-performance',
+    pageLabel: 'Practice: Brand Performance',
+    path: '/services/brand-performance',
+    focusKeyword: 'brand performance marketing',
+    secondaryKeywords: 'google ads agency, meta capi, youtube ads, linkedin abm',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Brand Performance & ROAS Paid Media Practice',
+    seoDescription:
+      'Algorithmic bidding, Meta CAPI server-side tracking, and brand authority systems built for repeatable, low-CAC revenue scaling.',
+    canonicalUrl: '/services/brand-performance',
+    ogTitle: 'Brand Performance Practice | KPI Kraft',
+    ogDescription: 'Paid search, CAPI attribution, and brand conversion creative.',
+    ogImage: '/images/services/ads.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'ProfessionalService',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'services-social-media-marketing': {
+    pageKey: 'services-social-media-marketing',
+    pageLabel: 'Practice: Social Media Marketing',
+    path: '/services/social-media-marketing',
+    focusKeyword: 'social media marketing agency',
+    secondaryKeywords: 'linkedin marketing, instagram reels growth, youtube video seo',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Social Media & Short-Form Pipeline Practice',
+    seoDescription:
+      'Turn LinkedIn, Instagram Reels, YouTube, and executive thought leadership into measurable demand and inbound sales conversations.',
+    canonicalUrl: '/services/social-media-marketing',
+    ogTitle: 'Social Media Marketing Practice | KPI Kraft',
+    ogDescription: 'Editorial-grade social distribution built for pipeline attribution.',
+    ogImage: '/images/services/social.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'Service',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+  'services-consulting': {
+    pageKey: 'services-consulting',
+    pageLabel: 'Practice: Consulting',
+    path: '/services/consulting',
+    focusKeyword: 'digital marketing consulting',
+    secondaryKeywords: 'ga4 consulting, attribution advisory, cmo growth strategy',
+    searchIntent: 'commercial',
+    h1Heading: '',
+    seoTitle: 'Digital Marketing & GA4 Attribution Consulting',
+    seoDescription:
+      'Principal growth advisory, server-side GA4 attribution architecture, ad waste audits, and quarterly board-level roadmaps.',
+    canonicalUrl: '/services/consulting',
+    ogTitle: 'Growth & Analytics Consulting Practice | KPI Kraft',
+    ogDescription: 'Senior advisory for attribution, MarTech, and multi-market expansion.',
+    ogImage: '/images/services/web-dev.jpg',
+    twitterCard: 'summary_large_image',
+    schemaType: 'ProfessionalService',
+    customSchemaJson: '',
+    noIndex: false,
+    noFollow: false,
+  },
+}
+
+export async function fetchPageSeo(pageKey: PageSeoKey): Promise<PageSeoData> {
+  const fallback = DEFAULT_PAGE_SEOS[pageKey]
+  const rawList = await fetchStrapi<any[]>('/page-seos', {
+    'filters[pageKey][$eq]': pageKey,
+    'populate[seo][populate]': 'ogImage',
+  })
+
+  if (!Array.isArray(rawList) || rawList.length === 0) {
+    return fallback
+  }
+
+  const entry = rawList[0]
+  const mapped = mapSeoFields(
+    entry,
+    fallback.seoTitle,
+    fallback.seoDescription,
+    fallback.ogImage,
+    fallback.schemaType
+  )
+
+  return {
+    pageKey,
+    pageLabel: entry.pageLabel || fallback.pageLabel,
+    path: fallback.path,
+    ...mapped,
+    canonicalUrl: mapped.canonicalUrl || fallback.canonicalUrl,
+  }
+}
+
+export async function fetchRedirectByPath(
+  fromPath: string
+): Promise<{ toPath: string; statusCode: number } | null> {
+  const normalized = fromPath.replace(/\/+$/, '') || '/'
+  const rawList = await fetchStrapi<any[]>('/redirects', {
+    'filters[fromPath][$eq]': normalized,
+    'filters[active][$eq]': 'true',
+  })
+  if (!Array.isArray(rawList) || rawList.length === 0) return null
+  const entry = rawList[0]
+  if (!entry?.toPath) return null
+  return {
+    toPath: entry.toPath,
+    statusCode: Number(entry.statusCode) || 301,
+  }
 }
 
 export interface ContactMessageInput {
