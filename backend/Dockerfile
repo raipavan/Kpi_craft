@@ -42,7 +42,7 @@ COPY --from=builder --chown=node:node /opt/app/public ./public
 COPY --from=builder --chown=node:node /opt/app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=node:node /opt/app/types ./types
 
-RUN mkdir -p /opt/app/public/uploads /opt/app/.tmp && chown -R node:node /opt/app/public/uploads /opt/app/.tmp
+RUN mkdir -p /opt/app/public/uploads /opt/app/.tmp /opt/app/database/migrations && chown -R node:node /opt/app
 
 USER node
 
