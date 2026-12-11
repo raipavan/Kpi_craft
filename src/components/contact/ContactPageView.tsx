@@ -79,15 +79,24 @@ function isAcceptableUrl(value: string) {
   }
 }
 
-function validateField(key: ValidatedKey, value: string): string {
+function validateField(key: ValidatedKey, value: string, hasMessage = false): string {
   const trimmed = value.trim()
+
+  if (key === 'websiteUrl') {
+    if (!trimmed) {
+      return hasMessage
+        ? ''
+        : 'Enter your website URL or include project details below so we can prepare your quote.'
+    }
+    if (!isAcceptableUrl(trimmed)) {
+      return 'Enter the full site address, for example https://company.com.'
+    }
+    return ''
+  }
 
   if (!trimmed) return `${FIELD_LABELS[key]} is required so we can route your audit.`
   if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(trimmed)) {
     return 'Enter a valid business email, for example alex@company.com.'
-  }
-  if (key === 'websiteUrl' && !isAcceptableUrl(trimmed)) {
-    return 'Enter the full site address, for example https://company.com.'
   }
   return ''
 }
@@ -342,10 +351,16 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
 
   const update = (key: keyof FormState, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }))
+    if (key === 'message' && value.trim() && errors.websiteUrl && !formData.websiteUrl.trim()) {
+      setErrors((prev) => ({ ...prev, websiteUrl: '' }))
+    }
   }
 
   const handleBlur = (key: ValidatedKey) => {
-    const next = { ...errors, [key]: validateField(key, formData[key]) }
+    const next = {
+      ...errors,
+      [key]: validateField(key, formData[key], Boolean(formData.message.trim())),
+    }
     setErrors(next)
     if (status === 'invalid' && !REQUIRED_FIELDS.some((field) => next[field])) setStatus('idle')
   }
@@ -353,10 +368,11 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    const hasMessage = Boolean(formData.message.trim())
     const nextErrors: Record<ValidatedKey, string> = {
-      name: validateField('name', formData.name),
-      email: validateField('email', formData.email),
-      websiteUrl: validateField('websiteUrl', formData.websiteUrl),
+      name: validateField('name', formData.name, hasMessage),
+      email: validateField('email', formData.email, hasMessage),
+      websiteUrl: validateField('websiteUrl', formData.websiteUrl, hasMessage),
     }
     setErrors(nextErrors)
 
@@ -378,9 +394,12 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
           source: planContext.plan ? 'pricing-quote' : 'contact-page',
         }),
       })
-      const result = (await response.json().catch(() => null)) as { ok?: boolean } | null
+      const result = (await response.json().catch(() => null)) as {
+        ok?: boolean
+        emailed?: boolean
+      } | null
 
-      if (!response.ok || !result?.ok) {
+      if (!response.ok || !result?.ok || !result?.emailed) {
         setStatus('cms-error')
         return
       }
@@ -595,11 +614,12 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
                   <TextField
                     id={fieldId('websiteUrl')}
                     label="Website URL (for the SEO audit)"
+                    optional
                     type="url"
                     inputMode="url"
                     value={formData.websiteUrl}
                     error={errors.websiteUrl}
-                    hint="We crawl this address for the technical and AI Overview benchmark."
+                    hint="Optional if you include project details below — otherwise we crawl this URL for your benchmark."
                     autoComplete="url"
                     placeholder="https://company.com"
                     onChange={(value) => update('websiteUrl', value)}

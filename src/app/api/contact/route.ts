@@ -309,6 +309,12 @@ export async function POST(request: Request) {
   const emailed = mailResult.status === 'fulfilled' && mailResult.value.ok;
   const savedToStrapi = strapiResult.status === 'fulfilled' && strapiResult.value.ok;
 
+  console.log('[contact/route] Inquiry processed', {
+    source: payload.source,
+    emailed,
+    savedToStrapi,
+  });
+
   if (!emailed) {
     const reason =
       mailResult.status === 'fulfilled' ? mailResult.value.error : String(mailResult.reason);
@@ -321,13 +327,18 @@ export async function POST(request: Request) {
     console.error('[contact/route] Strapi lead capture failed:', reason);
   }
 
-  if (emailed && process.env.SEND_CUSTOMER_AUTOREPLY !== 'false') {
+  const shouldSendAutoreply =
+    emailed &&
+    process.env.SEND_CUSTOMER_AUTOREPLY !== 'false' &&
+    payload.email.toLowerCase() !== recipientEmail.toLowerCase();
+
+  if (shouldSendAutoreply) {
     const confirmation = buildCustomerConfirmationEmail(payload, recipientEmail);
     try {
       const replyRes = await sendHostingerMail({
         mailboxId,
         token: mailToken,
-        to: payload.email,
+        to: [payload.email],
         displayName: 'KPI Kraft',
         subject: confirmation.subject,
         text: confirmation.text,
@@ -341,13 +352,13 @@ export async function POST(request: Request) {
     }
   }
 
-  if (!emailed && !savedToStrapi) {
+  if (!emailed) {
     return NextResponse.json(
       {
         ok: false,
         emailed: false,
-        savedToStrapi: false,
-        error: `Unable to submit your quote right now. Please email ${recipientEmail} directly.`,
+        savedToStrapi,
+        error: `Unable to email your quote right now. Please email ${recipientEmail} directly.`,
       },
       { status: 502 },
     );
