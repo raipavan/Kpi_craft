@@ -5,18 +5,30 @@ import { ArrowRight, Check, ChevronDown, CircleAlert, Mail, MapPin, Phone } from
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Rule, SectionShell, Tag } from '@/components/ui/SectionShell'
-import { submitContactMessage } from '@/lib/strapi'
 
 type Status = 'idle' | 'submitting' | 'invalid' | 'cms-error' | 'success'
 
 const INITIAL_FORM = {
   name: '',
   email: '',
+  phone: '',
   company: '',
   websiteUrl: '',
   service: 'Technical & Generative AI SEO',
   budget: '$5,000 - $10,000/mo',
   message: '',
+}
+
+interface PlanContext {
+  plan: string
+  billing: string
+  price: string
+}
+
+const EMPTY_PLAN: PlanContext = {
+  plan: '',
+  billing: '',
+  price: '',
 }
 
 type FormState = typeof INITIAL_FORM
@@ -53,7 +65,7 @@ const CONTACT_PHONE = ''
 const PROMISES = [
   'Zero sales fluff — audited by a Principal Growth Engineer',
   'Includes Core Web Vitals & LLM Citation Benchmark',
-  'Verified lead submissions sync immediately to the CMS Inbox',
+  'Quotes and audits route directly to info@kpikraft.com & our CMS Inbox',
 ]
 
 const fieldId = (key: string) => `contact-${key}`
@@ -287,11 +299,38 @@ function TextAreaField({
 
 export function ContactPageView({ h1Override }: { h1Override?: string }) {
   const [formData, setFormData] = useState<FormState>(INITIAL_FORM)
+  const [planContext, setPlanContext] = useState<PlanContext>(EMPTY_PLAN)
   const [errors, setErrors] = useState<Record<ValidatedKey, string>>(NO_ERRORS)
   const [status, setStatus] = useState<Status>('idle')
 
   const fieldRefs = useRef<Record<string, HTMLElement | null>>({})
   const successRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const plan = params.get('plan')?.trim() || ''
+    const billing = params.get('billing')?.trim() || ''
+    const price = params.get('price')?.trim() || ''
+
+    if (!plan && !billing && !price) return
+
+    setPlanContext({ plan, billing, price })
+    const numericPrice = Number(price)
+    if (!Number.isNaN(numericPrice) && numericPrice > 0) {
+      let matchedBudget = BUDGET_OPTIONS[0]
+      if (numericPrice >= 25000) matchedBudget = BUDGET_OPTIONS[3]
+      else if (numericPrice >= 10000) matchedBudget = BUDGET_OPTIONS[2]
+      else if (numericPrice >= 5000) matchedBudget = BUDGET_OPTIONS[1]
+      setFormData((prev) => ({
+        ...prev,
+        budget: matchedBudget,
+        message:
+          prev.message ||
+          `Requesting a quote for the ${plan}${billing ? ` (${billing})` : ''} tier ($${numericPrice.toLocaleString()}/mo).`,
+      }))
+    }
+  }, [])
 
   useEffect(() => {
     if (status === 'success') successRef.current?.focus()
@@ -330,18 +369,25 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
 
     setStatus('submitting')
     try {
-      const { savedToStrapi } = await submitContactMessage({
-        ...formData,
-        source: 'contact-page',
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          ...planContext,
+          source: planContext.plan ? 'pricing-quote' : 'contact-page',
+        }),
       })
+      const result = (await response.json().catch(() => null)) as { ok?: boolean } | null
 
-      if (!savedToStrapi) {
+      if (!response.ok || !result?.ok) {
         setStatus('cms-error')
         return
       }
 
       setStatus('success')
       setFormData(INITIAL_FORM)
+      setPlanContext(EMPTY_PLAN)
       setErrors(NO_ERRORS)
     } catch {
       setStatus('cms-error')
@@ -458,12 +504,12 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
               >
                 <span className="inline-flex items-center gap-2 border border-ink-900 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-ink-900">
                   <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
-                  Logged in the CMS inbox
+                  Sent to info@kpikraft.com
                 </span>
-                <h3 className="t-display mt-5 text-[1.5rem]">Audit request received</h3>
+                <h3 className="t-display mt-5 text-[1.5rem]">Quote &amp; audit request received</h3>
                 <p className="t-body mt-3 text-sm">
-                  Your enquiry is synced to our senior squad and logged in the CMS Leads Inbox. We
-                  will review your search footprint and reply within 48 hours.
+                  Your inquiry has been delivered to info@kpikraft.com and logged with our growth
+                  team. We will review your search footprint and reply within one business day.
                 </p>
                 <button
                   type="button"
@@ -480,8 +526,16 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
           {status !== 'success' && (
             <form noValidate onSubmit={handleSubmit} className="border border-line bg-paper">
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
-                <span className="t-label">New enquiry</span>
-                <span className="text-xs text-ink-500">No sales script, no obligation.</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="t-label">New enquiry</span>
+                  {planContext.plan && (
+                    <span className="inline-flex items-center gap-1.5 border border-ink-900 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-ink-900">
+                      Plan: {planContext.plan}
+                      {planContext.billing ? ` (${planContext.billing})` : ''}
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs text-ink-500">Delivered straight to info@kpikraft.com</span>
               </div>
 
               <div className="divide-y divide-line">
@@ -514,6 +568,18 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
 
                 <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
                   <TextField
+                    id={fieldId('phone')}
+                    label="Phone / WhatsApp"
+                    optional
+                    type="tel"
+                    inputMode="tel"
+                    value={formData.phone}
+                    autoComplete="tel"
+                    placeholder="+91 98765 43210"
+                    onChange={(value) => update('phone', value)}
+                    registerRef={registerRef}
+                  />
+                  <TextField
                     id={fieldId('company')}
                     label="Company name"
                     optional
@@ -523,6 +589,9 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
                     onChange={(value) => update('company', value)}
                     registerRef={registerRef}
                   />
+                </div>
+
+                <div className="p-5 sm:p-7">
                   <TextField
                     id={fieldId('websiteUrl')}
                     label="Website URL (for the SEO audit)"

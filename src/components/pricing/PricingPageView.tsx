@@ -187,7 +187,7 @@ export function PricingPageView({ h1Override }: { h1Override?: string }) {
 
                     <div className="mt-auto pt-8">
                       <Link
-                        href="/contact"
+                        href={`/contact?plan=${encodeURIComponent(plan.name)}&billing=${billingCycle}&price=${price}`}
                         aria-label={`${plan.ctaText} — ${plan.name}`}
                         className={`focus-ring btn w-full ${
                           plan.highlighted ? 'btn-signal' : 'btn-ghost'
