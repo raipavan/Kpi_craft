@@ -57,7 +57,7 @@ async function sendHostingerMail(params: {
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        to: params.to,
+        to: Array.isArray(params.to) ? params.to : [params.to],
         displayName: params.displayName || 'KPI Kraft',
         subject: params.subject,
         text: params.text,
