@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_sections_stats_bars",
+  "info": {
+    "displayName": "Metrics & Proof Strip",
+    "description": "Horizontal KPI counters and verified proof strip"
+  },
+  "options": {},
+  "attributes": {
+    "sectionKey": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "subheading": {
+      "type": "text"
+    },
+    "stats": {
+      "type": "component",
+      "repeatable": true,
+      "component": "page.section-item"
+    }
+  }
+}

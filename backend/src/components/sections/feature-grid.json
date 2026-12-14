@@ -1,0 +1,42 @@
+{
+  "collectionName": "components_sections_feature_grids",
+  "info": {
+    "displayName": "Cards / Pillars Grid",
+    "description": "Grid of numbered cards, methodology pillars, benefits, or steps"
+  },
+  "options": {},
+  "attributes": {
+    "sectionKey": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "subheading": {
+      "type": "text"
+    },
+    "ctaLabel": {
+      "type": "string"
+    },
+    "ctaUrl": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "page.section-item"
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": ["cream", "white", "dark"],
+      "default": "cream"
+    }
+  }
+}

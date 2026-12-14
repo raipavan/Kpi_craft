@@ -11,8 +11,28 @@ import { MWhyKpi } from '@/components/home/MWhyKpi'
 import { MVoice } from '@/components/home/MVoice'
 import { MClients } from '@/components/home/MClients'
 import { MFaq } from '@/components/mandelo/MFaq'
-import { fetchCaseStudies, fetchFaqs, fetchGlobalSettings, fetchPageSeo } from '@/lib/strapi'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
+import {
+  fetchCaseStudies,
+  fetchFaqs,
+  fetchGlobalSettings,
+  fetchPageSeo,
+  fetchTestimonials,
+  findPageSection,
+  getCustomPageSections,
+} from '@/lib/strapi'
 import { buildPageMetadata, buildSchemaJsonLd } from '@/lib/seo/schema'
+
+const HOME_RESERVED_SECTION_KEYS = [
+  'intro',
+  'intro-proof',
+  'methodology',
+  'technology',
+  'ai-search',
+  'why-kpi',
+  'client-voices',
+  'clients',
+]
 
 export const dynamic = 'force-dynamic'
 
@@ -42,13 +62,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [allStudies, faqs, pageSeo, settings] = await Promise.all([
+  const [allStudies, faqs, testimonials, pageSeo, settings] = await Promise.all([
     fetchCaseStudies(),
     fetchFaqs(),
+    fetchTestimonials(),
     fetchPageSeo('home'),
     fetchGlobalSettings(),
   ])
   const studies = allStudies.slice(0, 6)
+
+  const introSection = findPageSection(pageSeo.sections, 'intro', 'sections.rich-text')
+  const introProofSection = findPageSection(pageSeo.sections, 'intro-proof', 'sections.stats-bar')
+  const methodologySection = findPageSection(pageSeo.sections, 'methodology', 'sections.feature-grid')
+  const technologySection = findPageSection(pageSeo.sections, 'technology', 'sections.rich-text')
+  const aiSearchSection = findPageSection(pageSeo.sections, 'ai-search', 'sections.feature-grid')
+  const whyKpiSection = findPageSection(pageSeo.sections, 'why-kpi', 'sections.feature-grid')
+  const voicesSection = findPageSection(pageSeo.sections, 'client-voices', 'sections.rich-text')
+  const clientsSection = findPageSection(pageSeo.sections, 'clients', 'sections.stats-bar')
+  const extraHomeSections = getCustomPageSections(pageSeo.sections, HOME_RESERVED_SECTION_KEYS)
 
   const jsonLd = buildSchemaJsonLd({
     schemaType: pageSeo.schemaType,
@@ -76,15 +107,21 @@ export default async function HomePage() {
       <Navbar logoUrl={settings.brandLogo} />
 
       <main id="main">
-        <MHero studies={studies} h1Override={pageSeo.h1Heading} heroTiles={settings.heroTiles} />
-        <MIntro />
+        <MHero
+          studies={studies}
+          h1Override={pageSeo.h1Heading}
+          heroTiles={settings.heroTiles}
+          heroContent={pageSeo.hero}
+        />
+        <MIntro content={introSection} proofContent={introProofSection} />
         <MWork studies={studies} />
-        <MMethodology />
-        <MTechnology studioPhoto={settings.studioPhoto} />
-        <MAiSearch />
-        <MWhyKpi />
-        <MVoice />
-        <MClients studies={studies} />
+        <MMethodology content={methodologySection} />
+        <MTechnology studioPhoto={settings.studioPhoto} content={technologySection} />
+        <MAiSearch content={aiSearchSection} />
+        <MWhyKpi content={whyKpiSection} />
+        <MVoice content={voicesSection} testimonials={testimonials} />
+        <MClients studies={studies} content={clientsSection} />
+        <PageCustomSections blocks={extraHomeSections} />
         <MFaq faqs={faqs} />
       </main>
 

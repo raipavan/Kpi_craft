@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { ServicesHoverShowcase } from '@/components/services/ServicesHoverShowcase'
 import { ArrowLink, SectionShell, Tag } from '@/components/ui/SectionShell'
-import { fetchServicesList } from '@/lib/strapi'
+import { fetchServicesList, type PageSeoData } from '@/lib/strapi'
 import { serviceHref } from '@/lib/services'
 import { useStrapiData } from '@/lib/useStrapiData'
 
@@ -165,11 +165,13 @@ export function ServicesInteractivePage({
   selectedCategory,
   setSelectedCategory,
   h1Override,
+  pageContent,
 }: {
   services: ServiceItem[]
   selectedCategory: string
   setSelectedCategory: React.Dispatch<React.SetStateAction<string>>
   h1Override?: string
+  pageContent?: PageSeoData
 }) {
   const liveServices = useStrapiData<ServiceItem[]>(fetchServicesList, services)
   const [carouselIndex, setCarouselIndex] = useState(0)
@@ -213,6 +215,9 @@ export function ServicesInteractivePage({
   const stepStyle = (ms: number) =>
     ({ style: { '--d': `${ms}ms` } } as React.HTMLAttributes<HTMLElement>)
 
+  const hero = pageContent?.hero
+  const hasCustomPracticeHero = Boolean(hero && pageContent?.pageKey !== 'services')
+
   return (
     <div className="bg-paper text-ink-700">
       {/* ====================================================================
@@ -224,16 +229,18 @@ export function ServicesInteractivePage({
             <div {...stepStyle(0)} className="reveal lg:col-span-8">
               <div className="flex items-baseline gap-4">
                 <span className="t-index text-[2.25rem] leading-none sm:text-[2.75rem]">
-                  {heroMeta.index}
+                  {(hasCustomPracticeHero && hero?.badgeText) || heroMeta.index}
                 </span>
-                <span className="t-label pt-1">{heroMeta.eyebrow}</span>
+                <span className="t-label pt-1">
+                  {(hasCustomPracticeHero && hero?.eyebrow) || heroMeta.eyebrow}
+                </span>
               </div>
               {/* 2px signal mark — plain height utility, not .rule, so the colour holds */}
               <span aria-hidden className="rule-draw mt-6 block h-[2px] w-16 origin-left bg-signal" />
 
               <h1 className="t-display mt-8 text-[2.5rem] leading-[0.98] sm:text-[3.75rem] lg:text-[4.5rem]">
-                {h1Override ? (
-                  h1Override
+                {h1Override || (hasCustomPracticeHero && hero?.headline) ? (
+                  h1Override || hero?.headline
                 ) : (
                   <>
                     {heroMeta.headline} <span className="t-editorial text-ink-500">{heroMeta.accent}</span>
@@ -241,11 +248,16 @@ export function ServicesInteractivePage({
                 )}
               </h1>
 
-              <p className="t-body mt-6 text-base">{heroMeta.description}</p>
+              <p className="t-body mt-6 text-base">
+                {(hasCustomPracticeHero && hero?.subheadline) || heroMeta.description}
+              </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <Link href="/contact" className="btn btn-ink focus-ring">
-                  <span>Book a 4D growth audit</span>
+                <Link
+                  href={(hasCustomPracticeHero && hero?.primaryCtaUrl) || '/contact'}
+                  className="btn btn-ink focus-ring"
+                >
+                  <span>{(hasCustomPracticeHero && hero?.primaryCtaLabel) || 'Book a 4D growth audit'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <ArrowLink href="/pricing">Compare retainers</ArrowLink>
@@ -254,6 +266,18 @@ export function ServicesInteractivePage({
 
             {/* Fact plate — hairlines instead of a shadowed card */}
             <div {...stepStyle(120)} className="reveal lg:col-span-4">
+              {hasCustomPracticeHero && hero?.heroImage && (
+                <div className="mb-4 overflow-hidden border border-line-strong">
+                  <Image
+                    src={hero.heroImage}
+                    alt={hero.headline || heroMeta.eyebrow}
+                    width={800}
+                    height={520}
+                    className="h-48 w-full object-cover"
+                    sizes="(min-width: 1024px) 30vw, 92vw"
+                  />
+                </div>
+              )}
               <div className="border border-line-strong">
                 <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
                   <span className="t-label">KPI Kraft</span>

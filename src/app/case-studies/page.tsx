@@ -58,7 +58,7 @@ export default async function CaseStudiesPage() {
       )}
       <Navbar />
       <main id="main" className="flex-1">
-        <MCaseStudiesPage h1Override={pageSeo.h1Heading} />
+        <MCaseStudiesPage h1Override={pageSeo.h1Heading} pageContent={pageSeo} />
       </main>
       <Footer />
     </div>

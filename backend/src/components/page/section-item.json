@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_page_section_items",
+  "info": {
+    "displayName": "Section Item",
+    "description": "Reusable card, stat, highlight, or link item used inside page sections"
+  },
+  "options": {},
+  "attributes": {
+    "tag": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "linkLabel": {
+      "type": "string"
+    },
+    "linkUrl": {
+      "type": "string"
+    }
+  }
+}

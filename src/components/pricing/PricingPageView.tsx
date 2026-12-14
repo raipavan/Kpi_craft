@@ -6,8 +6,17 @@ import { ArrowUpRight, Check } from 'lucide-react'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { ArrowLink, Rule, SectionShell, Tag } from '@/components/ui/SectionShell'
-import { fetchPricingPlans, FALLBACK_PRICING_PLANS } from '@/lib/strapi'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
+import {
+  fetchPricingPlans,
+  FALLBACK_PRICING_PLANS,
+  findPageSection,
+  getCustomPageSections,
+  type PageSeoData,
+} from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
+
+const RESERVED_KEYS = ['tiers']
 
 type BillingCycle = 'monthly' | 'quarterly'
 
@@ -28,9 +37,18 @@ const reveal = (ms: number) => ({
   style: { '--d': `${ms}ms` } as React.CSSProperties,
 })
 
-export function PricingPageView({ h1Override }: { h1Override?: string }) {
+export function PricingPageView({
+  h1Override,
+  pageContent,
+}: {
+  h1Override?: string
+  pageContent?: PageSeoData
+}) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly')
   const plans = useStrapiData(fetchPricingPlans, FALLBACK_PRICING_PLANS)
+  const hero = pageContent?.hero
+  const tiersSection = findPageSection(pageContent?.sections, 'tiers', 'sections.rich-text')
+  const extraSections = getCustomPageSections(pageContent?.sections, RESERVED_KEYS)
 
   return (
     <div className="flex min-h-screen flex-col surface-paper text-ink-700">
@@ -44,15 +62,13 @@ export function PricingPageView({ h1Override }: { h1Override?: string }) {
             <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
               <div {...reveal(0)} className="reveal flex items-baseline gap-4 lg:col-span-3">
                 <span className="t-index text-[2.5rem] leading-none sm:text-[3.25rem]">01</span>
-                <span className="t-label pt-1">Engagement models</span>
+                <span className="t-label pt-1">{hero?.eyebrow || 'Engagement models'}</span>
               </div>
 
               <div {...reveal(120)} className="reveal lg:col-span-9">
-                <Tag>Predictable retainers</Tag>
+                <Tag>{hero?.badgeText || 'Predictable retainers'}</Tag>
                 <h1 className="t-display mt-6 text-[2.125rem] sm:text-[3rem] lg:text-[3.75rem]">
-                  {h1Override ? (
-                    h1Override
-                  ) : (
+                  {h1Override || hero?.headline || (
                     <>
                       Transparent investment for{' '}
                       <span className="mark-signal">predictable revenue</span>
@@ -60,8 +76,8 @@ export function PricingPageView({ h1Override }: { h1Override?: string }) {
                   )}
                 </h1>
                 <p className="t-body mt-6 max-w-2xl">
-                  No hidden hourly fees. Partner with a dedicated senior growth pod driving
-                  continuous measurable pipeline.
+                  {hero?.subheadline ||
+                    'No hidden hourly fees. Partner with a dedicated senior growth pod driving continuous measurable pipeline.'}
                 </p>
               </div>
             </div>
@@ -70,10 +86,13 @@ export function PricingPageView({ h1Override }: { h1Override?: string }) {
 
         <SectionShell
           index="02"
-          label="Retainer tiers"
+          label={tiersSection?.eyebrow || 'Retainer tiers'}
           tone="tint"
-          title="Choose your growth pod"
-          lede="All figures in USD, per month, per engagement. Every tier is delivered by senior practitioners — the difference is scope, velocity and depth of accountability."
+          title={tiersSection?.heading || 'Choose your growth pod'}
+          lede={
+            tiersSection?.body ||
+            'All figures in USD, per month, per engagement. Every tier is delivered by senior practitioners — the difference is scope, velocity and depth of accountability.'
+          }
           aside={
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <div
@@ -237,6 +256,7 @@ export function PricingPageView({ h1Override }: { h1Override?: string }) {
             ))}
           </dl>
         </SectionShell>
+        <PageCustomSections blocks={extraSections} />
       </main>
 
       <Footer />

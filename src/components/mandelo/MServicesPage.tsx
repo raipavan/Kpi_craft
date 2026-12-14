@@ -10,6 +10,14 @@ import { serviceHref } from '@/lib/services'
 import { MPageHero } from '@/components/mandelo/MPageHero'
 import { MFaq } from '@/components/mandelo/MFaq'
 import { MReveal } from '@/components/mandelo/MReveal'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
+import {
+  findPageSection,
+  getCustomPageSections,
+  type PageSeoData,
+} from '@/lib/strapi'
+
+const RESERVED_KEYS = ['practices', 'capabilities']
 
 const FALLBACK_IMAGES = [
   '/images/services/seo.jpg',
@@ -25,14 +33,20 @@ export function MServicesPage({
   groups,
   faqs,
   h1Override,
+  pageContent,
 }: {
   services: ServiceData[]
   groups: PracticeGroup[]
   faqs: FaqItemData[]
   h1Override?: string
+  pageContent?: PageSeoData
 }) {
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
+  const hero = pageContent?.hero
+  const practicesSection = findPageSection(pageContent?.sections, 'practices', 'sections.rich-text')
+  const capabilitiesSection = findPageSection(pageContent?.sections, 'capabilities', 'sections.rich-text')
+  const extraSections = getCustomPageSections(pageContent?.sections, RESERVED_KEYS)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -50,15 +64,18 @@ export function MServicesPage({
   return (
     <>
       <MPageHero
-        eyebrow="What we do"
+        eyebrow={hero?.eyebrow || 'What we do'}
         title={
-          h1Override || (
+          h1Override || hero?.headline || (
             <>
               Growth, <span className="mk-serif">engineered.</span>
             </>
           )
         }
-        lede="Five practices, one senior pod. We connect search, media, social, conversion and brand into a single accountable growth system — built around how your buyers actually discover and decide."
+        lede={
+          hero?.subheadline ||
+          'Five practices, one senior pod. We connect search, media, social, conversion and brand into a single accountable growth system — built around how your buyers actually discover and decide.'
+        }
         aside={
           <div className="flex flex-wrap gap-8 border-t border-line-strong pt-5 lg:border-none lg:pt-0">
             <div>
@@ -71,8 +88,8 @@ export function MServicesPage({
               </span>
               <span className="t-label mt-2 block">Capabilities</span>
             </div>
-            <Link href="/contact" className="btn btn-signal self-center">
-              Book a growth audit
+            <Link href={hero?.primaryCtaUrl || '/contact'} className="btn btn-signal self-center">
+              {hero?.primaryCtaLabel || 'Book a growth audit'}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
@@ -82,10 +99,16 @@ export function MServicesPage({
       <section className="mk-section is-tint">
         <div className="mk-container">
           <MReveal>
-            <span className="mk-eyebrow">The practices</span>
-            <h2 className="mk-display mt-5 max-w-[16ch] text-[clamp(2.1rem,4.2vw,3.9rem)]">
-              Pick a lane, or let us connect <span className="mk-serif">all of them.</span>
-            </h2>
+            <span className="mk-eyebrow">{practicesSection?.eyebrow || 'The practices'}</span>
+            {practicesSection?.heading ? (
+              <h2 className="mk-display mt-5 max-w-[16ch] text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                {practicesSection.heading}
+              </h2>
+            ) : (
+              <h2 className="mk-display mt-5 max-w-[16ch] text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                Pick a lane, or let us connect <span className="mk-serif">all of them.</span>
+              </h2>
+            )}
           </MReveal>
 
           <div className="mk-practice-grid mt-12">
@@ -110,10 +133,16 @@ export function MServicesPage({
           <MReveal delay={100}>
             <div className="mt-16 flex flex-wrap items-end justify-between gap-8">
               <div>
-                <span className="mk-eyebrow">Capabilities on file</span>
-                <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
-                  Everything we can put <span className="mk-serif">to work.</span>
-                </h2>
+                <span className="mk-eyebrow">{capabilitiesSection?.eyebrow || 'Capabilities on file'}</span>
+                {capabilitiesSection?.heading ? (
+                  <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                    {capabilitiesSection.heading}
+                  </h2>
+                ) : (
+                  <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                    Everything we can put <span className="mk-serif">to work.</span>
+                  </h2>
+                )}
               </div>
 
               <label className="flex h-12 w-full max-w-xs items-center gap-3 rounded-full border border-line-strong bg-mandelo-white px-5">
@@ -177,6 +206,8 @@ export function MServicesPage({
           </MReveal>
         </div>
       </section>
+
+      <PageCustomSections blocks={extraSections} />
 
       <MFaq faqs={faqs} />
     </>

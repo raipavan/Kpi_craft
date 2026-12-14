@@ -58,7 +58,7 @@ export default async function ContactPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <ContactPageView h1Override={pageSeo.h1Heading} />
+      <ContactPageView h1Override={pageSeo.h1Heading} pageContent={pageSeo} />
     </>
   )
 }

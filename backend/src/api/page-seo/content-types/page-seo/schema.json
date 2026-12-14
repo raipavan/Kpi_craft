@@ -4,8 +4,8 @@
   "info": {
     "singularName": "page-seo",
     "pluralName": "page-seos",
-    "displayName": "Page SEO",
-    "description": "Manage focus keyword, meta tags, single H1 override, social images, and schema markup for core site pages"
+    "displayName": "Page Content & SEO",
+    "description": "Manage page-wise hero content, modular audience sections, focus keyword, meta tags, H1, social images, and schema markup"
   },
   "options": {
     "draftAndPublish": true
@@ -32,6 +32,24 @@
     "pageLabel": {
       "type": "string",
       "required": true
+    },
+    "audienceNote": {
+      "type": "string"
+    },
+    "hero": {
+      "type": "component",
+      "repeatable": false,
+      "component": "page.hero"
+    },
+    "sections": {
+      "type": "dynamiczone",
+      "components": [
+        "sections.rich-text",
+        "sections.feature-grid",
+        "sections.stats-bar",
+        "sections.cta-banner",
+        "sections.audience-spotlight"
+      ]
     },
     "seo": {
       "type": "component",

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import type { PageHeroContent } from '@/lib/strapi'
 
 interface Study {
   slug: string
@@ -26,10 +27,12 @@ export function MHero({
   studies = [],
   h1Override,
   heroTiles = [],
+  heroContent,
 }: {
   studies?: Study[]
   h1Override?: string
   heroTiles?: string[]
+  heroContent?: PageHeroContent
 }) {
   const heroRef = useRef<HTMLElement | null>(null)
   const [ready, setReady] = useState(false)
@@ -84,7 +87,8 @@ export function MHero({
       <div className="mk-hero-tiles">
         {TILE_IMAGES.map((src, index) => {
           const study = studies[index]
-          const tileSrc = heroTiles[index] || study?.coverImage || src
+          const tileSrc =
+            heroTiles[index] || (index === 0 ? heroContent?.heroImage : undefined) || study?.coverImage || src
           const tile = (
             <>
               <Image
@@ -127,10 +131,10 @@ export function MHero({
       </div>
 
       <div className={`mk-hero-inner ${ready ? 'is-ready' : ''}`}>
-        {h1Override ? (
+        {h1Override || heroContent?.headline ? (
           <h1>
             <span className="mk-hero-line">
-              <span>{h1Override}</span>
+              <span>{h1Override || heroContent?.headline}</span>
             </span>
           </h1>
         ) : (
@@ -147,14 +151,14 @@ export function MHero({
           </h1>
         )}
 
-        <p className="mk-hero-sub">the digital space.</p>
+        <p className="mk-hero-sub">{heroContent?.subheadline || 'the digital space.'}</p>
 
         <div className="mk-hero-footer">
-          <Link href="/contact" className="mk-hero-cta">
-            Start a project
+          <Link href={heroContent?.primaryCtaUrl || '/contact'} className="mk-hero-cta">
+            {heroContent?.primaryCtaLabel || 'Start a project'}
             <i aria-hidden>↗</i>
           </Link>
-          <span className="mk-hero-loc">Bengaluru · San Francisco</span>
+          <span className="mk-hero-loc">{heroContent?.badgeText || 'Bengaluru · San Francisco'}</span>
         </div>
       </div>
 

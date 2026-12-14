@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { MReveal } from '@/components/mandelo/MReveal'
 import { MCountUp } from '@/components/mandelo/MCountUp'
+import type { PageSectionBlock } from '@/lib/strapi'
+
+type FeatureGridBlock = Extract<PageSectionBlock, { __component: 'sections.feature-grid' }>
 
 const VALUES = [
   {
@@ -26,23 +29,36 @@ const VALUES = [
   },
 ]
 
-export function MWhyKpi() {
+export function MWhyKpi({ content }: { content?: FeatureGridBlock } = {}) {
+  if (content?.enabled === false) return null
+
+  const values = content?.items?.length
+    ? content.items.map((item, idx) => ({
+        tag: item.tag || String(idx + 1).padStart(2, '0'),
+        title: item.title,
+        body: item.description || '',
+      }))
+    : VALUES
+
   return (
     <section className="mk-why" id="why">
       <div className="mk-container">
         <div className="mk-why-head">
           <MReveal>
-            <span className="mk-eyebrow">Why KPI Kraft</span>
-            <h2 className="mk-display mt-6">
-              Most agencies hand you a template. We engineer a <span className="mk-serif">system.</span>
-            </h2>
+            <span className="mk-eyebrow">{content?.eyebrow || 'Why KPI Kraft'}</span>
+            {content?.heading ? (
+              <h2 className="mk-display mt-6">{content.heading}</h2>
+            ) : (
+              <h2 className="mk-display mt-6">
+                Most agencies hand you a template. We engineer a <span className="mk-serif">system.</span>
+              </h2>
+            )}
           </MReveal>
 
           <MReveal delay={120} className="mk-why-head-side">
             <p>
-              A B2B SaaS platform cannot be scaled like a D2C beauty brand. We tailor the
-              architecture around how your buyers actually discover and purchase — then hold
-              ourselves to the number.
+              {content?.subheading ||
+                'A B2B SaaS platform cannot be scaled like a D2C beauty brand. We tailor the architecture around how your buyers actually discover and purchase — then hold ourselves to the number.'}
             </p>
             <div className="mk-why-retention">
               <strong>
@@ -54,8 +70,8 @@ export function MWhyKpi() {
         </div>
 
         <div className="mk-why-grid">
-          {VALUES.map((value, index) => (
-            <MReveal key={value.tag} delay={index * 70} className="mk-why-card">
+          {values.map((value, index) => (
+            <MReveal key={`${value.tag}-${index}`} delay={index * 70} className="mk-why-card">
               <span className="mk-why-tag">{value.tag}</span>
               <h3>{value.title}</h3>
               <p>{value.body}</p>
@@ -68,8 +84,8 @@ export function MWhyKpi() {
 
         <MReveal delay={120} className="mk-why-cta">
           <p>Ready to see what a tailored growth system looks like on your numbers?</p>
-          <Link href="/contact" className="btn btn-ink">
-            Talk to a growth strategist
+          <Link href={content?.ctaUrl || '/contact'} className="btn btn-ink">
+            {content?.ctaLabel || 'Talk to a growth strategist'}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </MReveal>

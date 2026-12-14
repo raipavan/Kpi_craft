@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from 'react'
 import { MReveal } from '@/components/mandelo/MReveal'
+import type { PageSectionBlock } from '@/lib/strapi'
+
+type FeatureGridBlock = Extract<PageSectionBlock, { __component: 'sections.feature-grid' }>
+
+const TONES = ['green', 'pink', 'orange'] as const
+const GLYPHS = ['◎', '✳', '↗'] as const
 
 const CARDS = [
   {
@@ -35,10 +41,24 @@ const CARDS = [
  * tilt with the pointer and report their position through a progress meter.
  * Disabled entirely when the visitor asks for reduced motion.
  */
-export function MMethodology() {
+export function MMethodology({ content }: { content?: FeatureGridBlock } = {}) {
   const sectionRef = useRef<HTMLElement | null>(null)
+  const disabled = content?.enabled === false
+
+  const cards =
+    content?.items?.length
+      ? content.items.map((item, idx) => ({
+          num: String(idx + 1).padStart(2, '0'),
+          tag: item.tag || CARDS[idx % CARDS.length].tag,
+          title: item.title,
+          body: item.description || '',
+          glyph: GLYPHS[idx % GLYPHS.length],
+          tone: TONES[idx % TONES.length],
+        }))
+      : CARDS
 
   useEffect(() => {
+    if (disabled) return
     const section = sectionRef.current
     if (!section) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -119,18 +139,19 @@ export function MMethodology() {
       if (frame) window.cancelAnimationFrame(frame)
       cleanups.forEach((fn) => fn())
     }
-  }, [])
+  }, [disabled])
+
+  if (disabled) return null
 
   return (
     <section className="mk-meth" id="methodology" ref={sectionRef}>
       <div className="mk-container">
         <MReveal className="mk-meth-head">
-          <span className="mk-eyebrow">The way we work</span>
-          <h2 className="mk-display">The KPI Kraft Methodology</h2>
+          <span className="mk-eyebrow">{content?.eyebrow || 'The way we work'}</span>
+          <h2 className="mk-display">{content?.heading || 'The KPI Kraft Methodology'}</h2>
           <p>
-            A great growth moment feels effortless to the customer. The work behind it is anything
-            but. Three moves, one integrated team, measured against the metrics that actually move
-            your business.
+            {content?.subheading ||
+              'A great growth moment feels effortless to the customer. The work behind it is anything but. Three moves, one integrated team, measured against the metrics that actually move your business.'}
           </p>
         </MReveal>
 
@@ -139,7 +160,7 @@ export function MMethodology() {
         </div>
 
         <div className="mk-meth-grid">
-          {CARDS.map((card, index) => (
+          {cards.map((card, index) => (
             <MReveal key={card.title} delay={index * 100} className="mk-meth-item">
               <article className={`mk-meth-card ${card.tone}`}>
                 <div className="mk-meth-card-top">

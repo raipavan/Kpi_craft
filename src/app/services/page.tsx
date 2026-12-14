@@ -67,6 +67,7 @@ export default async function ServicesPage() {
           groups={practiceGroups()}
           faqs={faqs}
           h1Override={pageSeo.h1Heading}
+          pageContent={pageSeo}
         />
       </main>
       <Footer />

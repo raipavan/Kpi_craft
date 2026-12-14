@@ -1,0 +1,48 @@
+{
+  "collectionName": "components_sections_audience_spotlights",
+  "info": {
+    "displayName": "Interest / Audience Spotlight",
+    "description": "Tailored content section targeting a specific user interest, industry, or buyer segment"
+  },
+  "options": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "audienceLabel": {
+      "type": "string"
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "text"
+    },
+    "highlights": {
+      "type": "component",
+      "repeatable": true,
+      "component": "page.section-item"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "ctaLabel": {
+      "type": "string"
+    },
+    "ctaUrl": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": ["cream", "white", "dark"],
+      "default": "cream"
+    }
+  }
+}

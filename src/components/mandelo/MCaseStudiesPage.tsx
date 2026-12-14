@@ -6,9 +6,17 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { MPageHero } from '@/components/mandelo/MPageHero'
 import { MReveal } from '@/components/mandelo/MReveal'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
 import { store } from '@/lib/data'
-import { fetchCaseStudies } from '@/lib/strapi'
+import {
+  fetchCaseStudies,
+  findPageSection,
+  getCustomPageSections,
+  type PageSeoData,
+} from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
+
+const RESERVED_KEYS = ['index']
 
 type Result = { label: string; value: string }
 
@@ -36,9 +44,18 @@ function readResults(resultsJson: string): Result[] {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
+export function MCaseStudiesPage({
+  h1Override,
+  pageContent,
+}: {
+  h1Override?: string
+  pageContent?: PageSeoData
+}) {
   const caseStudies = useStrapiData(fetchCaseStudies, INITIAL_CASES)
   const [filter, setFilter] = useState('All')
+  const hero = pageContent?.hero
+  const indexSection = findPageSection(pageContent?.sections, 'index', 'sections.rich-text')
+  const extraSections = getCustomPageSections(pageContent?.sections, RESERVED_KEYS)
 
   const disciplines = useMemo(
     () => Array.from(new Set(caseStudies.map((cs) => cs.category))),
@@ -58,15 +75,18 @@ export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
   return (
     <>
       <MPageHero
-        eyebrow="Selected work"
+        eyebrow={hero?.eyebrow || 'Selected work'}
         title={
-          h1Override || (
+          h1Override || hero?.headline || (
             <>
               Proof, <span className="mk-serif">not promises.</span>
             </>
           )
         }
-        lede="Every engagement below reports the same numbers we are held to in the weekly review — search, conversion, pipeline and revenue deltas attached."
+        lede={
+          hero?.subheadline ||
+          'Every engagement below reports the same numbers we are held to in the weekly review — search, conversion, pipeline and revenue deltas attached.'
+        }
         aside={
           <div className="flex flex-wrap gap-8 border-t border-line-strong pt-5 lg:border-none lg:pt-0">
             <div>
@@ -95,10 +115,16 @@ export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
         <div className="mk-container">
           <MReveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <span className="mk-eyebrow">The index</span>
-              <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
-                Engagements <span className="mk-serif">on file.</span>
-              </h2>
+              <span className="mk-eyebrow">{indexSection?.eyebrow || 'The index'}</span>
+              {indexSection?.heading ? (
+                <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                  {indexSection.heading}
+                </h2>
+              ) : (
+                <h2 className="mk-display mt-5 text-[clamp(2.1rem,4.2vw,3.9rem)]">
+                  Engagements <span className="mk-serif">on file.</span>
+                </h2>
+              )}
             </div>
 
             <div className="mk-filter-bar mb-0 mt-0" role="group" aria-label="Filter work by discipline">
@@ -176,6 +202,8 @@ export function MCaseStudiesPage({ h1Override }: { h1Override?: string }) {
           )}
         </div>
       </section>
+
+      <PageCustomSections blocks={extraSections} />
 
       <section className="mk-section is-tint">
         <div className="mk-container">

@@ -1,5 +1,7 @@
 'use strict';
 
+const { PAGE_CONTENT_SEEDS } = require('./seed/page-content');
+
 const PUBLIC_PERMISSIONS = [
   // Single Type
   'api::global-setting.global-setting.find',
@@ -1102,22 +1104,58 @@ async function seedSingleIfEmpty(strapi, uid, data) {
 }
 
 async function seedPageSeos(strapi, items) {
-  const existing = await strapi.documents('api::page-seo.page-seo').findMany({ limit: 100 });
-  const existingKeys = new Set((existing || []).map((e) => e.pageKey));
+  const existing = await strapi.documents('api::page-seo.page-seo').findMany({
+    populate: ['hero', 'sections', 'seo'],
+    limit: 100,
+  });
+  const existingByKey = new Map((existing || []).map((entry) => [entry.pageKey, entry]));
   let added = 0;
+  let updated = 0;
 
   for (const item of items) {
-    if (!existingKeys.has(item.pageKey)) {
+    const contentSeed = PAGE_CONTENT_SEEDS[item.pageKey] || {};
+    const existingEntry = existingByKey.get(item.pageKey);
+
+    if (!existingEntry) {
       await strapi.documents('api::page-seo.page-seo').create({
-        data: item,
+        data: {
+          ...item,
+          audienceNote: contentSeed.audienceNote || '',
+          hero: contentSeed.hero || undefined,
+          sections: Array.isArray(contentSeed.sections) ? contentSeed.sections : [],
+        },
         status: 'published',
       });
       added++;
+      continue;
+    }
+
+    const needsHero = !existingEntry.hero && Boolean(contentSeed.hero);
+    const needsSections =
+      (!Array.isArray(existingEntry.sections) || existingEntry.sections.length === 0) &&
+      Array.isArray(contentSeed.sections) &&
+      contentSeed.sections.length > 0;
+    const needsAudienceNote = !existingEntry.audienceNote && Boolean(contentSeed.audienceNote);
+
+    if (needsHero || needsSections || needsAudienceNote) {
+      const updateData = {};
+      if (needsAudienceNote) updateData.audienceNote = contentSeed.audienceNote;
+      if (needsHero) updateData.hero = contentSeed.hero;
+      if (needsSections) updateData.sections = contentSeed.sections;
+
+      await strapi.documents('api::page-seo.page-seo').update({
+        documentId: existingEntry.documentId,
+        data: updateData,
+        status: 'published',
+      });
+      updated++;
     }
   }
 
-  if (added > 0) {
-    strapi.log.info(`[KPI Kraft Seed] Seeded ${added} published page-seo entries`);
+  if (added > 0 || updated > 0) {
+    strapi.log.info(
+      `[KPI Kraft Seed] Page Content & SEO: created ${added}, backfilled content on ${updated} existing pages`
+    );
   }
 }
 

@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react'
 import { MReveal } from '@/components/mandelo/MReveal'
+import type { PageSectionBlock } from '@/lib/strapi'
+
+type FeatureGridBlock = Extract<PageSectionBlock, { __component: 'sections.feature-grid' }>
 
 const STEPS = [
   {
@@ -27,25 +30,38 @@ const RADAR = [
   { source: 'Google Gemini', value: '28', label: 'Knowledge-graph hits' },
 ]
 
-export function MAiSearch() {
+export function MAiSearch({ content }: { content?: FeatureGridBlock } = {}) {
+  if (content?.enabled === false) return null
+
+  const steps = content?.items?.length
+    ? content.items.map((item, idx) => ({
+        num: item.tag || String(idx + 1).padStart(2, '0'),
+        title: item.title,
+        body: item.description || '',
+      }))
+    : STEPS
+
   return (
     <section className="mk-ai" id="ai-search">
       <div className="mk-container">
         <div className="mk-ai-grid">
           <MReveal>
-            <span className="mk-eyebrow">AI search</span>
-            <h2 className="mk-display mt-6">
-              When buyers ask AI, be the <span className="mk-serif">answer.</span> Not a footnote.
-            </h2>
+            <span className="mk-eyebrow">{content?.eyebrow || 'AI search'}</span>
+            {content?.heading ? (
+              <h2 className="mk-display mt-6">{content.heading}</h2>
+            ) : (
+              <h2 className="mk-display mt-6">
+                When buyers ask AI, be the <span className="mk-serif">answer.</span> Not a footnote.
+              </h2>
+            )}
             <p className="mk-ai-lede">
-              Google AI Overviews already reach billions of searches a month, and assistants like
-              ChatGPT, Gemini and Perplexity cite only a handful of sources per answer. We structure
-              your site, entities, schema and content so your brand is one of them.
+              {content?.subheading ||
+                'Google AI Overviews already reach billions of searches a month, and assistants like ChatGPT, Gemini and Perplexity cite only a handful of sources per answer. We structure your site, entities, schema and content so your brand is one of them.'}
             </p>
 
             <ol className="mk-ai-steps">
-              {STEPS.map((step) => (
-                <li key={step.num}>
+              {steps.map((step) => (
+                <li key={step.num + step.title}>
                   <span className="mk-ai-step-num">{step.num}</span>
                   <div>
                     <h3>{step.title}</h3>
@@ -56,8 +72,8 @@ export function MAiSearch() {
             </ol>
 
             <div className="mk-ai-actions">
-              <Link href="/services/seo" className="btn btn-ink">
-                Explore SEO &amp; GEO work
+              <Link href={content?.ctaUrl || '/services/seo'} className="btn btn-ink">
+                {content?.ctaLabel || 'Explore SEO & GEO work'}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link href="/contact" className="mk-text-link">

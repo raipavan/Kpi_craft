@@ -4,6 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { MReveal } from '@/components/mandelo/MReveal'
 import { MCountUp } from '@/components/mandelo/MCountUp'
+import type { PageSectionBlock } from '@/lib/strapi'
+
+type StatsBarBlock = Extract<PageSectionBlock, { __component: 'sections.stats-bar' }>
 
 interface Study {
   slug: string
@@ -66,36 +69,77 @@ function LogoCard({ name, sector }: { name: string; sector: string }) {
   )
 }
 
-export function MClients({ studies = [] }: { studies?: Study[] }) {
+function parseStatValue(raw: string): { numeric: number | null; suffix: string; decimals: number } {
+  const match = raw.trim().match(/^(\d+(?:\.\d+)?)(.*)$/)
+  if (!match) return { numeric: null, suffix: raw, decimals: 0 }
+  const numeric = Number(match[1])
+  const decimals = match[1].includes('.') ? match[1].split('.')[1].length : 0
+  return { numeric, suffix: match[2], decimals }
+}
+
+export function MClients({
+  studies = [],
+  content,
+}: {
+  studies?: Study[]
+  content?: StatsBarBlock
+}) {
+  if (content?.enabled === false) return null
+
   const rowOne = CLIENTS.slice(0, 6)
   const rowTwo = CLIENTS.slice(6)
   const featured = studies.slice(0, 4)
+
+  const statsToRender = content?.stats?.length
+    ? content.stats.map((s) => {
+        const parsed = parseStatValue(s.tag || s.title)
+        return {
+          raw: s.tag || s.title,
+          label: s.tag ? s.title : s.description || '',
+          ...parsed,
+        }
+      })
+    : STATS.map((s) => ({
+        raw: `${s.value}${s.suffix}`,
+        label: s.label,
+        numeric: s.value,
+        suffix: s.suffix,
+        decimals: s.decimals,
+      }))
 
   return (
     <section className="mk-clients" aria-label="Selected clients and outcomes">
       <div className="mk-container">
         <MReveal className="mk-clients-head">
-          <span className="mk-eyebrow">Clients &amp; outcomes</span>
-          <h2 className="mk-display mt-5">
-            A selection of our <span className="mk-serif">clients.</span>
-          </h2>
+          <span className="mk-eyebrow">{content?.eyebrow || 'Clients & outcomes'}</span>
+          {content?.heading ? (
+            <h2 className="mk-display mt-5">{content.heading}</h2>
+          ) : (
+            <h2 className="mk-display mt-5">
+              A selection of our <span className="mk-serif">clients.</span>
+            </h2>
+          )}
           <p>
-            Founders, CMOs and growth teams who trusted one accountable pod with search, brand,
-            product and paid media.
+            {content?.subheading ||
+              'Founders, CMOs and growth teams who trusted one accountable pod with search, brand, product and paid media.'}
           </p>
         </MReveal>
 
         <MReveal delay={80}>
           <dl className="mk-client-stats">
-            {STATS.map((stat) => (
-              <div key={stat.label}>
+            {statsToRender.map((stat, idx) => (
+              <div key={`${stat.label}-${idx}`}>
                 <dd className="mk-display">
-                  <MCountUp
-                    value={stat.value}
-                    suffix={stat.suffix}
-                    decimals={stat.decimals}
-                    duration={1500}
-                  />
+                  {stat.numeric !== null ? (
+                    <MCountUp
+                      value={stat.numeric}
+                      suffix={stat.suffix}
+                      decimals={stat.decimals}
+                      duration={1500}
+                    />
+                  ) : (
+                    stat.raw
+                  )}
                 </dd>
                 <dt>{stat.label}</dt>
               </div>

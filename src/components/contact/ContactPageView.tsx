@@ -5,6 +5,14 @@ import { ArrowRight, Check, ChevronDown, CircleAlert, Mail, MapPin, Phone } from
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Rule, SectionShell, Tag } from '@/components/ui/SectionShell'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
+import {
+  findPageSection,
+  getCustomPageSections,
+  type PageSeoData,
+} from '@/lib/strapi'
+
+const RESERVED_KEYS = ['form-section']
 
 type Status = 'idle' | 'submitting' | 'invalid' | 'cms-error' | 'success'
 
@@ -306,7 +314,16 @@ function TextAreaField({
   )
 }
 
-export function ContactPageView({ h1Override }: { h1Override?: string }) {
+export function ContactPageView({
+  h1Override,
+  pageContent,
+}: {
+  h1Override?: string
+  pageContent?: PageSeoData
+}) {
+  const hero = pageContent?.hero
+  const formSection = findPageSection(pageContent?.sections, 'form-section', 'sections.rich-text')
+  const extraSections = getCustomPageSections(pageContent?.sections, RESERVED_KEYS)
   const [formData, setFormData] = useState<FormState>(INITIAL_FORM)
   const [planContext, setPlanContext] = useState<PlanContext>(EMPTY_PLAN)
   const [errors, setErrors] = useState<Record<ValidatedKey, string>>(NO_ERRORS)
@@ -442,23 +459,21 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
             <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="flex items-baseline gap-4 lg:col-span-3">
                 <span className="t-index text-[2.5rem] leading-none sm:text-[3.25rem]">01</span>
-                <span className="t-label pt-1">Direct growth engineering</span>
+                <span className="t-label pt-1">{hero?.eyebrow || 'Direct growth engineering'}</span>
               </div>
 
               <div className="lg:col-span-9">
-                <Tag>Reply within 48 hours</Tag>
+                <Tag>{hero?.badgeText || 'Reply within 48 hours'}</Tag>
                 <h1 className="t-display mt-6 text-[2.125rem] sm:text-[3rem] lg:text-[3.5rem]">
-                  {h1Override ? (
-                    h1Override
-                  ) : (
+                  {h1Override || hero?.headline || (
                     <>
                       Claim your <span className="t-editorial">free KPI &amp; SEO audit</span>
                     </>
                   )}
                 </h1>
                 <p className="t-body mt-6 max-w-2xl">
-                  Receive a bespoke video teardown of your Google AI Overview rankings, paid search
-                  acquisition gaps, and conversion friction points within 48 hours.
+                  {hero?.subheadline ||
+                    'Receive a bespoke video teardown of your Google AI Overview rankings, paid search acquisition gaps, and conversion friction points within 48 hours.'}
                 </p>
               </div>
             </div>
@@ -467,10 +482,13 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
 
         <SectionShell
           index="02"
-          label="Audit request"
+          label={formSection?.eyebrow || 'Audit request'}
           tone="tint"
-          title="Tell us what you need to fix"
-          lede="Everything below goes straight to the senior squad's leads inbox. Fields marked (optional) can be left blank."
+          title={formSection?.heading || 'Tell us what you need to fix'}
+          lede={
+            formSection?.body ||
+            "Everything below goes straight to the senior squad's leads inbox. Fields marked (optional) can be left blank."
+          }
         >
           <div aria-live="polite" aria-atomic="true">
             {status === 'submitting' && (
@@ -750,6 +768,7 @@ export function ContactPageView({ h1Override }: { h1Override?: string }) {
             ))}
           </dl>
         </SectionShell>
+        <PageCustomSections blocks={extraSections} />
       </main>
 
       <Footer />

@@ -72,6 +72,7 @@ export async function renderPracticePage({
         services={allServices}
         faqs={faqs}
         h1Override={pageSeo.h1Heading}
+        pageContent={pageSeo}
       />
     </>
   )

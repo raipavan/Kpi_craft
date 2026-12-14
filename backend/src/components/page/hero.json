@@ -1,0 +1,43 @@
+{
+  "collectionName": "components_page_heroes",
+  "info": {
+    "displayName": "Page Hero",
+    "description": "Hero headline, subheadline, CTAs, and visual for any page"
+  },
+  "options": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "subheadline": {
+      "type": "text"
+    },
+    "supportingText": {
+      "type": "text"
+    },
+    "badgeText": {
+      "type": "string"
+    },
+    "primaryCtaLabel": {
+      "type": "string"
+    },
+    "primaryCtaUrl": {
+      "type": "string"
+    },
+    "secondaryCtaLabel": {
+      "type": "string"
+    },
+    "secondaryCtaUrl": {
+      "type": "string"
+    },
+    "heroImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

@@ -3,8 +3,13 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { ArrowLink, Rule, SectionShell, Tag } from '@/components/ui/SectionShell'
+import { PageCustomSections } from '@/components/sections/PageCustomSections'
 import { store } from '@/lib/data'
-import { fetchBlogPosts } from '@/lib/strapi'
+import {
+  fetchBlogPosts,
+  getCustomPageSections,
+  type PageSeoData,
+} from '@/lib/strapi'
 import { useStrapiData } from '@/lib/useStrapiData'
 import { ArrowUpRight, Clock } from 'lucide-react'
 import Image from 'next/image'
@@ -36,8 +41,16 @@ function readMinutes(readTime: string): number {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export function BlogListView({ h1Override }: { h1Override?: string }) {
+export function BlogListView({
+  h1Override,
+  pageContent,
+}: {
+  h1Override?: string
+  pageContent?: PageSeoData
+}) {
   const posts = useStrapiData(fetchBlogPosts, INITIAL_POSTS)
+  const hero = pageContent?.hero
+  const extraSections = getCustomPageSections(pageContent?.sections, [])
 
   const categories = Array.from(new Set(posts.map((p) => p.category)))
   const totalMinutes = posts.reduce((sum, p) => sum + readMinutes(p.readTime), 0)
@@ -91,21 +104,20 @@ export function BlogListView({ h1Override }: { h1Override?: string }) {
               <div className="lg:col-span-9">
                 <p className="t-label mb-6 flex items-center gap-2.5">
                   <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
-                  Agency playbooks &amp; research
+                  {hero?.eyebrow || 'Agency playbooks & research'}
                 </p>
 
                 <h1 className="t-display text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem]">
-                  {h1Override || 'Search & growth insights, written as engineering notes.'}
+                  {h1Override || hero?.headline || 'Search & growth insights, written as engineering notes.'}
                 </h1>
 
                 <p className="t-editorial mt-7 max-w-2xl text-[1.375rem] text-ink-900 sm:text-[1.625rem]">
-                  Documented method beats opinion — every entry ends in a number you can audit.
+                  {hero?.subheadline || 'Documented method beats opinion — every entry ends in a number you can audit.'}
                 </p>
 
                 <p className="t-body mt-6 text-[1.0625rem]">
-                  Tactical write-ups on Google AI Overviews, bento interface psychology, server-side
-                  CAPI attribution and technical SEO architecture for Next.js applications. No gated
-                  PDFs: the framework is the post.
+                  {hero?.supportingText ||
+                    'Tactical write-ups on Google AI Overviews, bento interface psychology, server-side CAPI attribution and technical SEO architecture for Next.js applications. No gated PDFs: the framework is the post.'}
                 </p>
               </div>
             </div>
@@ -252,6 +264,7 @@ export function BlogListView({ h1Override }: { h1Override?: string }) {
             <ArrowLink href="/blog/google-ai-overviews-seo-playbook">Start with the AI Overview playbook</ArrowLink>
           </div>
         </SectionShell>
+        <PageCustomSections blocks={extraSections} />
       </main>
 
       <Footer />

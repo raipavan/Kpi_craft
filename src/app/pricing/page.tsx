@@ -54,7 +54,7 @@ export default async function PricingPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <PricingPageView h1Override={pageSeo.h1Heading} />
+      <PricingPageView h1Override={pageSeo.h1Heading} pageContent={pageSeo} />
     </>
   )
 }

@@ -1,0 +1,43 @@
+{
+  "collectionName": "components_sections_cta_banners",
+  "info": {
+    "displayName": "Call to Action Banner",
+    "description": "High-contrast call-to-action strip for page conversion"
+  },
+  "options": {},
+  "attributes": {
+    "sectionKey": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "primaryCtaLabel": {
+      "type": "string"
+    },
+    "primaryCtaUrl": {
+      "type": "string"
+    },
+    "secondaryCtaLabel": {
+      "type": "string"
+    },
+    "secondaryCtaUrl": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": ["dark", "cream", "signal"],
+      "default": "dark"
+    }
+  }
+}

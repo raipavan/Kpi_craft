@@ -605,10 +605,103 @@ export type PageSeoKey =
   | 'services-social-media-marketing'
   | 'services-consulting'
 
+export interface PageSectionItem {
+  tag?: string
+  title: string
+  description?: string
+  linkLabel?: string
+  linkUrl?: string
+}
+
+export interface PageHeroContent {
+  eyebrow?: string
+  headline?: string
+  subheadline?: string
+  supportingText?: string
+  badgeText?: string
+  primaryCtaLabel?: string
+  primaryCtaUrl?: string
+  secondaryCtaLabel?: string
+  secondaryCtaUrl?: string
+  heroImage?: string
+}
+
+export type PageSectionBlock =
+  | {
+      __component: 'sections.rich-text'
+      id?: number
+      sectionKey?: string
+      enabled?: boolean
+      eyebrow?: string
+      heading?: string
+      body?: string
+      ctaLabel?: string
+      ctaUrl?: string
+      secondaryCtaLabel?: string
+      secondaryCtaUrl?: string
+      image?: string
+      tone?: 'cream' | 'white' | 'dark'
+    }
+  | {
+      __component: 'sections.feature-grid'
+      id?: number
+      sectionKey?: string
+      enabled?: boolean
+      eyebrow?: string
+      heading?: string
+      subheading?: string
+      ctaLabel?: string
+      ctaUrl?: string
+      items: PageSectionItem[]
+      tone?: 'cream' | 'white' | 'dark'
+    }
+  | {
+      __component: 'sections.stats-bar'
+      id?: number
+      sectionKey?: string
+      enabled?: boolean
+      eyebrow?: string
+      heading?: string
+      subheading?: string
+      stats: PageSectionItem[]
+    }
+  | {
+      __component: 'sections.cta-banner'
+      id?: number
+      sectionKey?: string
+      enabled?: boolean
+      eyebrow?: string
+      heading?: string
+      description?: string
+      primaryCtaLabel?: string
+      primaryCtaUrl?: string
+      secondaryCtaLabel?: string
+      secondaryCtaUrl?: string
+      tone?: 'dark' | 'cream' | 'signal'
+    }
+  | {
+      __component: 'sections.audience-spotlight'
+      id?: number
+      sectionKey?: string
+      enabled?: boolean
+      audienceLabel?: string
+      eyebrow?: string
+      heading?: string
+      summary?: string
+      highlights: PageSectionItem[]
+      image?: string
+      ctaLabel?: string
+      ctaUrl?: string
+      tone?: 'cream' | 'white' | 'dark'
+    }
+
 export interface PageSeoData {
   pageKey: PageSeoKey
   pageLabel: string
   path: string
+  audienceNote?: string
+  hero?: PageHeroContent
+  sections?: PageSectionBlock[]
   focusKeyword: string
   secondaryKeywords: string
   searchIntent: SearchIntent
@@ -862,15 +955,161 @@ export const DEFAULT_PAGE_SEOS: Record<PageSeoKey, PageSeoData> = {
   },
 }
 
+function normalizeSectionItems(raw: unknown): PageSectionItem[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      tag: typeof item.tag === 'string' ? item.tag : undefined,
+      title: typeof item.title === 'string' ? item.title : '',
+      description: typeof item.description === 'string' ? item.description : undefined,
+      linkLabel: typeof item.linkLabel === 'string' ? item.linkLabel : undefined,
+      linkUrl: typeof item.linkUrl === 'string' ? item.linkUrl : undefined,
+    }))
+    .filter((item) => Boolean(item.title || item.description || item.tag))
+}
+
+function normalizeHeroContent(raw: any): PageHeroContent | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const heroImage = resolveMediaUrl(raw.heroImage, '')
+  return {
+    eyebrow: raw.eyebrow || undefined,
+    headline: raw.headline || undefined,
+    subheadline: raw.subheadline || undefined,
+    supportingText: raw.supportingText || undefined,
+    badgeText: raw.badgeText || undefined,
+    primaryCtaLabel: raw.primaryCtaLabel || undefined,
+    primaryCtaUrl: raw.primaryCtaUrl || undefined,
+    secondaryCtaLabel: raw.secondaryCtaLabel || undefined,
+    secondaryCtaUrl: raw.secondaryCtaUrl || undefined,
+    heroImage: heroImage || undefined,
+  }
+}
+
+function normalizePageSections(rawSections: unknown): PageSectionBlock[] {
+  if (!Array.isArray(rawSections)) return []
+
+  const blocks: PageSectionBlock[] = []
+  for (const raw of rawSections) {
+    if (!raw || typeof raw !== 'object') continue
+    const component = (raw as any).__component
+    const base = {
+      id: typeof (raw as any).id === 'number' ? (raw as any).id : undefined,
+      sectionKey: typeof (raw as any).sectionKey === 'string' ? (raw as any).sectionKey.trim() : undefined,
+      enabled: (raw as any).enabled !== false,
+    }
+
+    if (component === 'sections.rich-text') {
+      blocks.push({
+        ...base,
+        __component: 'sections.rich-text',
+        eyebrow: (raw as any).eyebrow || undefined,
+        heading: (raw as any).heading || undefined,
+        body: (raw as any).body || undefined,
+        ctaLabel: (raw as any).ctaLabel || undefined,
+        ctaUrl: (raw as any).ctaUrl || undefined,
+        secondaryCtaLabel: (raw as any).secondaryCtaLabel || undefined,
+        secondaryCtaUrl: (raw as any).secondaryCtaUrl || undefined,
+        image: resolveMediaUrl((raw as any).image, '') || undefined,
+        tone: (raw as any).tone || 'cream',
+      })
+    } else if (component === 'sections.feature-grid') {
+      blocks.push({
+        ...base,
+        __component: 'sections.feature-grid',
+        eyebrow: (raw as any).eyebrow || undefined,
+        heading: (raw as any).heading || undefined,
+        subheading: (raw as any).subheading || undefined,
+        ctaLabel: (raw as any).ctaLabel || undefined,
+        ctaUrl: (raw as any).ctaUrl || undefined,
+        items: normalizeSectionItems((raw as any).items),
+        tone: (raw as any).tone || 'cream',
+      })
+    } else if (component === 'sections.stats-bar') {
+      blocks.push({
+        ...base,
+        __component: 'sections.stats-bar',
+        eyebrow: (raw as any).eyebrow || undefined,
+        heading: (raw as any).heading || undefined,
+        subheading: (raw as any).subheading || undefined,
+        stats: normalizeSectionItems((raw as any).stats),
+      })
+    } else if (component === 'sections.cta-banner') {
+      blocks.push({
+        ...base,
+        __component: 'sections.cta-banner',
+        eyebrow: (raw as any).eyebrow || undefined,
+        heading: (raw as any).heading || undefined,
+        description: (raw as any).description || undefined,
+        primaryCtaLabel: (raw as any).primaryCtaLabel || undefined,
+        primaryCtaUrl: (raw as any).primaryCtaUrl || undefined,
+        secondaryCtaLabel: (raw as any).secondaryCtaLabel || undefined,
+        secondaryCtaUrl: (raw as any).secondaryCtaUrl || undefined,
+        tone: (raw as any).tone || 'dark',
+      })
+    } else if (component === 'sections.audience-spotlight') {
+      blocks.push({
+        ...base,
+        __component: 'sections.audience-spotlight',
+        audienceLabel: (raw as any).audienceLabel || undefined,
+        eyebrow: (raw as any).eyebrow || undefined,
+        heading: (raw as any).heading || undefined,
+        summary: (raw as any).summary || undefined,
+        highlights: normalizeSectionItems((raw as any).highlights),
+        image: resolveMediaUrl((raw as any).image, '') || undefined,
+        ctaLabel: (raw as any).ctaLabel || undefined,
+        ctaUrl: (raw as any).ctaUrl || undefined,
+        tone: (raw as any).tone || 'cream',
+      })
+    }
+  }
+
+  return blocks
+}
+
+export function findPageSection<T extends PageSectionBlock['__component']>(
+  sections: PageSectionBlock[] | undefined,
+  key: string,
+  component?: T
+): Extract<PageSectionBlock, { __component: T }> | undefined {
+  if (!Array.isArray(sections)) return undefined
+  const found = sections.find(
+    (block) =>
+      block.sectionKey === key && (!component || block.__component === component)
+  )
+  return found as Extract<PageSectionBlock, { __component: T }> | undefined
+}
+
+export function getCustomPageSections(
+  sections: PageSectionBlock[] | undefined,
+  reservedKeys: string[] = []
+): PageSectionBlock[] {
+  if (!Array.isArray(sections)) return []
+  const reserved = new Set(reservedKeys)
+  return sections.filter((block) => {
+    if (block.enabled === false) return false
+    if (block.__component === 'sections.audience-spotlight') return true
+    if (!block.sectionKey) return true
+    return !reserved.has(block.sectionKey)
+  })
+}
+
 export async function fetchPageSeo(pageKey: PageSeoKey): Promise<PageSeoData> {
   const fallback = DEFAULT_PAGE_SEOS[pageKey]
   const rawList = await fetchStrapi<any[]>('/page-seos', {
     'filters[pageKey][$eq]': pageKey,
     'populate[seo][populate]': 'ogImage',
+    'populate[hero][populate]': 'heroImage',
+    'populate[sections][on][sections.rich-text][populate]': 'image',
+    'populate[sections][on][sections.feature-grid][populate]': 'items',
+    'populate[sections][on][sections.stats-bar][populate]': 'stats',
+    'populate[sections][on][sections.cta-banner]': 'true',
+    'populate[sections][on][sections.audience-spotlight][populate][0]': 'image',
+    'populate[sections][on][sections.audience-spotlight][populate][1]': 'highlights',
   })
 
   if (!Array.isArray(rawList) || rawList.length === 0) {
-    return fallback
+    return { ...fallback, sections: fallback.sections ?? [] }
   }
 
   const entry = rawList[0]
@@ -886,6 +1125,9 @@ export async function fetchPageSeo(pageKey: PageSeoKey): Promise<PageSeoData> {
     pageKey,
     pageLabel: entry.pageLabel || fallback.pageLabel,
     path: fallback.path,
+    audienceNote: entry.audienceNote || undefined,
+    hero: normalizeHeroContent(entry.hero),
+    sections: normalizePageSections(entry.sections),
     ...mapped,
     canonicalUrl: mapped.canonicalUrl || fallback.canonicalUrl,
   }
