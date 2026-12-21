@@ -82,6 +82,12 @@ export default async function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-58C5JWQD" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());`,
+          }}
+        />
         <link rel="preload" href="/mandelo/fonts/SundryCondensed_Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/mandelo/fonts/StackSansText_Light.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/mandelo/fonts/RecklessStandardM_Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

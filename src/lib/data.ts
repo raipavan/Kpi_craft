@@ -223,11 +223,11 @@ export const store: {
       category: 'analytics',
       description:
         'Inject GA4 Measurement ID and GTM container script into public pages with automatic conversion tracking on audit submissions and CTA clicks.',
-      enabled: true,
-      connected: true,
+      enabled: false,
+      connected: false,
       configJson: JSON.stringify({
-        ga4MeasurementId: 'G-KPI99CRAFT',
-        gtmContainerId: 'GTM-KPCRFT1',
+        ga4MeasurementId: '',
+        gtmContainerId: 'GTM-58C5JWQD',
         trackCtaClicks: true,
         trackLeadSubmissions: true,
       }),
